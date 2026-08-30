@@ -10,7 +10,7 @@
 ---
 
 ## 🎯 Latar Belakang
-Proyek ini dikembangkan sebagai tugas akhir (Capstone) oleh mahasiswa Program Studi Informatika, **Institut Teknologi Kalimantan (ITK)**, di bawah bimbingan Ibu Riska K Abdullah. 
+Proyek ini dikembangkan sebagai tugas akhir (Capstone) oleh mahasiswa Program Studi Informatika, **Institut Teknologi Kalimantan (ITK)**, di bawah bimbingan Bapak Riska K Abdullah. 
 
 Aplikasi ini memanfaatkan model AI **QARI-OCR** (Qwen2-VL-2B) yang dijalankan di sisi server untuk membaca teks Arab dari kamera HP, lalu menerjemahkannya menggunakan **NLLB-200** (Meta). Hasil terjemahan kemudian ditampilkan sebagai **label 3D** yang menempel di atas objek teks menggunakan ARCore.
 
