@@ -33,3 +33,4 @@ def preprocess_image(image_bytes: bytes, max_dim: int = 768) -> Image.Image:
 
     rgb_img = cv2.cvtColor(denoised, cv2.COLOR_BGR2RGB)
     return Image.fromarray(rgb_img)
+

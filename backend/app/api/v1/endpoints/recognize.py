@@ -78,3 +78,4 @@ async def recognize_arabic_image(
             "timestamp": datetime.utcnow().isoformat() + "Z"
         }
     )
+

@@ -44,3 +44,4 @@ async def get_history(
             "timestamp": datetime.utcnow().isoformat() + "Z"
         }
     }
+

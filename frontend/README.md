@@ -24,3 +24,4 @@ Karena repositori ini menggunakan struktur monorepo (`frontend/` dan `backend/`)
 - **AR:** Google Play Services for AR (ARCore) + SceneView
 - **Network:** Retrofit2 + OkHttp3
 - **Local DB:** Room Persistence Library
+

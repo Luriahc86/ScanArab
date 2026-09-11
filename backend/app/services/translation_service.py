@@ -50,3 +50,4 @@ async def translate_arabic_to_indonesian(text: str) -> str:
             pass
 
     return LOCAL_FALLBACK_DICT.get(cleaned_key, "Terjemahan belum tersedia")
+

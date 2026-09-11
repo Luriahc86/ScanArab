@@ -8,3 +8,4 @@ api_router.include_router(recognize.router, tags=["OCR & Recognition"])
 api_router.include_router(translate.router, tags=["Translation"])
 api_router.include_router(history.router, tags=["History"])
 api_router.include_router(quiz.router, tags=["Quiz"])
+

@@ -92,3 +92,4 @@ class QariOcrService:
         }
 
 ocr_service = QariOcrService()
+

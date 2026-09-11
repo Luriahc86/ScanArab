@@ -45,3 +45,4 @@ async def get_quiz_vocab(
             "timestamp": datetime.utcnow().isoformat() + "Z"
         }
     }
+

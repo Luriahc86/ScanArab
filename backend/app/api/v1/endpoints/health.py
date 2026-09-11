@@ -16,3 +16,4 @@ async def health_check():
             "translation_service": "ready"
         }
     }
+
