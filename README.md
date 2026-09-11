@@ -30,3 +30,39 @@ Aplikasi ini memanfaatkan model AI **QARI-OCR** (Qwen2-VL-2B) yang dijalankan di
 ---
 
 ## 🏗️ Arsitektur Sistem
+
+```text
+MufradatAR/
+├── frontend/                  # Aplikasi Mobile Android (Kotlin + Jetpack Compose + ARCore)
+│   ├── app/                   # Source code aplikasi (CameraX, Compose UI, Room DB)
+│   ├── build.gradle.kts       # Konfigurasi build Gradle
+│   └── ...
+├── backend/                   # Microservice API (FastAPI + Python)
+│   ├── app/                   # API router, pipeline OCR & NMT translation service
+│   ├── requirements.txt       # Dependensi Python (FastAPI, OpenCV, Pillow, dll)
+│   └── Dockerfile             # Container image backend
+└── README.md
+```
+
+---
+
+## 🚀 Memulai Proyek
+
+### 1. Frontend (Mobile Android)
+* Buka **Android Studio**.
+* Pilih **File** -> **Open...** -> pilih subfolder **`frontend/`** (jangan buka dari root).
+* Tunggu Gradle Sync selesai, lalu jalankan ke emulator atau perangkat fisik (Android 8.0+).
+
+### 2. Backend (FastAPI + AI Serving)
+```bash
+cd backend
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# Linux/macOS:
+source .venv/bin/activate
+
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+Swagger UI dapat diakses di: `http://localhost:8000/docs`
