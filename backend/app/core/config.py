@@ -14,6 +14,12 @@ class Settings(BaseSettings):
     HF_API_TOKEN: str = os.getenv("HF_API_TOKEN", "")
     NLLB_API_URL: str = "https://api-inference.huggingface.co/models/facebook/nllb-200-distilled-600M"
     
+    # Database
+    DATABASE_URL: str = os.getenv(
+        "DATABASE_URL", 
+        "postgresql://postgres:postgres@localhost:5432/mufradatar_db"
+    )
+
     # CORS
     BACKEND_CORS_ORIGINS: list[str] = ["*"]
 
