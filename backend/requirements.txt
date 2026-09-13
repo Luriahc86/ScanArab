@@ -10,6 +10,8 @@ httpx>=0.27.0
 slowapi>=0.1.9
 loguru>=0.7.2
 python-Levenshtein>=0.25.0
+sqlalchemy>=2.0.0
+psycopg2-binary>=2.9.9
 # llama-cpp-python can be installed according to platform instructions
 # pip install llama-cpp-python
 
