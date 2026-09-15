@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.statusBarsPadding
 
 private val SiarabTeal = Color(0xFF3A8F82)
 private val SiarabDarkTeal = Color(0xFF2D796F)
@@ -68,7 +67,6 @@ fun ForgotPasswordScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .statusBarsPadding()
                 .height(118.dp)
                 .background(
                     brush = Brush.verticalGradient(

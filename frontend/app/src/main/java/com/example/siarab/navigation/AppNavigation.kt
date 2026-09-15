@@ -20,6 +20,8 @@ import com.example.siarab.ui.scan.ResultScreen
 import com.example.siarab.ui.scan.ScanScreen
 import com.example.siarab.ui.history.HistoryScreen
 import com.example.siarab.ui.history.HistoryDetailScreen
+import com.example.siarab.ui.quiz.QuizScreen
+import com.example.siarab.ui.profile.ProfileScreen
 
 @Composable
 fun AppNavigation() {
@@ -114,13 +116,13 @@ fun AppNavigation() {
                     navController.navigate("history")
                 },
                 onQuizClick = {
-                    // nanti
+                    navController.navigate("quiz")
                 },
                 onStatisticsClick = {
-                    // nanti
+                    // Nanti diarahkan ke halaman Statistik Pembelajaran
                 },
                 onProfileClick = {
-                    // nanti
+                    navController.navigate("profile")
                 }
             )
         }
@@ -194,6 +196,36 @@ fun AppNavigation() {
             )
         }
 
+        composable("quiz") {
+            QuizScreen(
+                onHomeClick = {
+                    navController.navigate("home") {
+                        popUpTo("quiz") {
+                            inclusive = true
+                        }
+                    }
+                },
+                onHistoryClick = {
+                    navController.navigate("history")
+                },
+                onTakePhotoClick = {
+                    navController.navigate("scan")
+                },
+                onQuizClick = {
+                    // Sudah di halaman Quiz
+                },
+                onProfileClick = {
+                    navController.navigate("profile")
+                },
+                onMultipleChoiceClick = {
+                    // Nanti masuk ke quiz pilihan ganda
+                },
+                onMatchingClick = {
+                    // Nanti masuk ke quiz matching
+                }
+            )
+        }
+
         composable("history") {
             HistoryScreen(
                 onTakePhotoClick = {
@@ -240,6 +272,50 @@ fun AppNavigation() {
                 },
                 onProfileClick = {
                     navController.navigate("profile")
+                }
+            )
+        }
+
+        composable("profile") {
+            ProfileScreen(
+                onHomeClick = {
+                    navController.navigate("home") {
+                        popUpTo("profile") {
+                            inclusive = true
+                        }
+                    }
+                },
+                onHistoryClick = {
+                    navController.navigate("history")
+                },
+                onTakePhotoClick = {
+                    navController.navigate("scan")
+                },
+                onQuizClick = {
+                    navController.navigate("quiz")
+                },
+                onProfileClick = {
+                    // Sudah di halaman Profil
+                },
+                onStatisticsClick = {
+                    // Nanti diarahkan ke halaman Statistik yang sama
+                },
+                onEditProfileClick = {
+                    // Nanti
+                },
+                onChangePasswordClick = {
+                    // Nanti
+                },
+                onAboutClick = {
+                    // Nanti
+                },
+                onHelpClick = {
+                    // Nanti
+                },
+                onLogoutClick = {
+                    navController.navigate("login") {
+                        popUpTo(0)
+                    }
                 }
             )
         }

@@ -44,7 +44,6 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.foundation.layout.statusBarsPadding
 
 private val SiarabTeal = Color(0xFF2F8F83)
 private val SiarabDarkTeal = Color(0xFF24756C)
@@ -77,7 +76,6 @@ fun LoginScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .statusBarsPadding()
                 .height(245.dp)
                 .background(
                     brush = Brush.verticalGradient(

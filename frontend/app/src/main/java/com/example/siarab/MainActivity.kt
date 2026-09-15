@@ -5,6 +5,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.Modifier
 import com.example.siarab.navigation.AppNavigation
 
 class MainActivity : ComponentActivity() {
@@ -24,7 +28,13 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            AppNavigation()
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+            ) {
+                AppNavigation()
+            }
         }
     }
 }
