@@ -18,6 +18,8 @@ import com.example.siarab.ui.scan.PreviewScreen
 import com.example.siarab.ui.scan.ProcessingScreen
 import com.example.siarab.ui.scan.ResultScreen
 import com.example.siarab.ui.scan.ScanScreen
+import com.example.siarab.ui.history.HistoryScreen
+import com.example.siarab.ui.history.HistoryDetailScreen
 
 @Composable
 fun AppNavigation() {
@@ -109,7 +111,7 @@ fun AppNavigation() {
                     navController.navigate("scan")
                 },
                 onHistoryClick = {
-                    // nanti
+                    navController.navigate("history")
                 },
                 onQuizClick = {
                     // nanti
@@ -188,6 +190,56 @@ fun AppNavigation() {
                 },
                 onScanAgainClick = {
                     navController.navigate("scan")
+                }
+            )
+        }
+
+        composable("history") {
+            HistoryScreen(
+                onTakePhotoClick = {
+                    navController.navigate("scan")
+                },
+                onHistoryItemClick = {
+                    navController.navigate("history_detail")
+                },
+                onHomeClick = {
+                    navController.navigate("home") {
+                        popUpTo("history") {
+                            inclusive = true
+                        }
+                    }
+                },
+                onHistoryClick = {
+                    // sudah di halaman history
+                },
+                onQuizClick = {
+                    navController.navigate("quiz")
+                },
+                onProfileClick = {
+                    navController.navigate("profile")
+                }
+            )
+        }
+
+        composable("history_detail") {
+            HistoryDetailScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onTakePhotoClick = {
+                    navController.navigate("scan")
+                },
+                onHomeClick = {
+                    navController.navigate("home")
+                },
+                onHistoryClick = {
+                    navController.popBackStack()
+                },
+                onQuizClick = {
+                    navController.navigate("quiz")
+                },
+                onProfileClick = {
+                    navController.navigate("profile")
                 }
             )
         }
