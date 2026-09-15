@@ -24,7 +24,10 @@ import com.example.siarab.ui.quiz.QuizScreen
 import com.example.siarab.ui.profile.ProfileScreen
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(
+    darkTheme: Boolean,
+    onDarkThemeChange: (Boolean) -> Unit
+) {
 
     val navController = rememberNavController()
     var capturedPhotoUri by remember { mutableStateOf<Uri?>(null) }
@@ -278,6 +281,9 @@ fun AppNavigation() {
 
         composable("profile") {
             ProfileScreen(
+                darkTheme = darkTheme,
+                onDarkThemeChange = onDarkThemeChange,
+
                 onHomeClick = {
                     navController.navigate("home") {
                         popUpTo("profile") {
@@ -285,33 +291,43 @@ fun AppNavigation() {
                         }
                     }
                 },
+
                 onHistoryClick = {
                     navController.navigate("history")
                 },
+
                 onTakePhotoClick = {
                     navController.navigate("scan")
                 },
+
                 onQuizClick = {
                     navController.navigate("quiz")
                 },
+
                 onProfileClick = {
                     // Sudah di halaman Profil
                 },
+
                 onStatisticsClick = {
-                    // Nanti diarahkan ke halaman Statistik yang sama
+                    // Nanti diarahkan ke halaman Statistik Pembelajaran
                 },
+
                 onEditProfileClick = {
                     // Nanti
                 },
+
                 onChangePasswordClick = {
                     // Nanti
                 },
+
                 onAboutClick = {
                     // Nanti
                 },
+
                 onHelpClick = {
                     // Nanti
                 },
+
                 onLogoutClick = {
                     navController.navigate("login") {
                         popUpTo(0)

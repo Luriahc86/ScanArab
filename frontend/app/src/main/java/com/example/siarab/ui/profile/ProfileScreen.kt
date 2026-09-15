@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,12 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Edit
@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -38,21 +39,30 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.width
 
 private val ProfileGreen = Color(0xFF3A8F82)
-private val ProfileDarkGreen = Color(0xFF2D796F)
-private val Background = Color(0xFFF7F5F1)
-private val TextPrimary = Color(0xFF24312F)
-private val TextSecondary = Color(0xFF7A8582)
-private val Border = Color(0xFFE0DCD5)
-private val IconBackground = Color(0xFFEAF5F2)
-private val LogoutBackground = Color(0xFFFCEDEA)
+
+private val LightBackground = Color(0xFFF7F5F1)
+private val LightTextPrimary = Color(0xFF24312F)
+private val LightTextSecondary = Color(0xFF7A8582)
+private val LightBorder = Color(0xFFE0DCD5)
+private val LightIconBackground = Color(0xFFEAF5F2)
+
+private val DarkBackground = Color(0xFF101C2B)
+private val DarkTextPrimary = Color(0xFFF5F7F6)
+private val DarkTextSecondary = Color(0xFF9EACB8)
+private val DarkBorder = Color(0xFF34485B)
+private val DarkIconBackground = Color(0xFF25473F)
+
+private val LogoutBackgroundLight = Color(0xFFFCEDEA)
+private val LogoutBackgroundDark = Color(0xFF3A292A)
 private val LogoutText = Color(0xFFE86F68)
 
 @Composable
 fun ProfileScreen(
+    darkTheme: Boolean,
+    onDarkThemeChange: (Boolean) -> Unit,
+
     onHomeClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
     onTakePhotoClick: () -> Unit = {},
@@ -66,10 +76,28 @@ fun ProfileScreen(
     onLogoutClick: () -> Unit = {}
 ) {
 
+    val backgroundColor =
+        if (darkTheme) DarkBackground else LightBackground
+
+    val textPrimaryColor =
+        if (darkTheme) DarkTextPrimary else LightTextPrimary
+
+    val textSecondaryColor =
+        if (darkTheme) DarkTextSecondary else LightTextSecondary
+
+    val borderColor =
+        if (darkTheme) DarkBorder else LightBorder
+
+    val iconBackgroundColor =
+        if (darkTheme) DarkIconBackground else LightIconBackground
+
+    val logoutBackgroundColor =
+        if (darkTheme) LogoutBackgroundDark else LogoutBackgroundLight
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Background)
+            .background(backgroundColor)
     ) {
 
         // =========================
@@ -79,9 +107,7 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(190.dp)
-                .background(
-                    color = ProfileGreen
-                )
+                .background(ProfileGreen)
         ) {
 
             Column(
@@ -178,9 +204,7 @@ fun ProfileScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(
-                    horizontal = 18.dp
-                )
+                .padding(horizontal = 18.dp)
                 .padding(
                     top = 14.dp,
                     bottom = 90.dp
@@ -191,34 +215,50 @@ fun ProfileScreen(
             // AKUN
             // =========================
             SectionTitle(
-                text = "AKUN"
+                text = "AKUN",
+                color = textSecondaryColor
             )
 
             Spacer(
                 modifier = Modifier.height(7.dp)
             )
 
-            ProfileMenuCard {
+            ProfileMenuCard(
+                backgroundColor = MaterialTheme.colorScheme.surface
+            ) {
 
                 ProfileMenuItem(
                     icon = Icons.Default.Edit,
                     title = "Edit Profil",
+                    textColor = textPrimaryColor,
+                    iconBackground = iconBackgroundColor,
+                    borderColor = borderColor,
                     onClick = onEditProfileClick
                 )
 
-                MenuDivider()
+                MenuDivider(
+                    color = borderColor
+                )
 
                 ProfileMenuItem(
                     icon = Icons.Default.Lock,
                     title = "Ganti Password",
+                    textColor = textPrimaryColor,
+                    iconBackground = iconBackgroundColor,
+                    borderColor = borderColor,
                     onClick = onChangePasswordClick
                 )
 
-                MenuDivider()
+                MenuDivider(
+                    color = borderColor
+                )
 
                 ProfileMenuItem(
                     icon = Icons.Default.BarChart,
                     title = "Statistik Pembelajaran",
+                    textColor = textPrimaryColor,
+                    iconBackground = iconBackgroundColor,
+                    borderColor = borderColor,
                     onClick = onStatisticsClick
                 )
             }
@@ -231,27 +271,29 @@ fun ProfileScreen(
             // PREFERENSI
             // =========================
             SectionTitle(
-                text = "PREFERENSI"
+                text = "PREFERENSI",
+                color = textSecondaryColor
             )
 
             Spacer(
                 modifier = Modifier.height(7.dp)
             )
 
-            ProfileMenuCard {
+            ProfileMenuCard(
+                backgroundColor = MaterialTheme.colorScheme.surface
+            ) {
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(53.dp)
-                        .padding(
-                            horizontal = 14.dp
-                        ),
+                        .padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 
                     MenuIcon(
-                        icon = Icons.Default.DarkMode
+                        icon = Icons.Default.DarkMode,
+                        iconBackground = iconBackgroundColor
                     )
 
                     Spacer(
@@ -260,16 +302,16 @@ fun ProfileScreen(
 
                     Text(
                         text = "Mode Gelap",
-                        color = TextPrimary,
+                        color = textPrimaryColor,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.weight(1f)
                     )
 
                     Switch(
-                        checked = false,
-                        onCheckedChange = {
-                            // Nanti dihubungkan ke Theme
+                        checked = darkTheme,
+                        onCheckedChange = { isDark ->
+                            onDarkThemeChange(isDark)
                         },
                         modifier = Modifier.size(
                             width = 38.dp,
@@ -294,26 +336,37 @@ fun ProfileScreen(
             // LAINNYA
             // =========================
             SectionTitle(
-                text = "LAINNYA"
+                text = "LAINNYA",
+                color = textSecondaryColor
             )
 
             Spacer(
                 modifier = Modifier.height(7.dp)
             )
 
-            ProfileMenuCard {
+            ProfileMenuCard(
+                backgroundColor = MaterialTheme.colorScheme.surface
+            ) {
 
                 ProfileMenuItem(
                     icon = Icons.Default.Info,
                     title = "Tentang SiARAB",
+                    textColor = textPrimaryColor,
+                    iconBackground = iconBackgroundColor,
+                    borderColor = borderColor,
                     onClick = onAboutClick
                 )
 
-                MenuDivider()
+                MenuDivider(
+                    color = borderColor
+                )
 
                 ProfileMenuItem(
                     icon = Icons.Default.HelpOutline,
                     title = "Bantuan & FAQ",
+                    textColor = textPrimaryColor,
+                    iconBackground = iconBackgroundColor,
+                    borderColor = borderColor,
                     onClick = onHelpClick
                 )
             }
@@ -330,7 +383,7 @@ fun ProfileScreen(
                     .fillMaxWidth()
                     .height(45.dp)
                     .clip(RoundedCornerShape(11.dp))
-                    .background(LogoutBackground)
+                    .background(logoutBackgroundColor)
                     .clickable {
                         onLogoutClick()
                     },
@@ -368,7 +421,7 @@ fun ProfileScreen(
                 text = "SiARAB © 2026",
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                color = TextSecondary,
+                color = textSecondaryColor,
                 fontSize = 8.sp
             )
         }
@@ -429,11 +482,12 @@ private fun ProfileStat(
 
 @Composable
 private fun SectionTitle(
-    text: String
+    text: String,
+    color: Color
 ) {
     Text(
         text = text,
-        color = TextSecondary,
+        color = color,
         fontSize = 9.sp,
         fontWeight = FontWeight.Medium,
         modifier = Modifier.padding(
@@ -448,13 +502,14 @@ private fun SectionTitle(
 
 @Composable
 private fun ProfileMenuCard(
+    backgroundColor: Color,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(13.dp))
-            .background(Color.White)
+            .background(backgroundColor)
     ) {
         content()
     }
@@ -468,6 +523,9 @@ private fun ProfileMenuCard(
 private fun ProfileMenuItem(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
+    textColor: Color,
+    iconBackground: Color,
+    borderColor: Color,
     onClick: () -> Unit
 ) {
 
@@ -478,14 +536,13 @@ private fun ProfileMenuItem(
             .clickable {
                 onClick()
             }
-            .padding(
-                horizontal = 14.dp
-            ),
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
 
         MenuIcon(
-            icon = icon
+            icon = icon,
+            iconBackground = iconBackground
         )
 
         Spacer(
@@ -494,7 +551,7 @@ private fun ProfileMenuItem(
 
         Text(
             text = title,
-            color = TextPrimary,
+            color = textColor,
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
@@ -503,7 +560,11 @@ private fun ProfileMenuItem(
         Icon(
             imageVector = Icons.Default.ChevronRight,
             contentDescription = null,
-            tint = Color(0xFFD2CEC7),
+            tint = if (textColor == DarkTextPrimary) {
+                DarkTextSecondary
+            } else {
+                Color(0xFFD2CEC7)
+            },
             modifier = Modifier.size(14.dp)
         )
     }
@@ -515,14 +576,14 @@ private fun ProfileMenuItem(
 
 @Composable
 private fun MenuIcon(
-    icon: androidx.compose.ui.graphics.vector.ImageVector
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    iconBackground: Color
 ) {
-
     Box(
         modifier = Modifier
             .size(30.dp)
             .clip(RoundedCornerShape(9.dp))
-            .background(IconBackground),
+            .background(iconBackground),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -539,12 +600,13 @@ private fun MenuIcon(
 // =====================================================
 
 @Composable
-private fun MenuDivider() {
-
+private fun MenuDivider(
+    color: Color
+) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(1.dp)
-            .background(Border)
+            .background(color)
     )
 }
