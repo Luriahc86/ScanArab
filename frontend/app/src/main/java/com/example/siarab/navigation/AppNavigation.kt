@@ -22,6 +22,7 @@ import com.example.siarab.ui.history.HistoryScreen
 import com.example.siarab.ui.history.HistoryDetailScreen
 import com.example.siarab.ui.quiz.QuizScreen
 import com.example.siarab.ui.profile.ProfileScreen
+import com.example.siarab.ui.statistics.StatisticsScreen
 
 @Composable
 fun AppNavigation(
@@ -122,7 +123,34 @@ fun AppNavigation(
                     navController.navigate("quiz")
                 },
                 onStatisticsClick = {
-                    // Nanti diarahkan ke halaman Statistik Pembelajaran
+                    navController.navigate("statistics")
+                },
+                onProfileClick = {
+                    navController.navigate("profile")
+                }
+            )
+        }
+
+        composable("statistics") {
+            StatisticsScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onHomeClick = {
+                    navController.navigate("home") {
+                        popUpTo("statistics") {
+                            inclusive = true
+                        }
+                    }
+                },
+                onHistoryClick = {
+                    navController.navigate("history")
+                },
+                onTakePhotoClick = {
+                    navController.navigate("scan")
+                },
+                onQuizClick = {
+                    navController.navigate("quiz")
                 },
                 onProfileClick = {
                     navController.navigate("profile")
@@ -309,7 +337,7 @@ fun AppNavigation(
                 },
 
                 onStatisticsClick = {
-                    // Nanti diarahkan ke halaman Statistik Pembelajaran
+                    navController.navigate("statistics")
                 },
 
                 onEditProfileClick = {
