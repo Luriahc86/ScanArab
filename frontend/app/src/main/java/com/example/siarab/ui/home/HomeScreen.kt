@@ -7,11 +7,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -24,8 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -39,18 +35,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.offset
 import com.example.siarab.ui.components.SiARABBottomBar
-
-private val Background = Color(0xFFF7F5F1)
-private val TextDark = Color(0xFF24312F)
-private val TextMuted = Color(0xFF7A8582)
-private val Teal = Color(0xFF3A8F82)
-private val DarkTeal = Color(0xFF2D796F)
-private val White = Color.White
 
 @Composable
 fun HomeScreen(
+    darkTheme: Boolean,
     userName: String = "Ahmad Fauzi",
     onScanClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
@@ -58,19 +47,72 @@ fun HomeScreen(
     onStatisticsClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
+
+    // =========================================================
+    // COLORS
+    // =========================================================
+
+    val background =
+        if (darkTheme)
+            Color(0xFF101C2B)
+        else
+            Color(0xFFF7F5F1)
+
+    val textPrimary =
+        if (darkTheme)
+            Color(0xFFF5F7F6)
+        else
+            Color(0xFF24312F)
+
+    val textSecondary =
+        if (darkTheme)
+            Color(0xFF9EACB8)
+        else
+            Color(0xFF7A8582)
+
+    val surface =
+        if (darkTheme)
+            Color(0xFF1C2D40)
+        else
+            Color.White
+
+    val softSurface =
+        if (darkTheme)
+            Color(0xFF203348)
+        else
+            Color(0xFFF7F5F1)
+
+    val teal =
+        Color(0xFF3A8F82)
+
+    val darkTeal =
+        Color(0xFF2D796F)
+
+    val white =
+        Color.White
+
+    val progressTrack =
+        if (darkTheme)
+            Color(0xFF34485B)
+        else
+            Color(0xFFE9E7E1)
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Background)
+            .background(background)
     ) {
 
         // =====================================================
         // CONTENT
         // =====================================================
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(
+                    rememberScrollState()
+                )
                 .statusBarsPadding()
                 .padding(
                     start = 18.dp,
@@ -83,33 +125,41 @@ fun HomeScreen(
             // =================================================
             // HEADER
             // =================================================
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment =
+                    Alignment.CenterVertically
             ) {
 
                 Column(
-                    modifier = Modifier.weight(1f)
+                    modifier =
+                        Modifier.weight(1f)
                 ) {
 
                     Text(
                         text = "Halo,",
-                        color = TextMuted,
+                        color = textSecondary,
                         fontSize = 12.sp
                     )
 
                     Text(
                         text = "$userName 👋",
-                        color = TextDark,
+                        color = textPrimary,
                         fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight =
+                            FontWeight.Bold
                     )
 
-                    Spacer(modifier = Modifier.height(3.dp))
+                    Spacer(
+                        modifier =
+                            Modifier.height(3.dp)
+                    )
 
                     Text(
-                        text = "Siap belajar kosa kata hari ini?",
-                        color = TextMuted,
+                        text =
+                            "Siap belajar kosa kata hari ini?",
+                        color = textSecondary,
                         fontSize = 11.sp
                     )
                 }
@@ -117,34 +167,49 @@ fun HomeScreen(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Teal),
-                    contentAlignment = Alignment.Center
+                        .clip(
+                            RoundedCornerShape(12.dp)
+                        )
+                        .background(teal),
+                    contentAlignment =
+                        Alignment.Center
                 ) {
+
                     Text(
-                        text = userName.firstOrNull()?.uppercase() ?: "A",
-                        color = White,
-                        fontWeight = FontWeight.Bold,
+                        text =
+                            userName
+                                .firstOrNull()
+                                ?.uppercase()
+                                ?: "A",
+                        color = white,
+                        fontWeight =
+                            FontWeight.Bold,
                         fontSize = 17.sp
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(
+                modifier =
+                    Modifier.height(18.dp)
+            )
 
             // =================================================
             // MAIN SCAN CARD
             // =================================================
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(170.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(
+                        RoundedCornerShape(18.dp)
+                    )
                     .background(
                         Brush.horizontalGradient(
                             listOf(
-                                DarkTeal,
-                                Teal
+                                darkTeal,
+                                teal
                             )
                         )
                     )
@@ -156,296 +221,484 @@ fun HomeScreen(
                 Column(
                     modifier = Modifier
                         .padding(17.dp)
-                        .align(Alignment.TopStart)
+                        .align(
+                            Alignment.TopStart
+                        )
                 ) {
 
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(7.dp))
+                            .clip(
+                                RoundedCornerShape(7.dp)
+                            )
                             .background(
-                                Color.White.copy(alpha = 0.20f)
+                                Color.White.copy(
+                                    alpha = 0.20f
+                                )
                             )
                             .padding(
                                 horizontal = 9.dp,
                                 vertical = 5.dp
                             )
                     ) {
+
                         Text(
                             text = "FITUR UTAMA",
-                            color = White,
+                            color = white,
                             fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight =
+                                FontWeight.Bold
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(13.dp))
+                    Spacer(
+                        modifier =
+                            Modifier.height(13.dp)
+                    )
 
                     Text(
                         text = "Scan Kosa Kata",
-                        color = White,
+                        color = white,
                         fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight =
+                            FontWeight.Bold
                     )
 
-                    Spacer(modifier = Modifier.height(5.dp))
+                    Spacer(
+                        modifier =
+                            Modifier.height(5.dp)
+                    )
 
                     Text(
-                        text = "Kenali teks Arab dan lihat artinya\nsecara instan",
-                        color = White.copy(alpha = 0.92f),
+                        text =
+                            "Kenali teks Arab dan lihat artinya\nsecara instan",
+                        color =
+                            white.copy(
+                                alpha = 0.92f
+                            ),
                         fontSize = 10.sp,
                         lineHeight = 15.sp
                     )
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(
+                        modifier =
+                            Modifier.height(10.dp)
+                    )
 
                     Row(
                         modifier = Modifier
                             .clip(CircleShape)
                             .background(
-                                Color.White.copy(alpha = 0.18f)
+                                Color.White.copy(
+                                    alpha = 0.18f
+                                )
                             )
                             .padding(
                                 horizontal = 12.dp,
                                 vertical = 6.dp
                             ),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment =
+                            Alignment.CenterVertically
                     ) {
 
                         Icon(
-                            imageVector = Icons.Default.CameraAlt,
-                            contentDescription = "Kamera",
-                            tint = White,
-                            modifier = Modifier.size(14.dp)
+                            imageVector =
+                                Icons.Default.CameraAlt,
+                            contentDescription =
+                                "Kamera",
+                            tint = white,
+                            modifier =
+                                Modifier.size(14.dp)
                         )
 
-                        Spacer(modifier = Modifier.width(5.dp))
+                        Spacer(
+                            modifier =
+                                Modifier.width(5.dp)
+                        )
 
                         Text(
                             text = "Buka Kamera",
-                            color = White,
+                            color = white,
                             fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight =
+                                FontWeight.SemiBold
                         )
                     }
                 }
 
-                // Decorative camera icon
                 Box(
                     modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 25.dp)
+                        .align(
+                            Alignment.CenterEnd
+                        )
+                        .padding(
+                            end = 25.dp
+                        )
                         .size(58.dp),
-                    contentAlignment = Alignment.Center
+                    contentAlignment =
+                        Alignment.Center
                 ) {
+
                     Icon(
-                        imageVector = Icons.Default.CameraAlt,
+                        imageVector =
+                            Icons.Default.CameraAlt,
                         contentDescription = null,
-                        tint = White.copy(alpha = 0.65f),
-                        modifier = Modifier.size(48.dp)
+                        tint =
+                            white.copy(
+                                alpha = 0.65f
+                            ),
+                        modifier =
+                            Modifier.size(48.dp)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(
+                modifier =
+                    Modifier.height(14.dp)
+            )
 
             // =================================================
             // FEATURE SHORTCUTS
             // =================================================
+
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                modifier =
+                    Modifier.fillMaxWidth(),
+                horizontalArrangement =
+                    Arrangement.spacedBy(10.dp)
             ) {
 
                 FeatureShortcut(
-                    modifier = Modifier.weight(1f),
-                    icon = Icons.Default.History,
+                    modifier =
+                        Modifier.weight(1f),
+                    icon =
+                        Icons.Default.History,
                     title = "History",
                     subtitle = "Riwayat scan",
-                    background = Color(0xFFE2E4E8),
-                    iconColor = Color(0xFF25417F),
-                    onClick = onHistoryClick
+                    background =
+                        if (darkTheme)
+                            Color(0xFF26364A)
+                        else
+                            Color(0xFFE2E4E8),
+                    iconColor =
+                        if (darkTheme)
+                            Color(0xFF9FB5E8)
+                        else
+                            Color(0xFF25417F),
+                    textPrimary = textPrimary,
+                    textSecondary = textSecondary,
+                    iconBackground =
+                        if (darkTheme)
+                            Color(0xFF34485B)
+                        else
+                            Color.White.copy(
+                                alpha = 0.7f
+                            ),
+                    onClick =
+                        onHistoryClick
                 )
 
                 FeatureShortcut(
-                    modifier = Modifier.weight(1f),
-                    icon = Icons.Default.Quiz,
+                    modifier =
+                        Modifier.weight(1f),
+                    icon =
+                        Icons.Default.Quiz,
                     title = "Quiz",
                     subtitle = "Uji kemampuan",
-                    background = Color(0xFFEADADA),
-                    iconColor = Color(0xFF8D1D2C),
-                    onClick = onQuizClick
+                    background =
+                        if (darkTheme)
+                            Color(0xFF3D2B35)
+                        else
+                            Color(0xFFEADADA),
+                    iconColor =
+                        if (darkTheme)
+                            Color(0xFFE69BA5)
+                        else
+                            Color(0xFF8D1D2C),
+                    textPrimary = textPrimary,
+                    textSecondary = textSecondary,
+                    iconBackground =
+                        if (darkTheme)
+                            Color(0xFF553B45)
+                        else
+                            Color.White.copy(
+                                alpha = 0.7f
+                            ),
+                    onClick =
+                        onQuizClick
                 )
 
                 FeatureShortcut(
-                    modifier = Modifier.weight(1f),
-                    icon = Icons.Default.BarChart,
+                    modifier =
+                        Modifier.weight(1f),
+                    icon =
+                        Icons.Default.BarChart,
                     title = "Statistik",
                     subtitle = "Perkembangan",
-                    background = Color(0xFFF0E5C8),
-                    iconColor = Color(0xFF88651C),
-                    onClick = onStatisticsClick
+                    background =
+                        if (darkTheme)
+                            Color(0xFF3C3527)
+                        else
+                            Color(0xFFF0E5C8),
+                    iconColor =
+                        if (darkTheme)
+                            Color(0xFFE3C77E)
+                        else
+                            Color(0xFF88651C),
+                    textPrimary = textPrimary,
+                    textSecondary = textSecondary,
+                    iconBackground =
+                        if (darkTheme)
+                            Color(0xFF52462E)
+                        else
+                            Color.White.copy(
+                                alpha = 0.7f
+                            ),
+                    onClick =
+                        onStatisticsClick
                 )
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(
+                modifier =
+                    Modifier.height(18.dp)
+            )
 
             // =================================================
             // LEARNING SUMMARY
             // =================================================
+
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                modifier =
+                    Modifier.fillMaxWidth(),
+                verticalAlignment =
+                    Alignment.CenterVertically
             ) {
 
                 Text(
                     text = "Ringkasan Belajar",
-                    color = TextDark,
+                    color = textPrimary,
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
+                    fontWeight =
+                        FontWeight.Bold,
+                    modifier =
+                        Modifier.weight(1f)
                 )
 
                 Text(
                     text = "Lihat semua",
-                    color = Teal,
+                    color = teal,
                     fontSize = 10.sp
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(
+                modifier =
+                    Modifier.height(10.dp)
+            )
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(17.dp))
-                    .background(White)
+                    .clip(
+                        RoundedCornerShape(17.dp)
+                    )
+                    .background(surface)
                     .padding(14.dp)
             ) {
 
                 // =================================================
-                // SUMMARY - HANYA 2 ITEM
-                // STREAK SUDAH DIHAPUS
+                // SUMMARY
                 // =================================================
+
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                    modifier =
+                        Modifier.fillMaxWidth(),
+                    horizontalArrangement =
+                        Arrangement.spacedBy(9.dp)
                 ) {
 
                     SummaryItem(
-                        modifier = Modifier.weight(1f),
+                        modifier =
+                            Modifier.weight(1f),
                         value = "24",
                         label = "Kosa Kata",
-                        subLabel = "dipelajari"
+                        subLabel = "dipelajari",
+                        background =
+                            softSurface,
+                        teal = teal,
+                        textPrimary = textPrimary,
+                        textSecondary = textSecondary
                     )
 
                     SummaryItem(
-                        modifier = Modifier.weight(1f),
+                        modifier =
+                            Modifier.weight(1f),
                         value = "3",
                         label = "Quiz",
-                        subLabel = "diselesaikan"
+                        subLabel = "diselesaikan",
+                        background =
+                            softSurface,
+                        teal = teal,
+                        textPrimary = textPrimary,
+                        textSecondary = textSecondary
                     )
                 }
 
                 Column(
-                    modifier = Modifier.padding(top = 90.dp)
+                    modifier =
+                        Modifier.padding(
+                            top = 90.dp
+                        )
                 ) {
 
                     // =================================================
                     // PROGRESS QUIZ
                     // =================================================
+
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
+                        modifier =
+                            Modifier.fillMaxWidth(),
+                        verticalAlignment =
+                            Alignment.CenterVertically
                     ) {
 
                         Text(
                             text = "Progress Quiz",
-                            color = TextDark,
+                            color = textPrimary,
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f)
+                            fontWeight =
+                                FontWeight.SemiBold,
+                            modifier =
+                                Modifier.weight(1f)
                         )
 
                         Text(
                             text = "3 / 10",
-                            color = Teal,
+                            color = teal,
                             fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight =
+                                FontWeight.Bold
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(
+                        modifier =
+                            Modifier.height(6.dp)
+                    )
 
                     LinearProgressIndicator(
-                        progress = { 0.3f },
+                        progress = {
+                            0.3f
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(6.dp)
-                            .clip(RoundedCornerShape(8.dp)),
-                        color = Teal,
-                        trackColor = Color(0xFFE9E7E1)
+                            .clip(
+                                RoundedCornerShape(8.dp)
+                            ),
+                        color = teal,
+                        trackColor =
+                            progressTrack
                     )
 
-                    Spacer(modifier = Modifier.height(5.dp))
+                    Spacer(
+                        modifier =
+                            Modifier.height(5.dp)
+                    )
 
                     Text(
-                        text = "7 quiz tersisa minggu ini",
-                        color = TextMuted,
+                        text =
+                            "7 quiz tersisa minggu ini",
+                        color = textSecondary,
                         fontSize = 9.sp
                     )
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(
+                        modifier =
+                            Modifier.height(14.dp)
+                    )
 
                     // =================================================
                     // AKTIVITAS MINGGUAN
                     // =================================================
+
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
+                        modifier =
+                            Modifier.fillMaxWidth(),
+                        verticalAlignment =
+                            Alignment.CenterVertically
                     ) {
 
                         Text(
-                            text = "Aktivitas Mingguan",
-                            color = TextDark,
+                            text =
+                                "Aktivitas Mingguan",
+                            color = textPrimary,
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f)
+                            fontWeight =
+                                FontWeight.SemiBold,
+                            modifier =
+                                Modifier.weight(1f)
                         )
 
                         Text(
-                            text = "kata discan / hari",
-                            color = TextMuted,
+                            text =
+                                "kata discan / hari",
+                            color = textSecondary,
                             fontSize = 8.sp
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(9.dp))
+                    Spacer(
+                        modifier =
+                            Modifier.height(9.dp)
+                    )
 
-                    WeeklyActivityChart()
+                    WeeklyActivityChart(
+                        teal = teal,
+                        mutedBackground =
+                            if (darkTheme)
+                                Color(0xFF263A45)
+                            else
+                                Color(0xFFE8F0ED),
+                        textSecondary =
+                            textSecondary
+                    )
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(
+                modifier =
+                    Modifier.height(10.dp)
+            )
         }
 
         // =====================================================
         // BOTTOM NAVIGATION
         // =====================================================
-        SiARABBottomBar(
-            modifier = Modifier
-                .align(Alignment.BottomCenter),
 
+        SiARABBottomBar(
+            modifier =
+                Modifier.align(
+                    Alignment.BottomCenter
+                ),
             selectedItem = "home",
+            darkTheme = darkTheme,
 
             onHomeClick = {},
 
-            onHistoryClick = onHistoryClick,
+            onHistoryClick =
+                onHistoryClick,
 
-            onTakePhotoClick = onScanClick,
+            onTakePhotoClick =
+                onScanClick,
 
-            onQuizClick = onQuizClick,
+            onQuizClick =
+                onQuizClick,
 
-            onProfileClick = onProfileClick
+            onProfileClick =
+                onProfileClick
         )
     }
 }
@@ -454,20 +707,28 @@ fun HomeScreen(
 // =============================================================
 // FEATURE SHORTCUT
 // =============================================================
+
 @Composable
 private fun FeatureShortcut(
     modifier: Modifier,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon:
+    androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
     subtitle: String,
     background: Color,
     iconColor: Color,
+    textPrimary: Color,
+    textSecondary: Color,
+    iconBackground: Color,
     onClick: () -> Unit
 ) {
+
     Column(
         modifier = modifier
             .height(94.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(
+                RoundedCornerShape(14.dp)
+            )
             .background(background)
             .clickable {
                 onClick()
@@ -478,32 +739,39 @@ private fun FeatureShortcut(
         Box(
             modifier = Modifier
                 .size(30.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(
-                    White.copy(alpha = 0.7f)
-                ),
-            contentAlignment = Alignment.Center
+                .clip(
+                    RoundedCornerShape(8.dp)
+                )
+                .background(iconBackground),
+            contentAlignment =
+                Alignment.Center
         ) {
+
             Icon(
                 imageVector = icon,
                 contentDescription = title,
                 tint = iconColor,
-                modifier = Modifier.size(16.dp)
+                modifier =
+                    Modifier.size(16.dp)
             )
         }
 
-        Spacer(modifier = Modifier.height(7.dp))
+        Spacer(
+            modifier =
+                Modifier.height(7.dp)
+        )
 
         Text(
             text = title,
-            color = TextDark,
+            color = textPrimary,
             fontSize = 11.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight =
+                FontWeight.Bold
         )
 
         Text(
             text = subtitle,
-            color = TextMuted,
+            color = textSecondary,
             fontSize = 8.sp
         )
     }
@@ -513,39 +781,52 @@ private fun FeatureShortcut(
 // =============================================================
 // SUMMARY ITEM
 // =============================================================
+
 @Composable
 private fun SummaryItem(
     modifier: Modifier,
     value: String,
     label: String,
-    subLabel: String
+    subLabel: String,
+    background: Color,
+    teal: Color,
+    textPrimary: Color,
+    textSecondary: Color
 ) {
+
     Column(
         modifier = modifier
             .height(66.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(Background)
-            .padding(vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .clip(
+                RoundedCornerShape(10.dp)
+            )
+            .background(background)
+            .padding(
+                vertical = 8.dp
+            ),
+        horizontalAlignment =
+            Alignment.CenterHorizontally
     ) {
 
         Text(
             text = value,
-            color = Teal,
+            color = teal,
             fontSize = 21.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight =
+                FontWeight.Bold
         )
 
         Text(
             text = label,
-            color = TextDark,
+            color = textPrimary,
             fontSize = 9.sp,
-            fontWeight = FontWeight.SemiBold
+            fontWeight =
+                FontWeight.SemiBold
         )
 
         Text(
             text = subLabel,
-            color = TextMuted,
+            color = textSecondary,
             fontSize = 8.sp
         )
     }
@@ -555,8 +836,13 @@ private fun SummaryItem(
 // =============================================================
 // WEEKLY ACTIVITY
 // =============================================================
+
 @Composable
-private fun WeeklyActivityChart() {
+private fun WeeklyActivityChart(
+    teal: Color,
+    mutedBackground: Color,
+    textSecondary: Color
+) {
 
     val values = listOf(
         0.35f,
@@ -565,7 +851,7 @@ private fun WeeklyActivityChart() {
         0.75f,
         0.95f,
         0.08f,
-        0.2f
+        0.20f
     )
 
     val labels = listOf(
@@ -579,36 +865,50 @@ private fun WeeklyActivityChart() {
     )
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Bottom
+        modifier =
+            Modifier.fillMaxWidth(),
+        horizontalArrangement =
+            Arrangement.SpaceBetween,
+        verticalAlignment =
+            Alignment.Bottom
     ) {
 
-        values.forEachIndexed { index, value ->
+        values.forEachIndexed {
+                index,
+                value
+            ->
 
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment =
+                    Alignment.CenterHorizontally
             ) {
 
                 Box(
                     modifier = Modifier
                         .width(34.dp)
-                        .height((58 * value + 10).dp)
-                        .clip(RoundedCornerShape(6.dp))
+                        .height(
+                            (58 * value + 10)
+                                .dp
+                        )
+                        .clip(
+                            RoundedCornerShape(6.dp)
+                        )
                         .background(
-                            if (index == 4) {
-                                Teal
-                            } else {
-                                Color(0xFFE8F0ED)
-                            }
+                            if (index == 4)
+                                teal
+                            else
+                                mutedBackground
                         )
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(
+                    modifier =
+                        Modifier.height(4.dp)
+                )
 
                 Text(
                     text = labels[index],
-                    color = TextMuted,
+                    color = textSecondary,
                     fontSize = 8.sp
                 )
             }

@@ -33,16 +33,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Background = Color(0xFFF7F5F1)
-private val Teal = Color(0xFF3A8F82)
-private val TextMuted = Color(0xFF7A8582)
-private val White = Color.White
-private val SelectedBackground = Color(0xFFE5EEEA)
-
 @Composable
 fun SiARABBottomBar(
     modifier: Modifier = Modifier,
     selectedItem: String,
+    darkTheme: Boolean = false,
     onHomeClick: () -> Unit,
     onHistoryClick: () -> Unit,
     onTakePhotoClick: () -> Unit,
@@ -50,16 +45,34 @@ fun SiARABBottomBar(
     onProfileClick: () -> Unit
 ) {
 
+    val background =
+        if (darkTheme)
+            Color(0xFF101C2B)
+        else
+            Color(0xFFF7F5F1)
+
+    val teal =
+        Color(0xFF3A8F82)
+
+    val textMuted =
+        if (darkTheme)
+            Color(0xFF8D9BA8)
+        else
+            Color(0xFF7A8582)
+
+    val selectedBackground =
+        if (darkTheme)
+            Color(0xFF1C4039)
+        else
+            Color(0xFFE5EEEA)
+
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(78.dp)
-            .background(Background)
+            .background(background)
     ) {
 
-        // =====================================================
-        // NAVIGATION BAR
-        // =====================================================
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -68,73 +81,87 @@ fun SiARABBottomBar(
                     horizontal = 10.dp,
                     vertical = 5.dp
                 ),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.Bottom
+            horizontalArrangement =
+                Arrangement.SpaceAround,
+            verticalAlignment =
+                Alignment.Bottom
         ) {
 
-            // BERANDA
             BottomNavItem(
                 icon = Icons.Default.Home,
                 label = "Beranda",
                 selected = selectedItem == "home",
+                darkTheme = darkTheme,
+                selectedBackground = selectedBackground,
+                teal = teal,
+                textMuted = textMuted,
                 onClick = onHomeClick
             )
 
-            // HISTORY
             BottomNavItem(
                 icon = Icons.Default.History,
                 label = "History",
                 selected = selectedItem == "history",
+                darkTheme = darkTheme,
+                selectedBackground = selectedBackground,
+                teal = teal,
+                textMuted = textMuted,
                 onClick = onHistoryClick
             )
 
-            // RUANG UNTUK TOMBOL AMBIL FOTO
             Spacer(
                 modifier = Modifier.width(64.dp)
             )
 
-            // QUIZ
             BottomNavItem(
                 icon = Icons.Default.Quiz,
                 label = "Quiz",
                 selected = selectedItem == "quiz",
+                darkTheme = darkTheme,
+                selectedBackground = selectedBackground,
+                teal = teal,
+                textMuted = textMuted,
                 onClick = onQuizClick
             )
 
-            // PROFIL
             BottomNavItem(
                 icon = Icons.Default.Person,
                 label = "Profil",
                 selected = selectedItem == "profile",
+                darkTheme = darkTheme,
+                selectedBackground = selectedBackground,
+                teal = teal,
+                textMuted = textMuted,
                 onClick = onProfileClick
             )
         }
 
-        // =====================================================
-        // AMBIL FOTO - FLOATING BUTTON
-        // =====================================================
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .offset(y = (-4).dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment =
+                Alignment.CenterHorizontally
         ) {
 
             Box(
                 modifier = Modifier
                     .size(58.dp)
                     .clip(CircleShape)
-                    .background(Teal)
+                    .background(teal)
                     .clickable {
                         onTakePhotoClick()
                     },
-                contentAlignment = Alignment.Center
+                contentAlignment =
+                    Alignment.Center
             ) {
 
                 Icon(
-                    imageVector = Icons.Default.CameraAlt,
-                    contentDescription = "Ambil Foto",
-                    tint = White,
+                    imageVector =
+                        Icons.Default.CameraAlt,
+                    contentDescription =
+                        "Ambil Foto",
+                    tint = Color.White,
                     modifier = Modifier.size(25.dp)
                 )
             }
@@ -145,7 +172,7 @@ fun SiARABBottomBar(
 
             Text(
                 text = "Ambil Foto",
-                color = Teal,
+                color = teal,
                 fontSize = 8.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -158,6 +185,10 @@ private fun BottomNavItem(
     icon: ImageVector,
     label: String,
     selected: Boolean,
+    darkTheme: Boolean,
+    selectedBackground: Color,
+    teal: Color,
+    textMuted: Color,
     onClick: () -> Unit
 ) {
 
@@ -167,13 +198,14 @@ private fun BottomNavItem(
                 width = 56.dp,
                 height = 58.dp
             )
-            .clip(RoundedCornerShape(10.dp))
+            .clip(
+                RoundedCornerShape(10.dp)
+            )
             .background(
-                if (selected) {
-                    SelectedBackground
-                } else {
+                if (selected)
+                    selectedBackground
+                else
                     Color.Transparent
-                }
             )
             .clickable {
                 onClick()
@@ -182,18 +214,20 @@ private fun BottomNavItem(
                 horizontal = 4.dp,
                 vertical = 5.dp
             ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        horizontalAlignment =
+            Alignment.CenterHorizontally,
+        verticalArrangement =
+            Arrangement.Center
     ) {
 
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = if (selected) {
-                Teal
-            } else {
-                TextMuted
-            },
+            tint =
+                if (selected)
+                    teal
+                else
+                    textMuted,
             modifier = Modifier.size(19.dp)
         )
 
@@ -203,17 +237,17 @@ private fun BottomNavItem(
 
         Text(
             text = label,
-            color = if (selected) {
-                Teal
-            } else {
-                TextMuted
-            },
+            color =
+                if (selected)
+                    teal
+                else
+                    textMuted,
             fontSize = 8.sp,
-            fontWeight = if (selected) {
-                FontWeight.Bold
-            } else {
-                FontWeight.Normal
-            }
+            fontWeight =
+                if (selected)
+                    FontWeight.Bold
+                else
+                    FontWeight.Normal
         )
     }
 }

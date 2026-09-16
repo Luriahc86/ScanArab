@@ -27,6 +27,8 @@ import com.example.siarab.ui.profile.EditProfileScreen
 import com.example.siarab.ui.profile.ChangePasswordScreen
 import com.example.siarab.ui.profile.AboutScreen
 import com.example.siarab.ui.profile.HelpScreen
+import com.example.siarab.ui.quiz.PilihanGandaScreen
+import com.example.siarab.ui.quiz.MatchingKataGambarScreen
 
 @Composable
 fun AppNavigation(
@@ -117,18 +119,24 @@ fun AppNavigation(
 
         composable("home") {
             HomeScreen(
+                darkTheme = darkTheme,
+
                 onScanClick = {
                     navController.navigate("scan")
                 },
+
                 onHistoryClick = {
                     navController.navigate("history")
                 },
+
                 onQuizClick = {
                     navController.navigate("quiz")
                 },
+
                 onStatisticsClick = {
                     navController.navigate("statistics")
                 },
+
                 onProfileClick = {
                     navController.navigate("profile")
                 }
@@ -253,10 +261,10 @@ fun AppNavigation(
                     navController.navigate("profile")
                 },
                 onMultipleChoiceClick = {
-                    // Nanti masuk ke quiz pilihan ganda
+                    navController.navigate("pilihan_ganda")
                 },
                 onMatchingClick = {
-                    // Nanti masuk ke quiz matching
+                    navController.navigate("matching_kata_gambar")
                 }
             )
         }
@@ -518,6 +526,73 @@ fun AppNavigation(
 
                 onContactClick = {
                     // Nanti sambungkan ke support
+                }
+            )
+        }
+        composable("pilihan_ganda") {
+            PilihanGandaScreen(
+                darkTheme = darkTheme,
+
+                onBackClick = {
+                    navController.popBackStack()
+                },
+
+                onHomeClick = {
+                    navController.navigate("home") {
+                        popUpTo("pilihan_ganda") {
+                            inclusive = true
+                        }
+                    }
+                },
+
+                onHistoryClick = {
+                    navController.navigate("history")
+                },
+
+                onTakePhotoClick = {
+                    navController.navigate("scan")
+                },
+
+                onQuizClick = {
+                    navController.navigate("quiz")
+                },
+
+                onProfileClick = {
+                    navController.navigate("profile")
+                }
+            )
+        }
+        composable("matching_kata_gambar") {
+
+            MatchingKataGambarScreen(
+                darkTheme = darkTheme,
+
+                onBackClick = {
+                    navController.popBackStack()
+                },
+
+                onHomeClick = {
+                    navController.navigate("home") {
+                        popUpTo("home") {
+                            inclusive = true
+                        }
+                    }
+                },
+
+                onHistoryClick = {
+                    navController.navigate("history")
+                },
+
+                onTakePhotoClick = {
+                    navController.navigate("scan")
+                },
+
+                onQuizClick = {
+                    navController.popBackStack()
+                },
+
+                onProfileClick = {
+                    navController.navigate("profile")
                 }
             )
         }
