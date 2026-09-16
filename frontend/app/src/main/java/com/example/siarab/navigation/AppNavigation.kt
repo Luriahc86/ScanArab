@@ -23,6 +23,10 @@ import com.example.siarab.ui.history.HistoryDetailScreen
 import com.example.siarab.ui.quiz.QuizScreen
 import com.example.siarab.ui.profile.ProfileScreen
 import com.example.siarab.ui.statistics.StatisticsScreen
+import com.example.siarab.ui.profile.EditProfileScreen
+import com.example.siarab.ui.profile.ChangePasswordScreen
+import com.example.siarab.ui.profile.AboutScreen
+import com.example.siarab.ui.profile.HelpScreen
 
 @Composable
 fun AppNavigation(
@@ -341,25 +345,179 @@ fun AppNavigation(
                 },
 
                 onEditProfileClick = {
-                    // Nanti
+                    navController.navigate("edit_profile")
                 },
 
                 onChangePasswordClick = {
-                    // Nanti
+                    navController.navigate("change_password")
                 },
 
                 onAboutClick = {
-                    // Nanti
+                    navController.navigate("about")
                 },
 
                 onHelpClick = {
-                    // Nanti
+                    navController.navigate("help")
                 },
 
                 onLogoutClick = {
                     navController.navigate("login") {
                         popUpTo(0)
                     }
+                }
+            )
+        }
+
+        composable("edit_profile") {
+            EditProfileScreen(
+                darkTheme = darkTheme,
+
+                onBackClick = {
+                    navController.popBackStack()
+                },
+
+                onSaveClick = { name, email ->
+                    // Nanti di sini kita sambungkan ke backend
+                    // untuk menyimpan nama dan email.
+                    navController.popBackStack()
+                },
+
+                onChangePhotoClick = {
+                    // Nanti kita sambungkan ke gallery/camera
+                },
+
+                onHomeClick = {
+                    navController.navigate("home") {
+                        popUpTo("edit_profile") {
+                            inclusive = true
+                        }
+                    }
+                },
+
+                onHistoryClick = {
+                    navController.navigate("history")
+                },
+
+                onTakePhotoClick = {
+                    navController.navigate("scan")
+                },
+
+                onQuizClick = {
+                    navController.navigate("quiz")
+                },
+
+                onProfileClick = {
+                    navController.navigate("profile")
+                }
+            )
+        }
+
+        composable("change_password") {
+            ChangePasswordScreen(
+                darkTheme = darkTheme,
+
+                onBackClick = {
+                    navController.popBackStack()
+                },
+
+                onSaveClick = { oldPassword, newPassword, confirmPassword ->
+                    // Nanti kita sambungkan ke backend.
+                    // Untuk sekarang kembali ke halaman Profil.
+                    navController.popBackStack()
+                },
+
+                onHomeClick = {
+                    navController.navigate("home") {
+                        popUpTo("change_password") {
+                            inclusive = true
+                        }
+                    }
+                },
+
+                onHistoryClick = {
+                    navController.navigate("history")
+                },
+
+                onTakePhotoClick = {
+                    navController.navigate("scan")
+                },
+
+                onQuizClick = {
+                    navController.navigate("quiz")
+                },
+
+                onProfileClick = {
+                    navController.navigate("profile")
+                }
+            )
+        }
+        composable("about") {
+            AboutScreen(
+                darkTheme = darkTheme,
+
+                onBackClick = {
+                    navController.popBackStack()
+                },
+
+                onHomeClick = {
+                    navController.navigate("home") {
+                        popUpTo("about") {
+                            inclusive = true
+                        }
+                    }
+                },
+
+                onHistoryClick = {
+                    navController.navigate("history")
+                },
+
+                onTakePhotoClick = {
+                    navController.navigate("scan")
+                },
+
+                onQuizClick = {
+                    navController.navigate("quiz")
+                },
+
+                onProfileClick = {
+                    navController.navigate("profile")
+                }
+            )
+        }
+        composable("help") {
+            HelpScreen(
+                darkTheme = darkTheme,
+
+                onBackClick = {
+                    navController.popBackStack()
+                },
+
+                onHomeClick = {
+                    navController.navigate("home") {
+                        popUpTo("help") {
+                            inclusive = true
+                        }
+                    }
+                },
+
+                onHistoryClick = {
+                    navController.navigate("history")
+                },
+
+                onTakePhotoClick = {
+                    navController.navigate("scan")
+                },
+
+                onQuizClick = {
+                    navController.navigate("quiz")
+                },
+
+                onProfileClick = {
+                    navController.navigate("profile")
+                },
+
+                onContactClick = {
+                    // Nanti sambungkan ke support
                 }
             )
         }

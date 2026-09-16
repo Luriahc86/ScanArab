@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.SIARAB" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.SIARAB.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#F7F5F1</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_siarab_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.SIARAB</item>
+    </style>
+
+    <style name="Theme.SIARAB" parent="android:style/Theme.Material.Light.NoActionBar">
+        <!-- theme kamu yang sekarang -->
+    </style>
+
 </resources>
