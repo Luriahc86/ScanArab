@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -21,6 +22,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,30 +32,112 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+// =============================================================
+// COLORS
+// =============================================================
+
 private val SiarabTeal = Color(0xFF3A8F82)
 private val SiarabDarkTeal = Color(0xFF2D796F)
-private val SiarabBackground = Color(0xFFF7F5F1)
-private val SiarabText = Color(0xFF24312F)
-private val SiarabSecondaryText = Color(0xFF7A8582)
-private val InfoBackground = Color(0xFFEAF5F2)
-private val SoftButton = Color(0xFFF7F4EE)
+
+private val LightBackground = Color(0xFFF7F5F1)
+private val LightSurface = Color.White
+private val LightText = Color(0xFF24312F)
+private val LightSecondaryText = Color(0xFF7A8582)
+private val LightInfoBackground = Color(0xFFEAF5F2)
+private val LightSuccessBackground = Color(0xFFE3F4ED)
+private val LightButtonBackground = Color(0xFFF7F4EE)
+
+private val DarkBackground = Color(0xFF101C2B)
+private val DarkSurface = Color(0xFF1C2D40)
+private val DarkText = Color(0xFFF5F7F6)
+private val DarkSecondaryText = Color(0xFF9EACB8)
+private val DarkInfoBackground = Color(0xFF163B35)
+private val DarkSuccessBackground = Color(0xFF25473F)
+private val DarkButtonBackground = Color(0xFF28394D)
+
+
+// =============================================================
+// RESET EMAIL SENT SCREEN
+// =============================================================
 
 @Composable
 fun ResetEmailSentScreen(
+    darkTheme: Boolean,
+
     email: String = "email@example.com",
+
     onBackClick: () -> Unit = {},
     onResendClick: () -> Unit = {},
     onLoginClick: () -> Unit = {}
 ) {
+
+    // =========================================================
+    // THEME
+    // =========================================================
+
+    val backgroundColor =
+        if (darkTheme) {
+            DarkBackground
+        } else {
+            LightBackground
+        }
+
+    val surfaceColor =
+        if (darkTheme) {
+            DarkSurface
+        } else {
+            LightSurface
+        }
+
+    val primaryTextColor =
+        if (darkTheme) {
+            DarkText
+        } else {
+            LightText
+        }
+
+    val secondaryTextColor =
+        if (darkTheme) {
+            DarkSecondaryText
+        } else {
+            LightSecondaryText
+        }
+
+    val infoBackgroundColor =
+        if (darkTheme) {
+            DarkInfoBackground
+        } else {
+            LightInfoBackground
+        }
+
+    val successBackgroundColor =
+        if (darkTheme) {
+            DarkSuccessBackground
+        } else {
+            LightSuccessBackground
+        }
+
+    val resendButtonBackgroundColor =
+        if (darkTheme) {
+            DarkButtonBackground
+        } else {
+            LightButtonBackground
+        }
+
+    // =========================================================
+    // ROOT
+    // =========================================================
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SiarabBackground)
+            .background(backgroundColor)
     ) {
 
-        // =========================
+        // =====================================================
         // HEADER
-        // =========================
+        // =====================================================
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -67,6 +151,7 @@ fun ResetEmailSentScreen(
                     )
                 )
         ) {
+
             Row(
                 modifier = Modifier
                     .fillMaxSize()
@@ -74,12 +159,15 @@ fun ResetEmailSentScreen(
                         horizontal = 18.dp,
                         vertical = 18.dp
                     ),
+
                 verticalAlignment = Alignment.CenterVertically
             ) {
+
                 IconButton(
                     onClick = onBackClick,
                     modifier = Modifier.size(42.dp)
                 ) {
+
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
                         contentDescription = "Kembali",
@@ -87,14 +175,21 @@ fun ResetEmailSentScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.size(8.dp))
+                Spacer(
+                    modifier = Modifier.width(8.dp)
+                )
 
                 Column {
+
                     Text(
                         text = "Lupa Password?",
                         color = Color.White,
                         fontSize = 19.sp,
                         fontWeight = FontWeight.Bold
+                    )
+
+                    Spacer(
+                        modifier = Modifier.height(2.dp)
                     )
 
                     Text(
@@ -106,28 +201,40 @@ fun ResetEmailSentScreen(
             }
         }
 
-        // =========================
+        // =====================================================
         // CONTENT
-        // =========================
+        // =====================================================
+
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp),
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(
+                    horizontal = 24.dp
+                ),
+
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            Spacer(modifier = Modifier.height(106.dp))
+            Spacer(
+                modifier = Modifier.height(106.dp)
+            )
 
-            // Success icon
+            // =================================================
+            // SUCCESS ICON
+            // =================================================
+
             Box(
                 modifier = Modifier
                     .size(76.dp)
                     .background(
-                        color = Color(0xFFE3F4ED),
+                        color = successBackgroundColor,
                         shape = RoundedCornerShape(18.dp)
                     ),
+
                 contentAlignment = Alignment.Center
             ) {
+
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = "Email terkirim",
@@ -136,94 +243,128 @@ fun ResetEmailSentScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(
+                modifier = Modifier.height(16.dp)
+            )
+
+            // =================================================
+            // TITLE
+            // =================================================
 
             Text(
                 text = "Email Terkirim!",
-                color = SiarabText,
+                color = primaryTextColor,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(
+                modifier = Modifier.height(8.dp)
+            )
 
             Text(
                 text = "Link reset dikirim ke",
-                color = SiarabSecondaryText,
+                color = secondaryTextColor,
                 fontSize = 12.sp
             )
 
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(
+                modifier = Modifier.height(2.dp)
+            )
 
             Text(
                 text = email,
-                color = SiarabText,
+                color = primaryTextColor,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(
+                modifier = Modifier.height(8.dp)
+            )
 
             Text(
                 text = "Cek folder inbox atau spam.",
-                color = SiarabSecondaryText,
+                color = secondaryTextColor,
                 fontSize = 12.sp
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(
+                modifier = Modifier.height(20.dp)
+            )
 
-            // Information card
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        color = InfoBackground,
-                        shape = RoundedCornerShape(14.dp)
-                    )
-                    .padding(
-                        horizontal = 18.dp,
-                        vertical = 13.dp
-                    )
+            // =================================================
+            // INFORMATION CARD
+            // =================================================
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                color = infoBackgroundColor
             ) {
+
                 Text(
-                    text = "Link berlaku 30 menit. Jika tidak menerima, " +
-                            "coba kirim ulang.",
-                    modifier = Modifier.fillMaxWidth(),
+                    text =
+                        "Link berlaku 30 menit. Jika tidak menerima, " +
+                                "coba kirim ulang.",
+
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            horizontal = 18.dp,
+                            vertical = 13.dp
+                        ),
+
                     color = SiarabTeal,
                     fontSize = 11.sp,
                     lineHeight = 16.sp
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(
+                modifier = Modifier.height(14.dp)
+            )
 
-            // Resend button
+            // =================================================
+            // RESEND BUTTON
+            // =================================================
+
             Button(
                 onClick = onResendClick,
+
                 modifier = Modifier
                     .height(44.dp),
+
                 shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = SoftButton,
-                    contentColor = SiarabSecondaryText
+
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = resendButtonBackgroundColor,
+                    contentColor = secondaryTextColor
                 )
             ) {
+
                 Text(
                     text = "Kirim Ulang",
                     fontSize = 12.sp
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(
+                modifier = Modifier.height(14.dp)
+            )
 
-            // Back to log
+            // =================================================
+            // BACK TO LOGIN
+            // =================================================
+
             Row(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+
                 Text(
                     text = "Ingat password? ",
-                    color = SiarabSecondaryText,
+                    color = secondaryTextColor,
                     fontSize = 12.sp
                 )
 
@@ -232,6 +373,7 @@ fun ResetEmailSentScreen(
                     color = SiarabTeal,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
+
                     modifier = Modifier.clickable {
                         onLoginClick()
                     }

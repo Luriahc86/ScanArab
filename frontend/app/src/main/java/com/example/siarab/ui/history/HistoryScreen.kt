@@ -1,41 +1,41 @@
 package com.example.siarab.ui.history
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForwardIos
-import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,205 +43,296 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import com.example.siarab.ui.components.SiARABBottomBar
 
-// =============================================================
-// COLORS
-// =============================================================
-
-private val HistoryGreen = Color(0xFF3A8F82)
-private val HistoryDarkGreen = Color(0xFF2D796F)
-
-private val Background = Color(0xFFF7F5F1)
-private val CardWhite = Color.White
-
-private val TextDark = Color(0xFF24312F)
-private val TextMuted = Color(0xFF7A8582)
-
-private val ThumbnailBackground = Color(0xFFE8F3F0)
-private val ThumbnailText = Color(0xFF3A8F82)
-
-
-// =============================================================
-// DATA MODEL
-// =============================================================
+// ============================================================
+// MODEL
+// ============================================================
 
 data class HistoryItem(
     val id: Int,
-    val arabic: String,
+    val arabicText: String,
     val translation: String,
+    val transliteration: String,
     val date: String,
-
-    // Foto asli yang digunakan ketika kosa kata dibuat.
-    // Nanti akan diisi dengan Uri foto hasil kamera.
-    val imageUri: Uri? = null,
-
-    // Placeholder sementara kalau imageUri belum tersedia.
-    val placeholderText: String = ""
+    val imageUri: String? = null
 )
 
+// ============================================================
+// SAMPLE DATA
+// ============================================================
 
-// =============================================================
-// HISTORY SCREEN
-// =============================================================
+private val sampleHistory = listOf(
+    HistoryItem(
+        id = 1,
+        arabicText = "كِتَاب",
+        translation = "Buku",
+        transliteration = "Kitāb",
+        date = "16 Sep 2026",
+        imageUri = null
+    ),
+    HistoryItem(
+        id = 2,
+        arabicText = "قَلَم",
+        translation = "Pena",
+        transliteration = "Qalam",
+        date = "15 Sep 2026",
+        imageUri = null
+    ),
+    HistoryItem(
+        id = 3,
+        arabicText = "بَيْت",
+        translation = "Rumah",
+        transliteration = "Bayt",
+        date = "14 Sep 2026",
+        imageUri = null
+    ),
+    HistoryItem(
+        id = 4,
+        arabicText = "مَاء",
+        translation = "Air",
+        transliteration = "Mā'",
+        date = "13 Sep 2026",
+        imageUri = null
+    ),
+    HistoryItem(
+        id = 5,
+        arabicText = "مَدْرَسَة",
+        translation = "Sekolah",
+        transliteration = "Madrasah",
+        date = "12 Sep 2026",
+        imageUri = null
+    )
+)
+
+// ============================================================
+// MAIN SCREEN
+// ============================================================
 
 @Composable
 fun HistoryScreen(
-    historyItems: List<HistoryItem> = sampleHistoryItems(),
-
+    darkTheme: Boolean,
+    onTakePhotoClick: () -> Unit,
+    onHistoryItemClick: () -> Unit,
+    onHomeClick: () -> Unit,
+    onHistoryClick: () -> Unit,
+    onQuizClick: () -> Unit,
+    onProfileClick: () -> Unit,
     onBackClick: () -> Unit = {},
-    onTakePhotoClick: () -> Unit = {},
-    onHistoryItemClick: (HistoryItem) -> Unit = {},
-    onPlayClick: (HistoryItem) -> Unit = {},
-    onHomeClick: () -> Unit = {},
-    onHistoryClick: () -> Unit = {},
-    onQuizClick: () -> Unit = {},
-    onProfileClick: () -> Unit = {}
+    onPlayClick: () -> Unit = {}
 ) {
 
     var searchQuery by remember {
         mutableStateOf("")
     }
 
-    val filteredItems = historyItems.filter { item ->
-        item.arabic.contains(searchQuery, ignoreCase = true) ||
-                item.translation.contains(searchQuery, ignoreCase = true)
+    val filteredHistory = remember(searchQuery) {
+        if (searchQuery.isBlank()) {
+            sampleHistory
+        } else {
+            sampleHistory.filter { item ->
+                item.arabicText.contains(
+                    searchQuery,
+                    ignoreCase = true
+                ) ||
+                        item.translation.contains(
+                            searchQuery,
+                            ignoreCase = true
+                        ) ||
+                        item.transliteration.contains(
+                            searchQuery,
+                            ignoreCase = true
+                        )
+            }
+        }
     }
 
-    Box(
+    // ========================================================
+    // COLORS
+    // ========================================================
+
+    val backgroundColor = if (darkTheme) {
+        Color(0xFF101C2B)
+    } else {
+        Color(0xFFF7F5F1)
+    }
+
+    val surfaceColor = if (darkTheme) {
+        Color(0xFF1C2D40)
+    } else {
+        Color.White
+    }
+
+    val surfaceVariantColor = if (darkTheme) {
+        Color(0xFF203348)
+    } else {
+        Color(0xFFF1F3F1)
+    }
+
+    val primaryTextColor = if (darkTheme) {
+        Color(0xFFF5F7F6)
+    } else {
+        Color(0xFF24312F)
+    }
+
+    val secondaryTextColor = if (darkTheme) {
+        Color(0xFF9EACB8)
+    } else {
+        Color(0xFF7A8582)
+    }
+
+    val borderColor = if (darkTheme) {
+        Color(0xFF34485B)
+    } else {
+        Color(0xFFE1E5E2)
+    }
+
+    val tealColor = Color(0xFF3A8F82)
+
+    // ========================================================
+    // ROOT
+    // ========================================================
+
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Background)
+            .background(backgroundColor)
     ) {
 
-        // =====================================================
-        // MAIN CONTENT
-        //
-        // HEADER TIDAK MASUK LazyColumn.
-        // Jadi header akan tetap berada di atas ketika list
-        // di-scroll.
-        // =====================================================
+        // ----------------------------------------------------
+        // HEADER
+        // ----------------------------------------------------
 
-        Column(
-            modifier = Modifier.fillMaxSize()
+        HistoryHeader(
+            primaryTextColor = primaryTextColor,
+            secondaryTextColor = secondaryTextColor,
+            onBackClick = onBackClick
+        )
+
+        // ----------------------------------------------------
+        // SEARCH
+        // ----------------------------------------------------
+
+        HistorySearchBar(
+            searchQuery = searchQuery,
+            onSearchChange = {
+                searchQuery = it
+            },
+            primaryTextColor = primaryTextColor,
+            secondaryTextColor = secondaryTextColor,
+            borderColor = borderColor,
+            searchBackground = surfaceColor,
+            tealColor = tealColor
+        )
+
+        // ----------------------------------------------------
+        // CONTENT
+        // ----------------------------------------------------
+
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
         ) {
 
-            // =================================================
-            // FIXED HEADER
-            // =================================================
-            HistoryHeader(
-                totalItems = historyItems.size,
-                searchQuery = searchQuery,
-                onSearchQueryChange = {
-                    searchQuery = it
-                }
-            )
+            if (filteredHistory.isEmpty()) {
 
-            // =================================================
-            // HISTORY LIST
-            // =================================================
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
+                EmptyHistoryState(
+                    primaryTextColor = primaryTextColor,
+                    secondaryTextColor = secondaryTextColor,
+                    surfaceVariantColor = surfaceVariantColor
+                )
 
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 13.dp,
-                    bottom = 95.dp
-                ),
+            } else {
 
-                verticalArrangement = Arrangement.spacedBy(9.dp)
-            ) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 6.dp,
+                        bottom = 16.dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
 
-                items(
-                    items = filteredItems,
-                    key = {
-                        it.id
+                    items(
+                        items = filteredHistory,
+                        key = { it.id }
+                    ) { item ->
+
+                        HistoryCard(
+                            item = item,
+                            cardSurface = surfaceColor,
+                            textPrimary = primaryTextColor,
+                            textSecondary = secondaryTextColor,
+                            cardBorder = borderColor,
+                            thumbnailBackground = surfaceVariantColor,
+                            thumbnailText = primaryTextColor,
+                            buttonBackground = surfaceVariantColor,
+                            arrowColor = tealColor,
+                            onClick = {
+                                onHistoryItemClick()
+                            }
+                        )
                     }
-                ) { item ->
-
-                    HistoryCard(
-                        item = item,
-
-                        onClick = {
-                            onHistoryItemClick(item)
-                        },
-
-                        onPlayClick = {
-                            onPlayClick(item)
-                        }
-                    )
                 }
             }
         }
 
-        // =====================================================
-        // BOTTOM NAVIGATION
-        // =====================================================
+        // ----------------------------------------------------
+        // BOTTOM BAR
+        // ----------------------------------------------------
 
         SiARABBottomBar(
             modifier = Modifier
-                .align(Alignment.BottomCenter),
-
+                .fillMaxWidth()
+                .navigationBarsPadding(),
             selectedItem = "history",
-
+            darkTheme = darkTheme,
             onHomeClick = onHomeClick,
-
             onHistoryClick = onHistoryClick,
-
             onTakePhotoClick = onTakePhotoClick,
-
             onQuizClick = onQuizClick,
-
             onProfileClick = onProfileClick
         )
     }
 }
 
-
-// =============================================================
-// HISTORY HEADER
-// =============================================================
+// ============================================================
+// HEADER
+// ============================================================
 
 @Composable
 private fun HistoryHeader(
-    totalItems: Int,
-    searchQuery: String,
-    onSearchQueryChange: (String) -> Unit
+    primaryTextColor: Color,
+    secondaryTextColor: Color,
+    onBackClick: () -> Unit
 ) {
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .statusBarsPadding()
-            .background(HistoryGreen)
             .padding(
-                start = 16.dp,
-                end = 16.dp,
-                top = 12.dp,
-                bottom = 16.dp
+                start = 20.dp,
+                end = 20.dp,
+                top = 18.dp,
+                bottom = 8.dp
             )
     ) {
 
-        // -----------------------------------------------------
-        // TITLE
-        // -----------------------------------------------------
-
         Text(
-            text = "History Kosa Kata",
-            color = Color.White,
-            fontSize = 17.sp,
+            text = "Riwayat Pembelajaran",
+            color = primaryTextColor,
+            fontSize = 25.sp,
             fontWeight = FontWeight.Bold
         )
 
@@ -250,144 +341,158 @@ private fun HistoryHeader(
         )
 
         Text(
-            text = "$totalItems kata telah dipelajari",
-            color = Color.White.copy(alpha = 0.82f),
-            fontSize = 10.sp
-        )
-
-        Spacer(
-            modifier = Modifier.height(14.dp)
-        )
-
-        // -----------------------------------------------------
-        // SEARCH BAR
-        // -----------------------------------------------------
-
-        HistorySearchBar(
-            value = searchQuery,
-            onValueChange = onSearchQueryChange
+            text = "Lihat kembali hasil pembelajaranmu",
+            color = secondaryTextColor,
+            fontSize = 14.sp
         )
     }
 }
 
-
-// =============================================================
+// ============================================================
 // SEARCH BAR
-// =============================================================
+// ============================================================
 
 @Composable
 private fun HistorySearchBar(
-    value: String,
-    onValueChange: (String) -> Unit
+    searchQuery: String,
+    onSearchChange: (String) -> Unit,
+    primaryTextColor: Color,
+    secondaryTextColor: Color,
+    borderColor: Color,
+    searchBackground: Color,
+    tealColor: Color
 ) {
 
-    Row(
+    OutlinedTextField(
+        value = searchQuery,
+        onValueChange = onSearchChange,
         modifier = Modifier
             .fillMaxWidth()
-            .height(36.dp)
-            .clip(RoundedCornerShape(9.dp))
-            .background(
-                Color.White.copy(alpha = 0.15f)
-            )
-            .padding(horizontal = 11.dp),
-
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-
-        Icon(
-            imageVector = Icons.Default.Search,
-            contentDescription = "Cari",
-            tint = Color.White.copy(alpha = 0.85f),
-            modifier = Modifier.size(15.dp)
-        )
-
-        Spacer(
-            modifier = Modifier.width(8.dp)
-        )
-
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            singleLine = true,
-
-            textStyle = androidx.compose.ui.text.TextStyle(
-                color = Color.White,
-                fontSize = 10.sp
+            .padding(
+                horizontal = 16.dp,
+                vertical = 8.dp
             ),
+        singleLine = true,
 
-            modifier = Modifier.fillMaxWidth(),
+        placeholder = {
+            Text(
+                text = "Cari riwayat...",
+                color = secondaryTextColor
+            )
+        },
 
-            decorationBox = { innerTextField ->
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Default.Search,
+                contentDescription = "Cari",
+                tint = secondaryTextColor
+            )
+        },
 
-                if (value.isEmpty()) {
-                    Text(
-                        text = "Cari kata Arab atau arti...",
-                        color = Color.White.copy(alpha = 0.60f),
-                        fontSize = 10.sp
+        trailingIcon = {
+            if (searchQuery.isNotEmpty()) {
+                IconButton(
+                    onClick = {
+                        onSearchChange("")
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "Hapus",
+                        tint = secondaryTextColor
                     )
                 }
-
-                innerTextField()
             }
+        },
+
+        shape = RoundedCornerShape(14.dp),
+
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = searchBackground,
+            unfocusedContainerColor = searchBackground,
+
+            focusedTextColor = primaryTextColor,
+            unfocusedTextColor = primaryTextColor,
+
+            focusedBorderColor = tealColor,
+            unfocusedBorderColor = borderColor,
+
+            cursorColor = tealColor,
+
+            focusedLeadingIconColor = tealColor,
+            unfocusedLeadingIconColor = secondaryTextColor
         )
-    }
+    )
 }
 
-
-// =============================================================
+// ============================================================
 // HISTORY CARD
-// =============================================================
+// ============================================================
 
 @Composable
 private fun HistoryCard(
     item: HistoryItem,
-    onClick: () -> Unit,
-    onPlayClick: () -> Unit
+    cardSurface: Color,
+    textPrimary: Color,
+    textSecondary: Color,
+    cardBorder: Color,
+    thumbnailBackground: Color,
+    thumbnailText: Color,
+    buttonBackground: Color,
+    arrowColor: Color,
+    onClick: () -> Unit
 ) {
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(78.dp)
-            .clip(RoundedCornerShape(13.dp))
-            .background(CardWhite)
+            .clip(
+                RoundedCornerShape(18.dp)
+            )
+            .background(cardSurface)
+            .border(
+                width = 1.dp,
+                color = cardBorder,
+                shape = RoundedCornerShape(18.dp)
+            )
             .clickable {
                 onClick()
             }
-            .padding(
-                start = 12.dp,
-                end = 10.dp
-            ),
+            .padding(12.dp),
 
         verticalAlignment = Alignment.CenterVertically
     ) {
 
-        // =====================================================
-        // FOTO THUMBNAIL
-        // =====================================================
+        // ----------------------------------------------------
+        // THUMBNAIL
+        // ----------------------------------------------------
 
         HistoryThumbnail(
             imageUri = item.imageUri,
-            placeholderText = item.placeholderText
+            arabicText = item.arabicText,
+            thumbnailBackground = thumbnailBackground,
+            thumbnailText = thumbnailText
         )
 
         Spacer(
-            modifier = Modifier.width(11.dp)
+            modifier = Modifier.width(14.dp)
         )
 
-        // =====================================================
-        // WORD INFORMATION
-        // =====================================================
+        // ----------------------------------------------------
+        // TEXT
+        // ----------------------------------------------------
 
         Column(
             modifier = Modifier.weight(1f)
         ) {
 
             Text(
-                text = item.arabic,
-                color = TextDark,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold
+                text = item.arabicText,
+                color = textPrimary,
+                fontSize = 21.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
 
             Spacer(
@@ -395,10 +500,11 @@ private fun HistoryCard(
             )
 
             Text(
-                text = item.translation,
-                color = TextDark,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Medium
+                text = item.transliteration,
+                color = textSecondary,
+                fontSize = 13.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
 
             Spacer(
@@ -406,206 +512,209 @@ private fun HistoryCard(
             )
 
             Text(
-                text = item.date,
-                color = TextMuted,
-                fontSize = 8.sp
-            )
-        }
-
-        // =====================================================
-        // DENGARKAN
-        // =====================================================
-
-        Row(
-            modifier = Modifier
-                .height(29.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color.White)
-                .clickable {
-                    onPlayClick()
-                }
-                .padding(
-                    horizontal = 10.dp
-                ),
-
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
-            Icon(
-                imageVector = Icons.Default.VolumeUp,
-                contentDescription = "Dengarkan",
-                tint = TextDark,
-                modifier = Modifier.size(12.dp)
+                text = item.translation,
+                color = textPrimary,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
 
             Spacer(
-                modifier = Modifier.width(5.dp)
+                modifier = Modifier.height(5.dp)
             )
 
-            Text(
-                text = "Dengarkan",
-                color = TextDark,
-                fontSize = 8.sp,
-                fontWeight = FontWeight.Medium
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+
+                Icon(
+                    imageVector = Icons.Default.CalendarToday,
+                    contentDescription = null,
+                    modifier = Modifier.size(13.dp),
+                    tint = textSecondary
+                )
+
+                Spacer(
+                    modifier = Modifier.width(5.dp)
+                )
+
+                Text(
+                    text = item.date,
+                    color = textSecondary,
+                    fontSize = 11.sp
+                )
+            }
         }
 
         Spacer(
             modifier = Modifier.width(8.dp)
         )
 
-        // =====================================================
+        // ----------------------------------------------------
         // ARROW
-        // =====================================================
-
-        Icon(
-            imageVector = Icons.Default.ArrowForwardIos,
-            contentDescription = "Detail",
-            tint = Color(0xFFB6BDBA),
-            modifier = Modifier.size(10.dp)
-        )
-    }
-}
-
-
-// =============================================================
-// HISTORY THUMBNAIL
-// =============================================================
-
-@Composable
-private fun HistoryThumbnail(
-    imageUri: Uri?,
-    placeholderText: String
-) {
-
-    val context = LocalContext.current
-
-    var bitmap by remember(imageUri) {
-        mutableStateOf<Bitmap?>(null)
-    }
-
-    // ---------------------------------------------------------
-    // Kalau sudah ada foto asli, load foto tersebut.
-    // ---------------------------------------------------------
-
-    LaunchedEffect(imageUri) {
-
-        if (imageUri != null) {
-
-            bitmap = withContext(Dispatchers.IO) {
-                try {
-                    context.contentResolver
-                        .openInputStream(imageUri)
-                        ?.use { inputStream ->
-                            android.graphics.BitmapFactory
-                                .decodeStream(inputStream)
-                        }
-                } catch (e: Exception) {
-                    null
-                }
-            }
-        }
-    }
-
-    // ---------------------------------------------------------
-    // FOTO ASLI
-    // ---------------------------------------------------------
-
-    if (bitmap != null) {
-
-        Image(
-            bitmap = bitmap!!.asImageBitmap(),
-            contentDescription = "Foto kosa kata",
-            modifier = Modifier
-                .size(38.dp)
-                .clip(RoundedCornerShape(10.dp))
-        )
-
-    } else {
-
-        // -----------------------------------------------------
-        // PLACEHOLDER SEMENTARA
-        // -----------------------------------------------------
+        // ----------------------------------------------------
 
         Box(
             modifier = Modifier
                 .size(38.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(ThumbnailBackground),
-
+                .clip(
+                    RoundedCornerShape(12.dp)
+                )
+                .background(buttonBackground),
             contentAlignment = Alignment.Center
         ) {
 
-            Text(
-                text = placeholderText,
-                color = ThumbnailText,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold
+            Icon(
+                imageVector = Icons.Default.ArrowForwardIos,
+                contentDescription = "Detail",
+                modifier = Modifier.size(15.dp),
+                tint = arrowColor
             )
         }
     }
 }
 
+// ============================================================
+// THUMBNAIL
+// TANPA COIL
+// ============================================================
 
-// =============================================================
-// BOTTOM NAVIGATION
-// =============================================================
+@Composable
+private fun HistoryThumbnail(
+    imageUri: String?,
+    arabicText: String,
+    thumbnailBackground: Color,
+    thumbnailText: Color
+) {
 
+    val context = LocalContext.current
 
-// =============================================================
-// SAMPLE DATA
-// =============================================================
+    val bitmap: Bitmap? = remember(imageUri) {
 
-private fun sampleHistoryItems(): List<HistoryItem> {
+        if (imageUri.isNullOrBlank()) {
+            null
+        } else {
+            try {
+                val uri = Uri.parse(imageUri)
 
-    return listOf(
+                context.contentResolver
+                    .openInputStream(uri)
+                    ?.use { inputStream ->
+                        BitmapFactory.decodeStream(inputStream)
+                    }
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
 
-        HistoryItem(
-            id = 1,
-            arabic = "كِتَابٌ",
-            translation = "Buku",
-            date = "12 Sep 2026",
-            placeholderText = "ك"
-        ),
+    Box(
+        modifier = Modifier
+            .size(82.dp)
+            .clip(
+                RoundedCornerShape(14.dp)
+            )
+            .background(thumbnailBackground),
+        contentAlignment = Alignment.Center
+    ) {
 
-        HistoryItem(
-            id = 2,
-            arabic = "قَلَمٌ",
-            translation = "Pena",
-            date = "11 Sep 2026",
-            placeholderText = "ق"
-        ),
+        if (bitmap != null) {
 
-        HistoryItem(
-            id = 3,
-            arabic = "مَدْرَسَةٌ",
-            translation = "Sekolah",
-            date = "10 Sep 2026",
-            placeholderText = "م"
-        ),
+            Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = "Gambar riwayat",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
 
-        HistoryItem(
-            id = 4,
-            arabic = "بَابٌ",
-            translation = "Pintu",
-            date = "9 Sep 2026",
-            placeholderText = "ب"
-        ),
+        } else {
 
-        HistoryItem(
-            id = 5,
-            arabic = "مَاءٌ",
-            translation = "Air",
-            date = "8 Sep 2026",
-            placeholderText = "م"
-        ),
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
 
-        HistoryItem(
-            id = 6,
-            arabic = "بَيْتٌ",
-            translation = "Rumah",
-            date = "7 Sep 2026",
-            placeholderText = "ب"
+                Icon(
+                    imageVector = Icons.Default.Translate,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = Color(0xFF3A8F82)
+                )
+
+                Spacer(
+                    modifier = Modifier.height(4.dp)
+                )
+
+                Text(
+                    text = arabicText,
+                    color = thumbnailText,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+// ============================================================
+// EMPTY STATE
+// ============================================================
+
+@Composable
+private fun EmptyHistoryState(
+    primaryTextColor: Color,
+    secondaryTextColor: Color,
+    surfaceVariantColor: Color
+) {
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(
+                horizontal = 24.dp
+            ),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+
+        Box(
+            modifier = Modifier
+                .size(74.dp)
+                .clip(
+                    RoundedCornerShape(20.dp)
+                )
+                .background(surfaceVariantColor),
+            contentAlignment = Alignment.Center
+        ) {
+
+            Icon(
+                imageVector = Icons.Default.History,
+                contentDescription = null,
+                modifier = Modifier.size(34.dp),
+                tint = Color(0xFF3A8F82)
+            )
+        }
+
+        Spacer(
+            modifier = Modifier.height(16.dp)
         )
-    )
+
+        Text(
+            text = "Belum ada riwayat",
+            color = primaryTextColor,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(
+            modifier = Modifier.height(6.dp)
+        )
+
+        Text(
+            text = "Hasil scan dan pembelajaranmu akan muncul di sini.",
+            color = secondaryTextColor,
+            fontSize = 13.sp
+        )
+    }
 }

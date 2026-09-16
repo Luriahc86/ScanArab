@@ -1,6 +1,7 @@
 package com.example.siarab.ui.profile
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,9 +18,12 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,11 +39,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.clickable
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import com.example.siarab.ui.components.SiARABBottomBar
+import androidx.compose.foundation.layout.width
+
+// =============================================================
+// COLORS
+// =============================================================
 
 private val Green = Color(0xFF3A8F82)
 private val GreenDark = Color(0xFF2F7E73)
@@ -57,11 +62,18 @@ private val DarkText = Color(0xFFF5F7F6)
 private val DarkSecondary = Color(0xFF9EACB8)
 private val DarkBorder = Color(0xFF34485B)
 
+
+// =============================================================
+// CHANGE PASSWORD SCREEN
+// =============================================================
+
 @Composable
 fun ChangePasswordScreen(
     darkTheme: Boolean = false,
+
     onBackClick: () -> Unit,
     onSaveClick: (String, String, String) -> Unit,
+
     onHomeClick: () -> Unit,
     onHistoryClick: () -> Unit,
     onTakePhotoClick: () -> Unit,
@@ -69,18 +81,42 @@ fun ChangePasswordScreen(
     onProfileClick: () -> Unit
 ) {
 
-    var oldPassword by remember { mutableStateOf("") }
-    var newPassword by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
+    // =========================================================
+    // STATE
+    // =========================================================
 
-    var oldVisible by remember { mutableStateOf(false) }
-    var newVisible by remember { mutableStateOf(false) }
-    var confirmVisible by remember { mutableStateOf(false) }
+    var oldPassword by remember {
+        mutableStateOf("")
+    }
 
-    val background =
+    var newPassword by remember {
+        mutableStateOf("")
+    }
+
+    var confirmPassword by remember {
+        mutableStateOf("")
+    }
+
+    var oldVisible by remember {
+        mutableStateOf(false)
+    }
+
+    var newVisible by remember {
+        mutableStateOf(false)
+    }
+
+    var confirmVisible by remember {
+        mutableStateOf(false)
+    }
+
+    // =========================================================
+    // THEME COLORS
+    // =========================================================
+
+    val backgroundColor =
         if (darkTheme) DarkBackground else LightBackground
 
-    val surface =
+    val surfaceColor =
         if (darkTheme) DarkSurface else LightSurface
 
     val fieldBackground =
@@ -95,15 +131,28 @@ fun ChangePasswordScreen(
     val borderColor =
         if (darkTheme) DarkBorder else LightBorder
 
+    // =========================================================
+    // VALIDATION
+    // =========================================================
+
+    val passwordValid =
+        oldPassword.isNotBlank() &&
+                newPassword.length >= 8 &&
+                confirmPassword == newPassword
+
+    // =========================================================
+    // ROOT
+    // =========================================================
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(background)
+            .background(backgroundColor)
     ) {
 
-        // =========================================
+        // =====================================================
         // HEADER
-        // =========================================
+        // =====================================================
 
         Column(
             modifier = Modifier
@@ -124,13 +173,16 @@ fun ChangePasswordScreen(
                 Box(
                     modifier = Modifier
                         .size(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(
+                            RoundedCornerShape(10.dp)
+                        )
                         .background(
                             Color.White.copy(alpha = 0.18f)
                         )
                         .clickable {
                             onBackClick()
                         },
+
                     contentAlignment = Alignment.Center
                 ) {
 
@@ -143,7 +195,7 @@ fun ChangePasswordScreen(
                 }
 
                 Spacer(
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.width(14.dp)
                 )
 
                 Column {
@@ -168,9 +220,9 @@ fun ChangePasswordScreen(
             }
         }
 
-        // =========================================
+        // =====================================================
         // CONTENT
-        // =========================================
+        // =====================================================
 
         Column(
             modifier = Modifier
@@ -183,73 +235,82 @@ fun ChangePasswordScreen(
                 modifier = Modifier.height(18.dp)
             )
 
-            // =====================================
+            // =================================================
             // PASSWORD CARD
-            // =====================================
+            // =================================================
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(15.dp))
-                    .background(surface)
+                    .clip(
+                        RoundedCornerShape(15.dp)
+                    )
+                    .background(surfaceColor)
                     .padding(
                         horizontal = 16.dp,
                         vertical = 16.dp
                     ),
+
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-
-                // PASSWORD LAMA
 
                 PasswordInput(
                     label = "Password Lama",
                     value = oldPassword,
                     placeholder = "Masukkan password lama",
+
                     visible = oldVisible,
+
                     onValueChange = {
                         oldPassword = it
                     },
+
                     onVisibilityChange = {
                         oldVisible = !oldVisible
                     },
+
                     textColor = textColor,
                     secondaryColor = secondaryColor,
                     borderColor = borderColor,
                     fieldBackground = fieldBackground
                 )
-
-                // PASSWORD BARU
 
                 PasswordInput(
                     label = "Password Baru",
                     value = newPassword,
                     placeholder = "Minimal 8 karakter",
+
                     visible = newVisible,
+
                     onValueChange = {
                         newPassword = it
                     },
+
                     onVisibilityChange = {
                         newVisible = !newVisible
                     },
+
                     textColor = textColor,
                     secondaryColor = secondaryColor,
                     borderColor = borderColor,
                     fieldBackground = fieldBackground
                 )
 
-                // KONFIRMASI
-
                 PasswordInput(
                     label = "Konfirmasi Password Baru",
                     value = confirmPassword,
                     placeholder = "Ulangi password baru",
+
                     visible = confirmVisible,
+
                     onValueChange = {
                         confirmPassword = it
                     },
+
                     onVisibilityChange = {
                         confirmVisible = !confirmVisible
                     },
+
                     textColor = textColor,
                     secondaryColor = secondaryColor,
                     borderColor = borderColor,
@@ -261,14 +322,9 @@ fun ChangePasswordScreen(
                 modifier = Modifier.height(14.dp)
             )
 
-            // =====================================
+            // =================================================
             // SIMPAN
-            // =====================================
-
-            val passwordValid =
-                oldPassword.isNotBlank() &&
-                        newPassword.length >= 8 &&
-                        confirmPassword == newPassword
+            // =================================================
 
             Button(
                 onClick = {
@@ -278,26 +334,36 @@ fun ChangePasswordScreen(
                         confirmPassword
                     )
                 },
+
                 enabled = passwordValid,
+
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(45.dp),
+
                 shape = RoundedCornerShape(11.dp),
+
                 colors = ButtonDefaults.buttonColors(
                     containerColor = GreenDark,
+
                     disabledContainerColor =
-                        if (darkTheme)
+                        if (darkTheme) {
                             Color(0xFF28394D)
-                        else
-                            Color(0xFFD9D9D9),
+                        } else {
+                            Color(0xFFD9D9D9)
+                        },
+
                     contentColor = Color.White,
+
                     disabledContentColor =
-                        if (darkTheme)
+                        if (darkTheme) {
                             Color(0xFF7E93A8)
-                        else
+                        } else {
                             Color(0xFF8A8A8A)
+                        }
                 )
             ) {
+
                 Text(
                     text = "Simpan",
                     fontSize = 12.sp,
@@ -306,12 +372,16 @@ fun ChangePasswordScreen(
             }
         }
 
-        // =========================================
-        // BOTTOM NAVIGATION
-        // =========================================
+        // =====================================================
+        // GLOBAL BOTTOM BAR
+        // =====================================================
 
-        com.example.siarab.ui.components.SiARABBottomBar(
+        SiARABBottomBar(
+            modifier = Modifier.fillMaxWidth(),
+
             selectedItem = "profile",
+            darkTheme = darkTheme,
+
             onHomeClick = onHomeClick,
             onHistoryClick = onHistoryClick,
             onTakePhotoClick = onTakePhotoClick,
@@ -322,18 +392,21 @@ fun ChangePasswordScreen(
 }
 
 
-// =================================================
+// =============================================================
 // PASSWORD INPUT
-// =================================================
+// =============================================================
 
 @Composable
 private fun PasswordInput(
     label: String,
     value: String,
     placeholder: String,
+
     visible: Boolean,
+
     onValueChange: (String) -> Unit,
     onVisibilityChange: () -> Unit,
+
     textColor: Color,
     secondaryColor: Color,
     borderColor: Color,
@@ -356,10 +429,13 @@ private fun PasswordInput(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
+
             modifier = Modifier
                 .fillMaxWidth()
                 .height(46.dp),
+
             singleLine = true,
+
             placeholder = {
                 Text(
                     text = placeholder,
@@ -367,6 +443,7 @@ private fun PasswordInput(
                     fontSize = 11.sp
                 )
             },
+
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Lock,
@@ -375,33 +452,39 @@ private fun PasswordInput(
                     modifier = Modifier.size(17.dp)
                 )
             },
-            trailingIcon = {
 
+            trailingIcon = {
                 IconButton(
                     onClick = onVisibilityChange
                 ) {
 
                     Icon(
                         imageVector =
-                            if (visible)
+                            if (visible) {
                                 Icons.Default.Visibility
-                            else
-                                Icons.Default.VisibilityOff,
+                            } else {
+                                Icons.Default.VisibilityOff
+                            },
+
                         contentDescription =
-                            if (visible)
+                            if (visible) {
                                 "Sembunyikan password"
-                            else
-                                "Tampilkan password",
+                            } else {
+                                "Tampilkan password"
+                            },
+
                         tint = secondaryColor,
                         modifier = Modifier.size(18.dp)
                     )
                 }
             },
+
             visualTransformation =
-                if (visible)
+                if (visible) {
                     VisualTransformation.None
-                else
-                    PasswordVisualTransformation(),
+                } else {
+                    PasswordVisualTransformation()
+                },
 
             shape = RoundedCornerShape(10.dp),
 
@@ -418,7 +501,10 @@ private fun PasswordInput(
                 cursorColor = Green,
 
                 focusedLeadingIconColor = secondaryColor,
-                unfocusedLeadingIconColor = secondaryColor
+                unfocusedLeadingIconColor = secondaryColor,
+
+                focusedTrailingIconColor = secondaryColor,
+                unfocusedTrailingIconColor = secondaryColor
             )
         )
     }

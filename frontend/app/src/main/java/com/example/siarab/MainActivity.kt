@@ -6,44 +6,84 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.example.siarab.navigation.AppNavigation
 import com.example.siarab.ui.theme.SIARABTheme
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+
+        // =====================================================
+        // ANDROID SPLASH SCREEN
+        // =====================================================
 
         installSplashScreen()
 
         super.onCreate(savedInstanceState)
 
-        // System bar tetap milik Android
-        WindowCompat.setDecorFitsSystemWindows(window, true)
+        // =====================================================
+        // SYSTEM BARS
+        // =====================================================
 
-        WindowInsetsControllerCompat(
+        // System bar tetap dikelola Android.
+        WindowCompat.setDecorFitsSystemWindows(
             window,
-            window.decorView
-        ).apply {
-            isAppearanceLightStatusBars = true
-            isAppearanceLightNavigationBars = true
-        }
+            true
+        )
 
         setContent {
+
+            // =================================================
+            // GLOBAL THEME STATE
+            // =================================================
 
             var darkTheme by rememberSaveable {
                 mutableStateOf(false)
             }
 
+            // =================================================
+            // THEME
+            // =================================================
+
             SIARABTheme(
                 darkTheme = darkTheme
             ) {
+
+                // =================================================
+                // SYSTEM BAR APPEARANCE
+                // =================================================
+
+                LaunchedEffect(darkTheme) {
+
+                    WindowInsetsControllerCompat(
+                        window,
+                        window.decorView
+                    ).apply {
+
+                        // Light mode:
+                        // icon system bar = dark
+                        //
+                        // Dark mode:
+                        // icon system bar = light
+
+                        isAppearanceLightStatusBars = !darkTheme
+
+                        isAppearanceLightNavigationBars = !darkTheme
+                    }
+                }
+
+                // =================================================
+                // APP CONTENT
+                // =================================================
 
                 Box(
                     modifier = Modifier
@@ -53,6 +93,7 @@ class MainActivity : ComponentActivity() {
 
                     AppNavigation(
                         darkTheme = darkTheme,
+
                         onDarkThemeChange = { isDark ->
                             darkTheme = isDark
                         }

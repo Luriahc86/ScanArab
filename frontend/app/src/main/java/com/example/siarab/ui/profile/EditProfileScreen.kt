@@ -38,48 +38,91 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.siarab.ui.components.SiARABBottomBar
+
+// =============================================================
+// COLORS
+// =============================================================
 
 private val Green = Color(0xFF3A8F82)
 private val GreenDark = Color(0xFF2F7E73)
-private val Background = Color(0xFFF7F5F1)
-private val TextDark = Color(0xFF24312F)
-private val TextMuted = Color(0xFF7A8582)
-private val Border = Color(0xFFE0DCD5)
-private val White = Color.White
+
+private val LightBackground = Color(0xFFF7F5F1)
+private val LightSurface = Color.White
+private val LightTextPrimary = Color(0xFF24312F)
+private val LightTextSecondary = Color(0xFF7A8582)
+private val LightBorder = Color(0xFFE0DCD5)
+
+private val DarkBackground = Color(0xFF101C2B)
+private val DarkSurface = Color(0xFF1C2D40)
+private val DarkTextPrimary = Color(0xFFF5F7F6)
+private val DarkTextSecondary = Color(0xFF9EACB8)
+private val DarkBorder = Color(0xFF34485B)
+private val DarkFieldBackground = Color(0xFF203348)
+
+
+// =============================================================
+// EDIT PROFILE SCREEN
+// =============================================================
 
 @Composable
 fun EditProfileScreen(
     darkTheme: Boolean = false,
+
     onBackClick: () -> Unit,
     onSaveClick: (String, String) -> Unit,
     onChangePhotoClick: () -> Unit = {},
+
     onHomeClick: () -> Unit,
     onHistoryClick: () -> Unit,
     onTakePhotoClick: () -> Unit,
     onQuizClick: () -> Unit,
     onProfileClick: () -> Unit
 ) {
-    var name by remember { mutableStateOf("Ahmad Fauzi") }
+
+    var name by remember {
+        mutableStateOf("Ahmad Fauzi")
+    }
+
     var email by remember {
         mutableStateOf("ahmad.fauzi@university.ac.id")
     }
 
-    val background = if (darkTheme) Color(0xFF101C2B) else Background
-    val surface = if (darkTheme) Color(0xFF1C2D40) else White
-    val textColor = if (darkTheme) Color(0xFFF5F7F6) else TextDark
-    val secondaryText = if (darkTheme) Color(0xFF9EACB8) else TextMuted
-    val borderColor = if (darkTheme) Color(0xFF34485B) else Border
-    val fieldBackground = if (darkTheme) Color(0xFF203348) else White
+    // =========================================================
+    // THEME COLORS
+    // =========================================================
+
+    val backgroundColor =
+        if (darkTheme) DarkBackground else LightBackground
+
+    val surfaceColor =
+        if (darkTheme) DarkSurface else LightSurface
+
+    val textPrimary =
+        if (darkTheme) DarkTextPrimary else LightTextPrimary
+
+    val textSecondary =
+        if (darkTheme) DarkTextSecondary else LightTextSecondary
+
+    val borderColor =
+        if (darkTheme) DarkBorder else LightBorder
+
+    val fieldBackground =
+        if (darkTheme) DarkFieldBackground else LightSurface
+
+    // =========================================================
+    // ROOT
+    // =========================================================
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(background)
+            .background(backgroundColor)
     ) {
 
-        // =========================
+        // =====================================================
         // HEADER
-        // =========================
+        // =====================================================
 
         Column(
             modifier = Modifier
@@ -100,11 +143,19 @@ fun EditProfileScreen(
                 Box(
                     modifier = Modifier
                         .size(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color.White.copy(alpha = 0.18f))
-                        .clickable { onBackClick() },
+                        .clip(
+                            RoundedCornerShape(10.dp)
+                        )
+                        .background(
+                            Color.White.copy(alpha = 0.18f)
+                        )
+                        .clickable {
+                            onBackClick()
+                        },
+
                     contentAlignment = Alignment.Center
                 ) {
+
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
                         contentDescription = "Kembali",
@@ -113,9 +164,12 @@ fun EditProfileScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.width(14.dp))
+                Spacer(
+                    modifier = Modifier.width(14.dp)
+                )
 
                 Column {
+
                     Text(
                         text = "Edit Profil",
                         color = Color.White,
@@ -123,7 +177,9 @@ fun EditProfileScreen(
                         fontWeight = FontWeight.Bold
                     )
 
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(
+                        modifier = Modifier.height(2.dp)
+                    )
 
                     Text(
                         text = "Perbarui informasi akun kamu",
@@ -134,21 +190,27 @@ fun EditProfileScreen(
             }
         }
 
-        // =========================
+        // =====================================================
         // CONTENT
-        // =========================
+        // =====================================================
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
                 .padding(horizontal = 20.dp),
+
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(
+                modifier = Modifier.height(22.dp)
+            )
 
+            // =================================================
             // FOTO PROFIL
+            // =================================================
+
             Box(
                 modifier = Modifier.size(84.dp)
             ) {
@@ -157,10 +219,14 @@ fun EditProfileScreen(
                     modifier = Modifier
                         .size(72.dp)
                         .align(Alignment.TopStart)
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(
+                            RoundedCornerShape(20.dp)
+                        )
                         .background(Green),
+
                     contentAlignment = Alignment.Center
                 ) {
+
                     Text(
                         text = "A",
                         color = Color.White,
@@ -169,18 +235,21 @@ fun EditProfileScreen(
                     )
                 }
 
-                // Icon kamera
                 Box(
                     modifier = Modifier
                         .size(24.dp)
                         .align(Alignment.BottomEnd)
-                        .clip(RoundedCornerShape(7.dp))
+                        .clip(
+                            RoundedCornerShape(7.dp)
+                        )
                         .background(Color(0xFFD1A75B))
                         .clickable {
                             onChangePhotoClick()
                         },
+
                     contentAlignment = Alignment.Center
                 ) {
+
                     Icon(
                         imageVector = Icons.Default.CameraAlt,
                         contentDescription = "Ganti foto",
@@ -190,29 +259,36 @@ fun EditProfileScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(
+                modifier = Modifier.height(2.dp)
+            )
 
             Text(
                 text = "Ganti Foto Profil",
                 color = Green,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
+
                 modifier = Modifier.clickable {
                     onChangePhotoClick()
                 }
             )
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(
+                modifier = Modifier.height(18.dp)
+            )
 
-            // =========================
+            // =================================================
             // FORM CARD
-            // =========================
+            // =================================================
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(surface)
+                    .clip(
+                        RoundedCornerShape(16.dp)
+                    )
+                    .background(surfaceColor)
                     .border(
                         width = 1.dp,
                         color = borderColor,
@@ -224,100 +300,149 @@ fun EditProfileScreen(
                     )
             ) {
 
+                // ---------------------------------------------
+                // NAMA
+                // ---------------------------------------------
+
                 Text(
                     text = "Nama Lengkap",
-                    color = textColor,
+                    color = textPrimary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium
                 )
 
-                Spacer(modifier = Modifier.height(7.dp))
+                Spacer(
+                    modifier = Modifier.height(7.dp)
+                )
 
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it },
+                    onValueChange = {
+                        name = it
+                    },
+
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(46.dp),
+
                     singleLine = true,
+
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.PersonOutline,
                             contentDescription = null,
-                            tint = secondaryText,
+                            tint = textSecondary,
                             modifier = Modifier.size(18.dp)
                         )
                     },
+
                     shape = RoundedCornerShape(11.dp),
+
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = textColor,
-                        unfocusedTextColor = textColor,
+                        focusedTextColor = textPrimary,
+                        unfocusedTextColor = textPrimary,
+
                         focusedContainerColor = fieldBackground,
                         unfocusedContainerColor = fieldBackground,
+
                         focusedBorderColor = Green,
                         unfocusedBorderColor = borderColor,
+
+                        focusedLeadingIconColor = Green,
+                        unfocusedLeadingIconColor = textSecondary,
+
                         cursorColor = Green
                     )
                 )
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(
+                    modifier = Modifier.height(14.dp)
+                )
+
+                // ---------------------------------------------
+                // EMAIL
+                // ---------------------------------------------
 
                 Text(
                     text = "Email",
-                    color = textColor,
+                    color = textPrimary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium
                 )
 
-                Spacer(modifier = Modifier.height(7.dp))
+                Spacer(
+                    modifier = Modifier.height(7.dp)
+                )
 
                 OutlinedTextField(
                     value = email,
-                    onValueChange = { email = it },
+                    onValueChange = {
+                        email = it
+                    },
+
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(46.dp),
+
                     singleLine = true,
+
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Email,
                             contentDescription = null,
-                            tint = secondaryText,
+                            tint = textSecondary,
                             modifier = Modifier.size(18.dp)
                         )
                     },
+
                     shape = RoundedCornerShape(11.dp),
+
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = textColor,
-                        unfocusedTextColor = textColor,
+                        focusedTextColor = textPrimary,
+                        unfocusedTextColor = textPrimary,
+
                         focusedContainerColor = fieldBackground,
                         unfocusedContainerColor = fieldBackground,
+
                         focusedBorderColor = Green,
                         unfocusedBorderColor = borderColor,
+
+                        focusedLeadingIconColor = Green,
+                        unfocusedLeadingIconColor = textSecondary,
+
                         cursorColor = Green
                     )
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(
+                modifier = Modifier.height(16.dp)
+            )
 
-            // =========================
+            // =================================================
             // SIMPAN
-            // =========================
+            // =================================================
 
             Button(
                 onClick = {
-                    onSaveClick(name, email)
+                    onSaveClick(
+                        name,
+                        email
+                    )
                 },
+
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(46.dp),
+
                 shape = RoundedCornerShape(12.dp),
+
                 colors = ButtonDefaults.buttonColors(
                     containerColor = GreenDark,
                     contentColor = Color.White
                 )
             ) {
+
                 Text(
                     text = "Simpan Perubahan",
                     fontSize = 12.sp,
@@ -326,12 +451,16 @@ fun EditProfileScreen(
             }
         }
 
-        // =========================
-        // BOTTOM NAV
-        // =========================
+        // =====================================================
+        // GLOBAL BOTTOM BAR
+        // =====================================================
 
-        com.example.siarab.ui.components.SiARABBottomBar(
+        SiARABBottomBar(
+            modifier = Modifier.fillMaxWidth(),
+
             selectedItem = "profile",
+            darkTheme = darkTheme,
+
             onHomeClick = onHomeClick,
             onHistoryClick = onHistoryClick,
             onTakePhotoClick = onTakePhotoClick,

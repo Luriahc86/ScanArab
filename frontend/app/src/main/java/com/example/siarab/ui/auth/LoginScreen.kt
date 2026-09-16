@@ -1,7 +1,6 @@
 package com.example.siarab.ui.auth
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,17 +17,24 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,40 +45,129 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+
+// =============================================================
+// COLORS
+// =============================================================
 
 private val SiarabTeal = Color(0xFF2F8F83)
 private val SiarabDarkTeal = Color(0xFF24756C)
-private val SiarabLightBackground = Color(0xFFF7F8F6)
-private val SiarabText = Color(0xFF24302E)
-private val SiarabSecondaryText = Color(0xFF74807D)
-private val SiarabBorder = Color(0xFFE2E7E5)
-private val SiarabSoftTeal = Color(0xFFE8F4F1)
+
+private val LightBackground = Color(0xFFF7F8F6)
+private val LightSurface = Color.White
+private val LightText = Color(0xFF24302E)
+private val LightSecondaryText = Color(0xFF74807D)
+private val LightBorder = Color(0xFFE2E7E5)
+private val LightSoftTeal = Color(0xFFE8F4F1)
+
+private val DarkBackground = Color(0xFF101C2B)
+private val DarkSurface = Color(0xFF1C2D40)
+private val DarkField = Color(0xFF203348)
+private val DarkText = Color(0xFFF5F7F6)
+private val DarkSecondaryText = Color(0xFF9EACB8)
+private val DarkBorder = Color(0xFF34485B)
+private val DarkSoftTeal = Color(0xFF25473F)
+
+
+// =============================================================
+// LOGIN SCREEN
+// =============================================================
 
 @Composable
 fun LoginScreen(
+    darkTheme: Boolean,
+
     onLoginClick: () -> Unit = {},
     onRegisterClick: () -> Unit = {},
     onForgotPasswordClick: () -> Unit = {}
 ) {
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var passwordVisible by rememberSaveable { mutableStateOf(false) }
+
+    // =========================================================
+    // STATE
+    // =========================================================
+
+    var email by remember {
+        mutableStateOf("")
+    }
+
+    var password by remember {
+        mutableStateOf("")
+    }
+
+    var passwordVisible by remember {
+        mutableStateOf(false)
+    }
+
+    // =========================================================
+    // THEME COLORS
+    // =========================================================
+
+    val backgroundColor =
+        if (darkTheme) {
+            DarkBackground
+        } else {
+            LightBackground
+        }
+
+    val surfaceColor =
+        if (darkTheme) {
+            DarkSurface
+        } else {
+            LightSurface
+        }
+
+    val fieldBackgroundColor =
+        if (darkTheme) {
+            DarkField
+        } else {
+            LightSurface
+        }
+
+    val textPrimaryColor =
+        if (darkTheme) {
+            DarkText
+        } else {
+            LightText
+        }
+
+    val textSecondaryColor =
+        if (darkTheme) {
+            DarkSecondaryText
+        } else {
+            LightSecondaryText
+        }
+
+    val borderColor =
+        if (darkTheme) {
+            DarkBorder
+        } else {
+            LightBorder
+        }
+
+    val softTealColor =
+        if (darkTheme) {
+            DarkSoftTeal
+        } else {
+            LightSoftTeal
+        }
+
+    // =========================================================
+    // ROOT
+    // =========================================================
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SiarabLightBackground)
-            .verticalScroll(rememberScrollState())
+            .background(backgroundColor)
+            .verticalScroll(
+                rememberScrollState()
+            )
     ) {
 
-        // =========================
+        // =====================================================
         // HEADER
-        // =========================
+        // =====================================================
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -86,6 +181,7 @@ fun LoginScreen(
                     )
                 )
         ) {
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -97,7 +193,10 @@ fun LoginScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
 
-                // Logo
+                // -------------------------------------------------
+                // LOGO
+                // -------------------------------------------------
+
                 Box(
                     modifier = Modifier
                         .size(72.dp)
@@ -105,6 +204,7 @@ fun LoginScreen(
                         .background(Color.White),
                     contentAlignment = Alignment.Center
                 ) {
+
                     Text(
                         text = "س",
                         color = SiarabTeal,
@@ -113,7 +213,9 @@ fun LoginScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(
+                    modifier = Modifier.height(14.dp)
+                )
 
                 Text(
                     text = "SiARAB",
@@ -122,7 +224,9 @@ fun LoginScreen(
                     fontWeight = FontWeight.Bold
                 )
 
-                Spacer(modifier = Modifier.height(5.dp))
+                Spacer(
+                    modifier = Modifier.height(5.dp)
+                )
 
                 Text(
                     text = "Belajar Bahasa Arab dengan lebih interaktif",
@@ -132,9 +236,10 @@ fun LoginScreen(
             }
         }
 
-        // =========================
+        // =====================================================
         // LOGIN CARD
-        // =========================
+        // =====================================================
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -144,12 +249,14 @@ fun LoginScreen(
                     top = 10.dp
                 )
         ) {
+
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                color = Color.White,
+                color = surfaceColor,
                 shadowElevation = 8.dp
             ) {
+
                 Column(
                     modifier = Modifier.padding(
                         horizontal = 22.dp,
@@ -159,34 +266,50 @@ fun LoginScreen(
 
                     Text(
                         text = "Selamat Datang!",
-                        color = SiarabText,
+                        color = textPrimaryColor,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold
                     )
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(
+                        modifier = Modifier.height(6.dp)
+                    )
 
                     Text(
                         text = "Masuk untuk melanjutkan pembelajaran",
-                        color = SiarabSecondaryText,
+                        color = textSecondaryColor,
                         fontSize = 13.sp
                     )
 
-                    Spacer(modifier = Modifier.height(22.dp))
+                    Spacer(
+                        modifier = Modifier.height(22.dp)
+                    )
 
+                    // =================================================
                     // EMAIL
+                    // =================================================
+
                     OutlinedTextField(
                         value = email,
-                        onValueChange = { email = it },
+                        onValueChange = {
+                            email = it
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+
                         label = {
-                            Text("Email")
+                            Text(
+                                text = "Email"
+                            )
                         },
+
                         placeholder = {
-                            Text("Masukkan email")
+                            Text(
+                                text = "Masukkan email"
+                            )
                         },
+
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Email,
@@ -194,30 +317,56 @@ fun LoginScreen(
                                 tint = SiarabTeal
                             )
                         },
+
                         colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = textPrimaryColor,
+                            unfocusedTextColor = textPrimaryColor,
+
+                            focusedContainerColor = fieldBackgroundColor,
+                            unfocusedContainerColor = fieldBackgroundColor,
+
                             focusedBorderColor = SiarabTeal,
-                            unfocusedBorderColor = SiarabBorder,
+                            unfocusedBorderColor = borderColor,
+
                             focusedLabelColor = SiarabTeal,
-                            unfocusedLabelColor = SiarabSecondaryText,
-                            cursorColor = SiarabTeal
+                            unfocusedLabelColor = textSecondaryColor,
+
+                            cursorColor = SiarabTeal,
+
+                            focusedLeadingIconColor = SiarabTeal,
+                            unfocusedLeadingIconColor = SiarabTeal
                         )
                     )
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(
+                        modifier = Modifier.height(14.dp)
+                    )
 
+                    // =================================================
                     // PASSWORD
+                    // =================================================
+
                     OutlinedTextField(
                         value = password,
-                        onValueChange = { password = it },
+                        onValueChange = {
+                            password = it
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+
                         label = {
-                            Text("Kata Sandi")
+                            Text(
+                                text = "Kata Sandi"
+                            )
                         },
+
                         placeholder = {
-                            Text("Masukkan kata sandi")
+                            Text(
+                                text = "Masukkan kata sandi"
+                            )
                         },
+
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Lock,
@@ -225,12 +374,14 @@ fun LoginScreen(
                                 tint = SiarabTeal
                             )
                         },
+
                         trailingIcon = {
                             IconButton(
                                 onClick = {
                                     passwordVisible = !passwordVisible
                                 }
                             ) {
+
                                 Icon(
                                     imageVector =
                                         if (passwordVisible) {
@@ -238,38 +389,62 @@ fun LoginScreen(
                                         } else {
                                             Icons.Default.Visibility
                                         },
+
                                     contentDescription =
                                         if (passwordVisible) {
                                             "Sembunyikan password"
                                         } else {
                                             "Tampilkan password"
                                         },
-                                    tint = SiarabSecondaryText
+
+                                    tint = textSecondaryColor
                                 )
                             }
                         },
+
                         visualTransformation =
                             if (passwordVisible) {
                                 VisualTransformation.None
                             } else {
                                 PasswordVisualTransformation()
                             },
+
                         colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = textPrimaryColor,
+                            unfocusedTextColor = textPrimaryColor,
+
+                            focusedContainerColor = fieldBackgroundColor,
+                            unfocusedContainerColor = fieldBackgroundColor,
+
                             focusedBorderColor = SiarabTeal,
-                            unfocusedBorderColor = SiarabBorder,
+                            unfocusedBorderColor = borderColor,
+
                             focusedLabelColor = SiarabTeal,
-                            unfocusedLabelColor = SiarabSecondaryText,
-                            cursorColor = SiarabTeal
+                            unfocusedLabelColor = textSecondaryColor,
+
+                            cursorColor = SiarabTeal,
+
+                            focusedLeadingIconColor = SiarabTeal,
+                            unfocusedLeadingIconColor = SiarabTeal,
+
+                            focusedTrailingIconColor = textSecondaryColor,
+                            unfocusedTrailingIconColor = textSecondaryColor
                         )
                     )
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(
+                        modifier = Modifier.height(10.dp)
+                    )
 
+                    // =================================================
                     // FORGOT PASSWORD
+                    // =================================================
+
                     Box(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.CenterEnd
                     ) {
+
                         Text(
                             text = "Lupa Password?",
                             color = SiarabTeal,
@@ -281,9 +456,14 @@ fun LoginScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(
+                        modifier = Modifier.height(20.dp)
+                    )
 
+                    // =================================================
                     // LOGIN BUTTON
+                    // =================================================
+
                     Button(
                         onClick = onLoginClick,
                         modifier = Modifier
@@ -291,9 +471,11 @@ fun LoginScreen(
                             .height(54.dp),
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = SiarabTeal
+                            containerColor = SiarabTeal,
+                            contentColor = Color.White
                         )
                     ) {
+
                         Text(
                             text = "Masuk",
                             fontSize = 15.sp,
@@ -301,23 +483,29 @@ fun LoginScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(
+                        modifier = Modifier.height(18.dp)
+                    )
 
+                    // =================================================
                     // DIVIDER
+                    // =================================================
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(1.dp)
-                                .background(SiarabBorder)
+                                .background(borderColor)
                         )
 
                         Text(
                             text = "  atau  ",
-                            color = SiarabSecondaryText,
+                            color = textSecondaryColor,
                             fontSize = 12.sp
                         )
 
@@ -325,20 +513,26 @@ fun LoginScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(1.dp)
-                                .background(SiarabBorder)
+                                .background(borderColor)
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(
+                        modifier = Modifier.height(18.dp)
+                    )
 
+                    // =================================================
                     // REGISTER
+                    // =================================================
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.Center
                     ) {
+
                         Text(
                             text = "Belum punya akun? ",
-                            color = SiarabSecondaryText,
+                            color = textSecondaryColor,
                             fontSize = 13.sp
                         )
 
@@ -356,23 +550,30 @@ fun LoginScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(
+            modifier = Modifier.height(30.dp)
+        )
 
-        // =========================
+        // =====================================================
         // FITUR UNGGULAN
-        // =========================
+        // =====================================================
+
         Column(
-            modifier = Modifier.padding(horizontal = 20.dp)
+            modifier = Modifier.padding(
+                horizontal = 20.dp
+            )
         ) {
 
             Text(
                 text = "Fitur Unggulan",
-                color = SiarabText,
+                color = textPrimaryColor,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(
+                modifier = Modifier.height(12.dp)
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -383,42 +584,69 @@ fun LoginScreen(
                     modifier = Modifier.weight(1f),
                     icon = "◉",
                     title = "Scan",
-                    subtitle = "Kosa Kata"
+                    subtitle = "Kosa Kata",
+                    surfaceColor = surfaceColor,
+                    textPrimaryColor = textPrimaryColor,
+                    textSecondaryColor = textSecondaryColor,
+                    softTealColor = softTealColor
                 )
 
                 FeatureCard(
                     modifier = Modifier.weight(1f),
                     icon = "◈",
                     title = "History",
-                    subtitle = "Pembelajaran"
+                    subtitle = "Pembelajaran",
+                    surfaceColor = surfaceColor,
+                    textPrimaryColor = textPrimaryColor,
+                    textSecondaryColor = textSecondaryColor,
+                    softTealColor = softTealColor
                 )
 
                 FeatureCard(
                     modifier = Modifier.weight(1f),
                     icon = "✓",
                     title = "Quiz",
-                    subtitle = "Interaktif"
+                    subtitle = "Interaktif",
+                    surfaceColor = surfaceColor,
+                    textPrimaryColor = textPrimaryColor,
+                    textSecondaryColor = textSecondaryColor,
+                    softTealColor = softTealColor
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(
+            modifier = Modifier.height(28.dp)
+        )
     }
 }
 
+
+// =============================================================
+// FEATURE CARD
+// =============================================================
+
 @Composable
 private fun FeatureCard(
-    modifier: Modifier = Modifier,
+    modifier: Modifier,
+
     icon: String,
     title: String,
-    subtitle: String
+    subtitle: String,
+
+    surfaceColor: Color,
+    textPrimaryColor: Color,
+    textSecondaryColor: Color,
+    softTealColor: Color
 ) {
+
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        color = Color.White,
+        color = surfaceColor,
         shadowElevation = 2.dp
     ) {
+
         Column(
             modifier = Modifier.padding(
                 horizontal = 12.dp,
@@ -431,9 +659,10 @@ private fun FeatureCard(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(SiarabSoftTeal),
+                    .background(softTealColor),
                 contentAlignment = Alignment.Center
             ) {
+
                 Text(
                     text = icon,
                     color = SiarabTeal,
@@ -442,25 +671,22 @@ private fun FeatureCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(
+                modifier = Modifier.height(10.dp)
+            )
 
             Text(
                 text = title,
-                color = SiarabText,
+                color = textPrimaryColor,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold
             )
 
             Text(
                 text = subtitle,
-                color = SiarabSecondaryText,
+                color = textSecondaryColor,
                 fontSize = 10.sp
             )
         }
     }
 }
-
-/**
- * Membuat card login sedikit menimpa area header,
- * seperti desain modern pada Figma.
- */

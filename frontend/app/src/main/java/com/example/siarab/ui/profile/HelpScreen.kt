@@ -24,15 +24,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
 
+
+// =============================================================
+// HELP SCREEN
+// =============================================================
+
 @Composable
 fun HelpScreen(
     darkTheme: Boolean,
+
     onBackClick: () -> Unit,
+
     onHomeClick: () -> Unit,
     onHistoryClick: () -> Unit,
     onTakePhotoClick: () -> Unit,
     onQuizClick: () -> Unit,
     onProfileClick: () -> Unit,
+
     onContactClick: () -> Unit = {}
 ) {
 
@@ -40,53 +48,74 @@ fun HelpScreen(
         mutableStateOf("")
     }
 
-    // =========================
+    // =========================================================
     // THEME
-    // =========================
+    // =========================================================
 
-    val background =
-        if (darkTheme) Color(0xFF101C2B)
-        else Color(0xFFF7F5F1)
+    val backgroundColor =
+        if (darkTheme) {
+            Color(0xFF101C2B)
+        } else {
+            Color(0xFFF7F5F1)
+        }
 
-    val surface =
-        if (darkTheme) Color(0xFF1C2D40)
-        else Color.White
+    val surfaceColor =
+        if (darkTheme) {
+            Color(0xFF1C2D40)
+        } else {
+            Color.White
+        }
 
-    val primaryText =
-        if (darkTheme) Color(0xFFF5F7F6)
-        else Color(0xFF24312F)
+    val primaryTextColor =
+        if (darkTheme) {
+            Color(0xFFF5F7F6)
+        } else {
+            Color(0xFF24312F)
+        }
 
-    val secondaryText =
-        if (darkTheme) Color(0xFF9EACB8)
-        else Color(0xFF7A8582)
+    val secondaryTextColor =
+        if (darkTheme) {
+            Color(0xFF9EACB8)
+        } else {
+            Color(0xFF7A8582)
+        }
 
-    val border =
-        if (darkTheme) Color(0xFF34485B)
-        else Color(0xFFE0DDD6)
+    val borderColor =
+        if (darkTheme) {
+            Color(0xFF34485B)
+        } else {
+            Color(0xFFE0DDD6)
+        }
 
     val searchBackground =
-        if (darkTheme)
+        if (darkTheme) {
             Color(0xFF203348)
-        else
+        } else {
             Color.White.copy(alpha = 0.22f)
+        }
 
     val contactBackground =
-        if (darkTheme)
+        if (darkTheme) {
             Color(0xFF163B35)
-        else
+        } else {
             Color(0xFFE7F1ED)
+        }
 
     val green = Color(0xFF3A8F82)
+
+    // =========================================================
+    // ROOT
+    // =========================================================
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(background)
+            .background(backgroundColor)
     ) {
 
-        // =========================
+        // =====================================================
         // HEADER
-        // =========================
+        // =====================================================
 
         Column(
             modifier = Modifier
@@ -102,16 +131,23 @@ fun HelpScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
+                // -------------------------------------------------
+                // BACK BUTTON
+                // -------------------------------------------------
+
                 Box(
                     modifier = Modifier
                         .size(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(
+                            RoundedCornerShape(10.dp)
+                        )
                         .background(
                             Color.White.copy(alpha = 0.18f)
                         )
                         .clickable {
                             onBackClick()
                         },
+
                     contentAlignment = Alignment.Center
                 ) {
 
@@ -152,15 +188,20 @@ fun HelpScreen(
                 modifier = Modifier.height(14.dp)
             )
 
+            // -------------------------------------------------
             // SEARCH
+            // -------------------------------------------------
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(39.dp)
-                    .clip(RoundedCornerShape(11.dp))
+                    .clip(
+                        RoundedCornerShape(11.dp)
+                    )
                     .background(searchBackground)
                     .padding(horizontal = 11.dp),
+
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
@@ -177,15 +218,20 @@ fun HelpScreen(
 
                 androidx.compose.foundation.text.BasicTextField(
                     value = searchQuery,
+
                     onValueChange = {
                         searchQuery = it
                     },
+
                     modifier = Modifier.fillMaxWidth(),
+
                     singleLine = true,
+
                     textStyle = androidx.compose.ui.text.TextStyle(
                         color = Color.White,
                         fontSize = 10.sp
                     ),
+
                     decorationBox = { innerTextField ->
 
                         if (searchQuery.isEmpty()) {
@@ -202,135 +248,180 @@ fun HelpScreen(
             }
         }
 
-        // =========================
+        // =====================================================
         // CONTENT
-        // =========================
+        // =====================================================
 
         Column(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(
+                    rememberScrollState()
+                )
                 .padding(
                     horizontal = 18.dp,
                     vertical = 14.dp
                 )
         ) {
 
+            // =================================================
+            // PENGGUNAAN UMUM
+            // =================================================
+
             CategoryTitle(
                 text = "PENGGUNAAN UMUM",
-                color = secondaryText
+                color = secondaryTextColor
             )
 
-            Spacer(modifier = Modifier.height(7.dp))
+            Spacer(
+                modifier = Modifier.height(7.dp)
+            )
 
             FAQGroup(
-                background = surface
+                background = surfaceColor
             ) {
 
                 FAQItem(
                     question = "Bagaimana cara memindai teks Arab?",
-                    answer = "Buka menu Scan, arahkan kamera ke teks Arab, lalu tekan tombol capture. Pastikan teks cukup terang dan terlihat jelas di dalam bingkai scan.",
+
+                    answer =
+                        "Buka menu Scan, arahkan kamera ke teks Arab, " +
+                                "lalu tekan tombol capture. Pastikan teks " +
+                                "cukup terang dan terlihat jelas di dalam " +
+                                "bingkai scan.",
+
                     initiallyExpanded = true,
-                    primaryText = primaryText,
-                    secondaryText = secondaryText,
-                    border = border
+
+                    primaryText = primaryTextColor,
+                    secondaryText = secondaryTextColor,
+                    border = borderColor
                 )
 
                 FAQItem(
                     question = "Apakah bisa digunakan tanpa internet?",
-                    primaryText = primaryText,
-                    secondaryText = secondaryText,
-                    border = border
+
+                    primaryText = primaryTextColor,
+                    secondaryText = secondaryTextColor,
+                    border = borderColor
                 )
 
                 FAQItem(
                     question = "Bagaimana cara menyimpan hasil scan?",
-                    primaryText = primaryText,
-                    secondaryText = secondaryText,
-                    border = border
+
+                    primaryText = primaryTextColor,
+                    secondaryText = secondaryTextColor,
+                    border = borderColor
                 )
             }
 
-            Spacer(modifier = Modifier.height(13.dp))
+            Spacer(
+                modifier = Modifier.height(13.dp)
+            )
+
+            // =================================================
+            // AKUN & DATA
+            // =================================================
 
             CategoryTitle(
                 text = "AKUN & DATA",
-                color = secondaryText
+                color = secondaryTextColor
             )
 
-            Spacer(modifier = Modifier.height(7.dp))
+            Spacer(
+                modifier = Modifier.height(7.dp)
+            )
 
             FAQGroup(
-                background = surface
+                background = surfaceColor
             ) {
 
                 FAQItem(
                     question = "Bagaimana cara mengubah foto profil?",
-                    primaryText = primaryText,
-                    secondaryText = secondaryText,
-                    border = border
+
+                    primaryText = primaryTextColor,
+                    secondaryText = secondaryTextColor,
+                    border = borderColor
                 )
 
                 FAQItem(
                     question = "Apakah data belajar saya aman?",
-                    primaryText = primaryText,
-                    secondaryText = secondaryText,
-                    border = border
+
+                    primaryText = primaryTextColor,
+                    secondaryText = secondaryTextColor,
+                    border = borderColor
                 )
             }
 
-            Spacer(modifier = Modifier.height(13.dp))
+            Spacer(
+                modifier = Modifier.height(13.dp)
+            )
+
+            // =================================================
+            // TEKNIS
+            // =================================================
 
             CategoryTitle(
                 text = "TEKNIS",
-                color = secondaryText
+                color = secondaryTextColor
             )
 
-            Spacer(modifier = Modifier.height(7.dp))
+            Spacer(
+                modifier = Modifier.height(7.dp)
+            )
 
             FAQGroup(
-                background = surface
+                background = surfaceColor
             ) {
 
                 FAQItem(
                     question = "Mengapa AR tidak berfungsi di perangkat saya?",
-                    primaryText = primaryText,
-                    secondaryText = secondaryText,
-                    border = border
+
+                    primaryText = primaryTextColor,
+                    secondaryText = secondaryTextColor,
+                    border = borderColor
                 )
 
                 FAQItem(
                     question = "Bagaimana cara melaporkan bug?",
-                    primaryText = primaryText,
-                    secondaryText = secondaryText,
-                    border = border
+
+                    primaryText = primaryTextColor,
+                    secondaryText = secondaryTextColor,
+                    border = borderColor
                 )
             }
 
-            Spacer(modifier = Modifier.height(13.dp))
+            Spacer(
+                modifier = Modifier.height(13.dp)
+            )
 
-            // =========================
+            // =================================================
             // CONTACT SUPPORT
-            // =========================
+            // =================================================
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(
+                        RoundedCornerShape(12.dp)
+                    )
                     .background(contactBackground)
                     .padding(
                         horizontal = 16.dp,
                         vertical = 14.dp
                     ),
+
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
                 Box(
                     modifier = Modifier
                         .size(38.dp)
-                        .clip(RoundedCornerShape(9.dp))
+                        .clip(
+                            RoundedCornerShape(9.dp)
+                        )
                         .background(green),
+
                     contentAlignment = Alignment.Center
                 ) {
 
@@ -352,7 +443,7 @@ fun HelpScreen(
 
                     Text(
                         text = "Masih ada pertanyaan?",
-                        color = primaryText,
+                        color = primaryTextColor,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -363,14 +454,16 @@ fun HelpScreen(
 
                     Text(
                         text = "Hubungi tim support kami",
-                        color = secondaryText,
+                        color = secondaryTextColor,
                         fontSize = 9.sp
                     )
                 }
 
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(9.dp))
+                        .clip(
+                            RoundedCornerShape(9.dp)
+                        )
                         .background(green)
                         .clickable {
                             onContactClick()
@@ -379,6 +472,7 @@ fun HelpScreen(
                             horizontal = 13.dp,
                             vertical = 8.dp
                         ),
+
                     contentAlignment = Alignment.Center
                 ) {
 
@@ -391,15 +485,21 @@ fun HelpScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(
+                modifier = Modifier.height(8.dp)
+            )
         }
 
-        // =========================
-        // BOTTOM BAR
-        // =========================
+        // =====================================================
+        // GLOBAL BOTTOM BAR
+        // =====================================================
 
         SiARABBottomBar(
+            modifier = Modifier.fillMaxWidth(),
+
             selectedItem = "profile",
+            darkTheme = darkTheme,
+
             onHomeClick = onHomeClick,
             onHistoryClick = onHistoryClick,
             onTakePhotoClick = onTakePhotoClick,
@@ -410,53 +510,63 @@ fun HelpScreen(
 }
 
 
-// =================================================
-// CATEGORY
-// =================================================
+// =============================================================
+// CATEGORY TITLE
+// =============================================================
 
 @Composable
 private fun CategoryTitle(
     text: String,
     color: Color
 ) {
+
     Text(
         text = text,
         color = color,
         fontSize = 9.sp,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(start = 3.dp)
+
+        modifier = Modifier.padding(
+            start = 3.dp
+        )
     )
 }
 
 
-// =================================================
+// =============================================================
 // FAQ GROUP
-// =================================================
+// =============================================================
 
 @Composable
 private fun FAQGroup(
     background: Color,
     content: @Composable ColumnScope.() -> Unit
 ) {
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(
+                RoundedCornerShape(12.dp)
+            )
             .background(background),
+
         content = content
     )
 }
 
 
-// =================================================
+// =============================================================
 // FAQ ITEM
-// =================================================
+// =============================================================
 
 @Composable
 private fun FAQItem(
     question: String,
     answer: String? = null,
+
     initiallyExpanded: Boolean = false,
+
     primaryText: Color,
     secondaryText: Color,
     border: Color
@@ -480,6 +590,7 @@ private fun FAQItem(
                     horizontal = 14.dp,
                     vertical = 12.dp
                 ),
+
             verticalAlignment = Alignment.CenterVertically
         ) {
 
@@ -488,17 +599,25 @@ private fun FAQItem(
                 color = primaryText,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
+
                 modifier = Modifier.weight(1f)
             )
 
             Icon(
                 imageVector =
-                    if (expanded)
+                    if (expanded) {
                         Icons.Default.KeyboardArrowUp
-                    else
-                        Icons.Default.KeyboardArrowDown,
+                    } else {
+                        Icons.Default.KeyboardArrowDown
+                    },
+
                 contentDescription =
-                    if (expanded) "Tutup" else "Buka",
+                    if (expanded) {
+                        "Tutup"
+                    } else {
+                        "Buka"
+                    },
+
                 tint = secondaryText,
                 modifier = Modifier.size(17.dp)
             )
@@ -518,6 +637,7 @@ private fun FAQItem(
                 color = secondaryText,
                 fontSize = 9.sp,
                 lineHeight = 17.sp,
+
                 modifier = Modifier.padding(
                     horizontal = 14.dp,
                     vertical = 9.dp

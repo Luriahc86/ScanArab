@@ -2,10 +2,21 @@ package com.example.siarab.ui.profile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Icon
@@ -20,10 +31,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
 
+// =============================================================
+// ABOUT SCREEN
+// =============================================================
+
 @Composable
 fun AboutScreen(
     darkTheme: Boolean,
+
     onBackClick: () -> Unit,
+
     onHomeClick: () -> Unit,
     onHistoryClick: () -> Unit,
     onTakePhotoClick: () -> Unit,
@@ -31,61 +48,81 @@ fun AboutScreen(
     onProfileClick: () -> Unit
 ) {
 
-    // =====================================================
+    // =========================================================
     // THEME
-    // =====================================================
+    // =========================================================
 
-    val background =
-        if (darkTheme) Color(0xFF101C2B)
-        else Color(0xFFF7F5F1)
+    val backgroundColor =
+        if (darkTheme) {
+            Color(0xFF101C2B)
+        } else {
+            Color(0xFFF7F5F1)
+        }
 
-    val surface =
-        if (darkTheme) Color(0xFF1C2D40)
-        else Color.White
+    val surfaceColor =
+        if (darkTheme) {
+            Color(0xFF1C2D40)
+        } else {
+            Color.White
+        }
 
-    val primaryText =
-        if (darkTheme) Color(0xFFF5F7F6)
-        else Color(0xFF24312F)
+    val primaryTextColor =
+        if (darkTheme) {
+            Color(0xFFF5F7F6)
+        } else {
+            Color(0xFF24312F)
+        }
 
-    val secondaryText =
-        if (darkTheme) Color(0xFF9EACB8)
-        else Color(0xFF7A8582)
+    val secondaryTextColor =
+        if (darkTheme) {
+            Color(0xFF9EACB8)
+        } else {
+            Color(0xFF7A8582)
+        }
 
-    val border =
-        if (darkTheme) Color(0xFF34485B)
-        else Color(0xFFE0DDD6)
+    val borderColor =
+        if (darkTheme) {
+            Color(0xFF34485B)
+        } else {
+            Color(0xFFE0DDD6)
+        }
 
     val featureIconBackground =
-        if (darkTheme) Color(0xFF173B38)
-        else Color(0xFFE8F1ED)
+        if (darkTheme) {
+            Color(0xFF173B38)
+        } else {
+            Color(0xFFE8F1ED)
+        }
 
     val green = Color(0xFF3A8F82)
 
-    // =====================================================
-    // MAIN
-    // =====================================================
+    // =========================================================
+    // ROOT
+    // =========================================================
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(background)
+            .background(backgroundColor)
     ) {
 
-        // =================================================
-        // HEADER + CONTENT
-        // SEMUANYA IKUT SCROLL
-        // =================================================
+        // =====================================================
+        // SCROLL AREA
+        // HEADER + CONTENT IKUT SCROLL
+        // =====================================================
 
         Column(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(
+                    rememberScrollState()
+                )
         ) {
 
-            // =============================================
+            // =================================================
             // HEADER
-            // =============================================
+            // =================================================
 
             Column(
                 modifier = Modifier
@@ -95,10 +132,14 @@ fun AboutScreen(
                         top = 14.dp,
                         bottom = 20.dp
                     ),
+
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
 
-                // Tombol kembali
+                // -------------------------------------------------
+                // BACK BUTTON
+                // -------------------------------------------------
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -117,6 +158,7 @@ fun AboutScreen(
                             .clickable {
                                 onBackClick()
                             },
+
                         contentAlignment = Alignment.Center
                     ) {
 
@@ -133,9 +175,9 @@ fun AboutScreen(
                     modifier = Modifier.height(4.dp)
                 )
 
-                // =========================================
+                // -------------------------------------------------
                 // LOGO
-                // =========================================
+                // -------------------------------------------------
 
                 Box(
                     modifier = Modifier
@@ -146,6 +188,7 @@ fun AboutScreen(
                         .background(
                             Color.White.copy(alpha = 0.10f)
                         ),
+
                     contentAlignment = Alignment.Center
                 ) {
 
@@ -156,6 +199,7 @@ fun AboutScreen(
                                 RoundedCornerShape(12.dp)
                             )
                             .background(Color.White),
+
                         contentAlignment = Alignment.Center
                     ) {
 
@@ -172,9 +216,9 @@ fun AboutScreen(
                     modifier = Modifier.height(12.dp)
                 )
 
-                // =========================================
-                // NAMA APLIKASI
-                // =========================================
+                // -------------------------------------------------
+                // APP NAME
+                // -------------------------------------------------
 
                 Text(
                     text = "SiARAB",
@@ -203,9 +247,9 @@ fun AboutScreen(
                     modifier = Modifier.height(12.dp)
                 )
 
-                // =========================================
-                // VERSI
-                // =========================================
+                // -------------------------------------------------
+                // VERSION
+                // -------------------------------------------------
 
                 Box(
                     modifier = Modifier
@@ -230,9 +274,9 @@ fun AboutScreen(
                 }
             }
 
-            // =============================================
+            // =================================================
             // CONTENT
-            // =============================================
+            // =================================================
 
             Column(
                 modifier = Modifier
@@ -243,17 +287,17 @@ fun AboutScreen(
                     )
             ) {
 
-                // =========================================
+                // =================================================
                 // TENTANG APLIKASI
-                // =========================================
+                // =================================================
 
                 AboutCard(
-                    background = surface
+                    background = surfaceColor
                 ) {
 
                     SectionTitle(
                         text = "Tentang Aplikasi",
-                        color = primaryText
+                        color = primaryTextColor
                     )
 
                     Spacer(
@@ -268,7 +312,8 @@ fun AboutScreen(
                                     "teks (OCR) dan AR, pengguna dapat memindai teks Arab " +
                                     "dari buku atau lingkungan sekitar dan mendapatkan " +
                                     "terjemahan serta informasi gramatikal secara instan.",
-                        color = secondaryText,
+
+                        color = secondaryTextColor,
                         fontSize = 11.sp,
                         lineHeight = 21.sp
                     )
@@ -278,17 +323,17 @@ fun AboutScreen(
                     modifier = Modifier.height(12.dp)
                 )
 
-                // =========================================
+                // =================================================
                 // FITUR UTAMA
-                // =========================================
+                // =================================================
 
                 AboutCard(
-                    background = surface
+                    background = surfaceColor
                 ) {
 
                     SectionTitle(
                         text = "Fitur Utama",
-                        color = primaryText
+                        color = primaryTextColor
                     )
 
                     Spacer(
@@ -298,10 +343,9 @@ fun AboutScreen(
                     FeatureItem(
                         icon = "📷",
                         title = "AR Scanner",
-                        description =
-                            "Pindai teks Arab secara real-time",
-                        primaryText = primaryText,
-                        secondaryText = secondaryText,
+                        description = "Pindai teks Arab secara real-time",
+                        primaryText = primaryTextColor,
+                        secondaryText = secondaryTextColor,
                         iconBackground = featureIconBackground
                     )
 
@@ -312,10 +356,9 @@ fun AboutScreen(
                     FeatureItem(
                         icon = "abc",
                         title = "Kosakata Lengkap",
-                        description =
-                            "1000+ kosakata dengan audio pengucapan",
-                        primaryText = primaryText,
-                        secondaryText = secondaryText,
+                        description = "1000+ kosakata dengan audio pengucapan",
+                        primaryText = primaryTextColor,
+                        secondaryText = secondaryTextColor,
                         iconBackground = featureIconBackground
                     )
 
@@ -326,10 +369,9 @@ fun AboutScreen(
                     FeatureItem(
                         icon = "🎯",
                         title = "Kuis Interaktif",
-                        description =
-                            "Dua mode: pilihan ganda & pencocokan",
-                        primaryText = primaryText,
-                        secondaryText = secondaryText,
+                        description = "Dua mode: pilihan ganda & pencocokan",
+                        primaryText = primaryTextColor,
+                        secondaryText = secondaryTextColor,
                         iconBackground = featureIconBackground
                     )
 
@@ -340,10 +382,9 @@ fun AboutScreen(
                     FeatureItem(
                         icon = "📊",
                         title = "Statistik Belajar",
-                        description =
-                            "Pantau perkembangan belajar kamu",
-                        primaryText = primaryText,
-                        secondaryText = secondaryText,
+                        description = "Pantau perkembangan belajar kamu",
+                        primaryText = primaryTextColor,
+                        secondaryText = secondaryTextColor,
                         iconBackground = featureIconBackground
                     )
                 }
@@ -352,17 +393,17 @@ fun AboutScreen(
                     modifier = Modifier.height(12.dp)
                 )
 
-                // =========================================
+                // =================================================
                 // INFORMASI
-                // =========================================
+                // =================================================
 
                 AboutCard(
-                    background = surface
+                    background = surfaceColor
                 ) {
 
                     SectionTitle(
                         text = "Informasi",
-                        color = primaryText
+                        color = primaryTextColor
                     )
 
                     Spacer(
@@ -372,59 +413,60 @@ fun AboutScreen(
                     InformationRow(
                         label = "Dikembangkan oleh",
                         value = "Tim Penelitian SiARAB",
-                        primaryText = primaryText,
-                        secondaryText = secondaryText
+                        primaryText = primaryTextColor,
+                        secondaryText = secondaryTextColor
                     )
 
                     InformationDivider(
-                        color = border
+                        color = borderColor
                     )
 
                     InformationRow(
                         label = "Platform",
                         value = "Android (Kotlin + Jetpack Compose)",
-                        primaryText = primaryText,
-                        secondaryText = secondaryText
+                        primaryText = primaryTextColor,
+                        secondaryText = secondaryTextColor
                     )
 
                     InformationDivider(
-                        color = border
+                        color = borderColor
                     )
 
                     InformationRow(
                         label = "Build",
                         value = "2026.09",
-                        primaryText = primaryText,
-                        secondaryText = secondaryText
+                        primaryText = primaryTextColor,
+                        secondaryText = secondaryTextColor
                     )
 
                     InformationDivider(
-                        color = border
+                        color = borderColor
                     )
 
                     InformationRow(
                         label = "Lisensi",
                         value = "Hak Cipta © 2026",
-                        primaryText = primaryText,
-                        secondaryText = secondaryText
+                        primaryText = primaryTextColor,
+                        secondaryText = secondaryTextColor
                     )
                 }
 
-                // Ruang bawah supaya card terakhir
-                // tidak terlalu mepet dengan navbar
                 Spacer(
                     modifier = Modifier.height(20.dp)
                 )
             }
         }
 
-        // =================================================
-        // BOTTOM NAVIGATION
-        // TETAP DI BAWAH
-        // =================================================
+        // =====================================================
+        // GLOBAL BOTTOM BAR
+        // =====================================================
 
         SiARABBottomBar(
+            modifier = Modifier.fillMaxWidth(),
+
             selectedItem = "profile",
+            darkTheme = darkTheme,
+
             onHomeClick = onHomeClick,
             onHistoryClick = onHistoryClick,
             onTakePhotoClick = onTakePhotoClick,
@@ -435,9 +477,9 @@ fun AboutScreen(
 }
 
 
-// =========================================================
+// =============================================================
 // CARD
-// =========================================================
+// =============================================================
 
 @Composable
 private fun AboutCard(
@@ -458,9 +500,9 @@ private fun AboutCard(
 }
 
 
-// =========================================================
+// =============================================================
 // SECTION TITLE
-// =========================================================
+// =============================================================
 
 @Composable
 private fun SectionTitle(
@@ -477,9 +519,9 @@ private fun SectionTitle(
 }
 
 
-// =========================================================
+// =============================================================
 // FEATURE ITEM
-// =========================================================
+// =============================================================
 
 @Composable
 private fun FeatureItem(
@@ -503,16 +545,20 @@ private fun FeatureItem(
                     RoundedCornerShape(9.dp)
                 )
                 .background(iconBackground),
+
             contentAlignment = Alignment.Center
         ) {
 
             Text(
                 text = icon,
+
                 fontSize =
-                    if (icon == "abc")
+                    if (icon == "abc") {
                         9.sp
-                    else
-                        15.sp,
+                    } else {
+                        15.sp
+                    },
+
                 fontWeight = FontWeight.Bold
             )
         }
@@ -546,9 +592,9 @@ private fun FeatureItem(
 }
 
 
-// =========================================================
+// =============================================================
 // INFORMATION ROW
-// =========================================================
+// =============================================================
 
 @Composable
 private fun InformationRow(
@@ -560,6 +606,7 @@ private fun InformationRow(
 
     Row(
         modifier = Modifier.fillMaxWidth(),
+
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -580,9 +627,9 @@ private fun InformationRow(
 }
 
 
-// =========================================================
+// =============================================================
 // DIVIDER
-// =========================================================
+// =============================================================
 
 @Composable
 private fun InformationDivider(

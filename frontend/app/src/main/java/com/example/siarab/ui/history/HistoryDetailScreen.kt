@@ -11,19 +11,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -35,26 +28,36 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.siarab.ui.components.SiARABBottomBar
 
 // =============================================================
-// COLORS
+// MAIN COLORS
 // =============================================================
 
 private val DetailGreen = Color(0xFF3A8F82)
-private val Background = Color(0xFFF7F5F1)
-private val CardWhite = Color.White
 
-private val TextDark = Color(0xFF24312F)
-private val TextMuted = Color(0xFF7A8582)
-private val DividerColor = Color(0xFFE9E5DE)
+private val LightBackground = Color(0xFFF7F5F1)
+private val LightSurface = Color.White
+private val LightText = Color(0xFF24312F)
+private val LightMuted = Color(0xFF7A8582)
+private val LightDivider = Color(0xFFE9E5DE)
+
+private val DarkBackground = Color(0xFF101C2B)
+private val DarkSurface = Color(0xFF1C2D40)
+private val DarkSurfaceVariant = Color(0xFF203348)
+private val DarkText = Color(0xFFF5F7F6)
+private val DarkMuted = Color(0xFF9EACB8)
+private val DarkDivider = Color(0xFF34485B)
 
 
 // =============================================================
-// DETAIL HISTORY SCREEN
+// HISTORY DETAIL SCREEN
 // =============================================================
 
 @Composable
 fun HistoryDetailScreen(
+    darkTheme: Boolean,
+
     arabic: String = "كِتَابٌ",
     transliteration: String = "Kitābun",
     translation: String = "Buku",
@@ -70,104 +73,137 @@ fun HistoryDetailScreen(
     onProfileClick: () -> Unit = {}
 ) {
 
-    Box(
+    // =========================================================
+    // THEME
+    // =========================================================
+
+    val backgroundColor =
+        if (darkTheme) DarkBackground else LightBackground
+
+    val surfaceColor =
+        if (darkTheme) DarkSurface else LightSurface
+
+    val surfaceVariantColor =
+        if (darkTheme) DarkSurfaceVariant else Color(0xFFF1F3F1)
+
+    val textPrimary =
+        if (darkTheme) DarkText else LightText
+
+    val textSecondary =
+        if (darkTheme) DarkMuted else LightMuted
+
+    val dividerColor =
+        if (darkTheme) DarkDivider else LightDivider
+
+    // =========================================================
+    // ROOT
+    // =========================================================
+
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Background)
+            .background(backgroundColor)
     ) {
 
+        // =====================================================
+        // HEADER
+        // =====================================================
+
+        DetailHeader(
+            arabic = arabic,
+            transliteration = transliteration,
+            translation = translation,
+            onBackClick = onBackClick
+        )
+
+        // =====================================================
+        // CONTENT
+        // =====================================================
+
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 14.dp,
+                    bottom = 10.dp
+                )
         ) {
 
-            // =================================================
-            // HEADER
-            // =================================================
+            // -------------------------------------------------
+            // DENGARKAN
+            // -------------------------------------------------
 
-            DetailHeader(
-                arabic = arabic,
-                transliteration = transliteration,
-                translation = translation,
-                onBackClick = onBackClick
-            )
-
-            // =================================================
-            // CONTENT
-            // =================================================
-
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .padding(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = 14.dp,
-                        bottom = 90.dp
+                    .height(40.dp)
+                    .clip(
+                        RoundedCornerShape(10.dp)
                     )
+                    .background(surfaceColor)
+                    .clickable {
+                        onListenClick()
+                    }
+                    .padding(
+                        horizontal = 12.dp
+                    ),
+
+                verticalAlignment = Alignment.CenterVertically
             ) {
 
-                // -------------------------------------------------
-                // DENGARKAN
-                // -------------------------------------------------
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(36.dp)
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(CardWhite)
-                        .clickable {
-                            onListenClick()
-                        }
-                        .padding(horizontal = 12.dp),
-
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-
-                    Icon(
-                        imageVector = Icons.Default.VolumeUp,
-                        contentDescription = "Dengarkan",
-                        tint = TextDark,
-                        modifier = Modifier.size(15.dp)
-                    )
-
-                    Spacer(
-                        modifier = Modifier.width(8.dp)
-                    )
-
-                    Text(
-                        text = "Dengarkan",
-                        color = TextDark,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Default.VolumeUp,
+                    contentDescription = "Dengarkan",
+                    tint = DetailGreen,
+                    modifier = Modifier.size(17.dp)
+                )
 
                 Spacer(
-                    modifier = Modifier.height(11.dp)
+                    modifier = Modifier.width(8.dp)
                 )
 
-                // -------------------------------------------------
-                // INFORMASI
-                // -------------------------------------------------
-
-                InformationCard(
-                    transliteration = transliteration,
-                    translation = translation,
-                    date = date
+                Text(
+                    text = "Dengarkan",
+                    color = textPrimary,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium
                 )
             }
+
+            Spacer(
+                modifier = Modifier.height(11.dp)
+            )
+
+            // -------------------------------------------------
+            // INFORMASI
+            // -------------------------------------------------
+
+            InformationCard(
+                transliteration = transliteration,
+                translation = translation,
+                date = date,
+                surfaceColor = surfaceColor,
+                surfaceVariantColor = surfaceVariantColor,
+                textPrimary = textPrimary,
+                textSecondary = textSecondary,
+                dividerColor = dividerColor
+            )
         }
 
         // =====================================================
-        // BOTTOM NAVIGATION
+        // GLOBAL BOTTOM BAR
         // =====================================================
 
-        DetailBottomNavigation(
+        SiARABBottomBar(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
                 .navigationBarsPadding(),
+
+            selectedItem = "history",
+            darkTheme = darkTheme,
 
             onHomeClick = onHomeClick,
             onHistoryClick = onHistoryClick,
@@ -209,7 +245,9 @@ private fun DetailHeader(
                     top = 12.dp
                 )
                 .size(32.dp)
-                .clip(RoundedCornerShape(9.dp))
+                .clip(
+                    RoundedCornerShape(9.dp)
+                )
                 .background(
                     Color.White.copy(alpha = 0.20f)
                 )
@@ -237,6 +275,7 @@ private fun DetailHeader(
             color = Color.White,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
+
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = 14.dp)
@@ -294,14 +333,22 @@ private fun DetailHeader(
 private fun InformationCard(
     transliteration: String,
     translation: String,
-    date: String
+    date: String,
+
+    surfaceColor: Color,
+    surfaceVariantColor: Color,
+    textPrimary: Color,
+    textSecondary: Color,
+    dividerColor: Color
 ) {
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(13.dp))
-            .background(CardWhite)
+            .clip(
+                RoundedCornerShape(13.dp)
+            )
+            .background(surfaceColor)
             .padding(
                 start = 13.dp,
                 end = 13.dp,
@@ -312,8 +359,8 @@ private fun InformationCard(
 
         Text(
             text = "Informasi",
-            color = TextDark,
-            fontSize = 10.sp,
+            color = textPrimary,
+            fontSize = 11.sp,
             fontWeight = FontWeight.Bold
         )
 
@@ -321,25 +368,37 @@ private fun InformationCard(
             modifier = Modifier.height(10.dp)
         )
 
-        DetailDivider()
+        DetailDivider(
+            color = dividerColor
+        )
 
         DetailRow(
             label = "Transliterasi",
-            value = transliteration
+            value = transliteration,
+            textPrimary = textPrimary,
+            textSecondary = textSecondary
         )
 
-        DetailDivider()
+        DetailDivider(
+            color = dividerColor
+        )
 
         DetailRow(
             label = "Arti",
-            value = translation
+            value = translation,
+            textPrimary = textPrimary,
+            textSecondary = textSecondary
         )
 
-        DetailDivider()
+        DetailDivider(
+            color = dividerColor
+        )
 
         DetailRow(
             label = "Tanggal Scan",
-            value = date
+            value = date,
+            textPrimary = textPrimary,
+            textSecondary = textSecondary
         )
     }
 }
@@ -352,28 +411,30 @@ private fun InformationCard(
 @Composable
 private fun DetailRow(
     label: String,
-    value: String
+    value: String,
+    textPrimary: Color,
+    textSecondary: Color
 ) {
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(32.dp),
+            .height(34.dp),
 
         verticalAlignment = Alignment.CenterVertically
     ) {
 
         Text(
             text = label,
-            color = Color(0xFF7D8F9E),
-            fontSize = 9.sp,
+            color = textSecondary,
+            fontSize = 10.sp,
             modifier = Modifier.weight(1f)
         )
 
         Text(
             text = value,
-            color = TextDark,
-            fontSize = 9.sp,
+            color = textPrimary,
+            fontSize = 10.sp,
             fontWeight = FontWeight.Medium
         )
     }
@@ -385,172 +446,14 @@ private fun DetailRow(
 // =============================================================
 
 @Composable
-private fun DetailDivider() {
+private fun DetailDivider(
+    color: Color
+) {
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(1.dp)
-            .background(DividerColor)
+            .background(color)
     )
-}
-
-
-// =============================================================
-// BOTTOM NAVIGATION
-// =============================================================
-
-@Composable
-private fun DetailBottomNavigation(
-    modifier: Modifier,
-
-    onHomeClick: () -> Unit,
-    onHistoryClick: () -> Unit,
-    onTakePhotoClick: () -> Unit,
-    onQuizClick: () -> Unit,
-    onProfileClick: () -> Unit
-) {
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(Color.White)
-            .padding(
-                horizontal = 12.dp,
-                vertical = 7.dp
-            ),
-
-        horizontalArrangement = Arrangement.SpaceAround,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-
-        DetailBottomItem(
-            icon = Icons.Default.Home,
-            label = "Beranda",
-            selected = false,
-            onClick = onHomeClick
-        )
-
-        DetailBottomItem(
-            icon = Icons.Default.History,
-            label = "History",
-            selected = true,
-            onClick = onHistoryClick
-        )
-
-        // =====================================================
-        // FLOATING AMBIL FOTO
-        // =====================================================
-
-        Box(
-            modifier = Modifier
-                .size(
-                    width = 64.dp,
-                    height = 76.dp
-                ),
-
-            contentAlignment = Alignment.BottomCenter
-        ) {
-
-            Box(
-                modifier = Modifier
-                    .offset(y = (-14).dp)
-                    .size(58.dp)
-                    .clip(CircleShape)
-                    .background(Color.White)
-                    .padding(5.dp)
-                    .clip(CircleShape)
-                    .background(DetailGreen)
-                    .clickable {
-                        onTakePhotoClick()
-                    },
-
-                contentAlignment = Alignment.Center
-            ) {
-
-                Icon(
-                    imageVector = Icons.Default.CameraAlt,
-                    contentDescription = "Ambil Foto",
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-
-            Text(
-                text = "Ambil Foto",
-                color = DetailGreen,
-                fontSize = 8.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
-
-        DetailBottomItem(
-            icon = Icons.Default.Quiz,
-            label = "Quiz",
-            selected = false,
-            onClick = onQuizClick
-        )
-
-        DetailBottomItem(
-            icon = Icons.Default.Person,
-            label = "Profil",
-            selected = false,
-            onClick = onProfileClick
-        )
-    }
-}
-
-
-// =============================================================
-// BOTTOM ITEM
-// =============================================================
-
-@Composable
-private fun DetailBottomItem(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-
-    Column(
-        modifier = Modifier
-            .clickable {
-                onClick()
-            }
-            .padding(horizontal = 8.dp),
-
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = if (selected) {
-                DetailGreen
-            } else {
-                TextMuted
-            },
-            modifier = Modifier.size(18.dp)
-        )
-
-        Spacer(
-            modifier = Modifier.height(3.dp)
-        )
-
-        Text(
-            text = label,
-            color = if (selected) {
-                DetailGreen
-            } else {
-                TextMuted
-            },
-            fontSize = 8.sp,
-            fontWeight = if (selected) {
-                FontWeight.Bold
-            } else {
-                FontWeight.Normal
-            }
-        )
-    }
 }

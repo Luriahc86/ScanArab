@@ -32,10 +32,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -43,38 +45,133 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.width
+
+// =============================================================
+// COLORS
+// =============================================================
 
 private val SiarabTeal = Color(0xFF3A8F82)
 private val SiarabDarkTeal = Color(0xFF2D796F)
-private val SiarabBackground = Color(0xFFF7F5F1)
-private val SiarabText = Color(0xFF24312F)
-private val SiarabSecondaryText = Color(0xFF7A8582)
-private val SiarabBorder = Color(0xFFDCD8D1)
+
+private val LightBackground = Color(0xFFF7F5F1)
+private val LightSurface = Color.White
+private val LightText = Color(0xFF24312F)
+private val LightSecondaryText = Color(0xFF7A8582)
+private val LightBorder = Color(0xFFDCD8D1)
+
+private val DarkBackground = Color(0xFF101C2B)
+private val DarkSurface = Color(0xFF1C2D40)
+private val DarkField = Color(0xFF203348)
+private val DarkText = Color(0xFFF5F7F6)
+private val DarkSecondaryText = Color(0xFF9EACB8)
+private val DarkBorder = Color(0xFF34485B)
+
+
+// =============================================================
+// REGISTER SCREEN
+// =============================================================
 
 @Composable
 fun RegisterScreen(
+    darkTheme: Boolean,
+
     onBackClick: () -> Unit = {},
     onRegisterClick: () -> Unit = {},
     onLoginClick: () -> Unit = {}
 ) {
-    var name by rememberSaveable { mutableStateOf("") }
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var confirmPassword by rememberSaveable { mutableStateOf("") }
 
-    var passwordVisible by rememberSaveable { mutableStateOf(false) }
-    var confirmPasswordVisible by rememberSaveable { mutableStateOf(false) }
+    // =========================================================
+    // STATE
+    // =========================================================
+
+    var name by remember {
+        mutableStateOf("")
+    }
+
+    var email by remember {
+        mutableStateOf("")
+    }
+
+    var password by remember {
+        mutableStateOf("")
+    }
+
+    var confirmPassword by remember {
+        mutableStateOf("")
+    }
+
+    var passwordVisible by remember {
+        mutableStateOf(false)
+    }
+
+    var confirmPasswordVisible by remember {
+        mutableStateOf(false)
+    }
+
+    // =========================================================
+    // THEME COLORS
+    // =========================================================
+
+    val backgroundColor =
+        if (darkTheme) {
+            DarkBackground
+        } else {
+            LightBackground
+        }
+
+    val surfaceColor =
+        if (darkTheme) {
+            DarkSurface
+        } else {
+            LightSurface
+        }
+
+    val fieldBackgroundColor =
+        if (darkTheme) {
+            DarkField
+        } else {
+            LightSurface
+        }
+
+    val textPrimaryColor =
+        if (darkTheme) {
+            DarkText
+        } else {
+            LightText
+        }
+
+    val textSecondaryColor =
+        if (darkTheme) {
+            DarkSecondaryText
+        } else {
+            LightSecondaryText
+        }
+
+    val borderColor =
+        if (darkTheme) {
+            DarkBorder
+        } else {
+            LightBorder
+        }
+
+    // =========================================================
+    // ROOT
+    // =========================================================
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SiarabBackground)
-            .verticalScroll(rememberScrollState())
+            .background(backgroundColor)
+            .verticalScroll(
+                rememberScrollState()
+            )
     ) {
 
-        // =========================
+        // =====================================================
         // HEADER
-        // =========================
+        // =====================================================
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -88,6 +185,7 @@ fun RegisterScreen(
                     )
                 )
         ) {
+
             Row(
                 modifier = Modifier
                     .fillMaxSize()
@@ -95,13 +193,19 @@ fun RegisterScreen(
                         horizontal = 18.dp,
                         vertical = 18.dp
                     ),
+
                 verticalAlignment = Alignment.CenterVertically
             ) {
+
+                // -------------------------------------------------
+                // BACK
+                // -------------------------------------------------
 
                 IconButton(
                     onClick = onBackClick,
                     modifier = Modifier.size(42.dp)
                 ) {
+
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
                         contentDescription = "Kembali",
@@ -109,9 +213,12 @@ fun RegisterScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.size(8.dp))
+                Spacer(
+                    modifier = Modifier.width(8.dp)
+                )
 
                 Column {
+
                     Text(
                         text = "Buat Akun Baru",
                         color = Color.White,
@@ -119,7 +226,9 @@ fun RegisterScreen(
                         fontWeight = FontWeight.Bold
                     )
 
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(
+                        modifier = Modifier.height(2.dp)
+                    )
 
                     Text(
                         text = "Bergabung bersama SiARAB",
@@ -130,98 +239,164 @@ fun RegisterScreen(
             }
         }
 
-        // =========================
+        // =====================================================
         // FORM
-        // =========================
+        // =====================================================
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp)
-                .padding(top = 18.dp, bottom = 28.dp)
+                .padding(
+                    horizontal = 18.dp
+                )
+                .padding(
+                    top = 18.dp,
+                    bottom = 28.dp
+                )
         ) {
 
-            // Nama Lengkap
-            FormLabel("Nama Lengkap")
+            // =================================================
+            // NAMA
+            // =================================================
+
+            FormLabel(
+                text = "Nama Lengkap",
+                color = textPrimaryColor
+            )
 
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+
+                onValueChange = {
+                    name = it
+                },
+
                 modifier = Modifier.fillMaxWidth(),
+
                 singleLine = true,
+
                 shape = RoundedCornerShape(12.dp),
+
                 placeholder = {
                     Text(
                         text = "Nama lengkap kamu",
-                        color = SiarabSecondaryText
+                        color = textSecondaryColor
                     )
                 },
+
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = "Nama",
-                        tint = SiarabSecondaryText
+                        tint = textSecondaryColor
                     )
                 },
-                colors = fieldColors()
+
+                colors = registerFieldColors(
+                    textColor = textPrimaryColor,
+                    secondaryColor = textSecondaryColor,
+                    borderColor = borderColor,
+                    fieldBackground = fieldBackgroundColor
+                )
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(
+                modifier = Modifier.height(12.dp)
+            )
 
-            // Email
-            FormLabel("Email")
+            // =================================================
+            // EMAIL
+            // =================================================
+
+            FormLabel(
+                text = "Email",
+                color = textPrimaryColor
+            )
 
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it },
+
+                onValueChange = {
+                    email = it
+                },
+
                 modifier = Modifier.fillMaxWidth(),
+
                 singleLine = true,
+
                 shape = RoundedCornerShape(12.dp),
+
                 placeholder = {
                     Text(
                         text = "email@example.com",
-                        color = SiarabSecondaryText
+                        color = textSecondaryColor
                     )
                 },
+
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Email,
                         contentDescription = "Email",
-                        tint = SiarabSecondaryText
+                        tint = textSecondaryColor
                     )
                 },
-                colors = fieldColors()
+
+                colors = registerFieldColors(
+                    textColor = textPrimaryColor,
+                    secondaryColor = textSecondaryColor,
+                    borderColor = borderColor,
+                    fieldBackground = fieldBackgroundColor
+                )
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(
+                modifier = Modifier.height(12.dp)
+            )
 
-            // Password
-            FormLabel("Kata Sandi")
+            // =================================================
+            // PASSWORD
+            // =================================================
+
+            FormLabel(
+                text = "Kata Sandi",
+                color = textPrimaryColor
+            )
 
             OutlinedTextField(
                 value = password,
-                onValueChange = { password = it },
+
+                onValueChange = {
+                    password = it
+                },
+
                 modifier = Modifier.fillMaxWidth(),
+
                 singleLine = true,
+
                 shape = RoundedCornerShape(12.dp),
+
                 placeholder = {
                     Text(
                         text = "Minimal 8 karakter",
-                        color = SiarabSecondaryText
+                        color = textSecondaryColor
                     )
                 },
+
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Lock,
                         contentDescription = "Password",
-                        tint = SiarabSecondaryText
+                        tint = textSecondaryColor
                     )
                 },
+
                 trailingIcon = {
                     IconButton(
                         onClick = {
                             passwordVisible = !passwordVisible
                         }
                     ) {
+
                         Icon(
                             imageVector =
                                 if (passwordVisible) {
@@ -229,55 +404,83 @@ fun RegisterScreen(
                                 } else {
                                     Icons.Default.Visibility
                                 },
+
                             contentDescription =
                                 if (passwordVisible) {
                                     "Sembunyikan password"
                                 } else {
                                     "Tampilkan password"
                                 },
-                            tint = SiarabSecondaryText
+
+                            tint = textSecondaryColor
                         )
                     }
                 },
+
                 visualTransformation =
                     if (passwordVisible) {
                         VisualTransformation.None
                     } else {
                         PasswordVisualTransformation()
                     },
-                colors = fieldColors()
+
+                colors = registerFieldColors(
+                    textColor = textPrimaryColor,
+                    secondaryColor = textSecondaryColor,
+                    borderColor = borderColor,
+                    fieldBackground = fieldBackgroundColor
+                )
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(
+                modifier = Modifier.height(12.dp)
+            )
 
-            // Konfirmasi Password
-            FormLabel("Konfirmasi Kata Sandi")
+            // =================================================
+            // CONFIRM PASSWORD
+            // =================================================
+
+            FormLabel(
+                text = "Konfirmasi Kata Sandi",
+                color = textPrimaryColor
+            )
 
             OutlinedTextField(
                 value = confirmPassword,
-                onValueChange = { confirmPassword = it },
+
+                onValueChange = {
+                    confirmPassword = it
+                },
+
                 modifier = Modifier.fillMaxWidth(),
+
                 singleLine = true,
+
                 shape = RoundedCornerShape(12.dp),
+
                 placeholder = {
                     Text(
                         text = "Ulangi kata sandi",
-                        color = SiarabSecondaryText
+                        color = textSecondaryColor
                     )
                 },
+
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Lock,
                         contentDescription = "Konfirmasi password",
-                        tint = SiarabSecondaryText
+                        tint = textSecondaryColor
                     )
                 },
+
                 trailingIcon = {
                     IconButton(
                         onClick = {
-                            confirmPasswordVisible = !confirmPasswordVisible
+                            confirmPasswordVisible =
+                                !confirmPasswordVisible
                         }
                     ) {
+
                         Icon(
                             imageVector =
                                 if (confirmPasswordVisible) {
@@ -285,49 +488,75 @@ fun RegisterScreen(
                                 } else {
                                     Icons.Default.Visibility
                                 },
+
                             contentDescription =
                                 if (confirmPasswordVisible) {
                                     "Sembunyikan password"
                                 } else {
                                     "Tampilkan password"
                                 },
-                            tint = SiarabSecondaryText
+
+                            tint = textSecondaryColor
                         )
                     }
                 },
+
                 visualTransformation =
                     if (confirmPasswordVisible) {
                         VisualTransformation.None
                     } else {
                         PasswordVisualTransformation()
                     },
-                colors = fieldColors()
+
+                colors = registerFieldColors(
+                    textColor = textPrimaryColor,
+                    secondaryColor = textSecondaryColor,
+                    borderColor = borderColor,
+                    fieldBackground = fieldBackgroundColor
+                )
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(
+                modifier = Modifier.height(12.dp)
+            )
 
-            // Terms
+            // =================================================
+            // TERMS
+            // =================================================
+
             Text(
-                text = "Dengan mendaftar, kamu menyetujui Syarat & Ketentuan " +
-                        "dan Kebijakan Privasi SiARAB.",
-                color = SiarabSecondaryText,
+                text =
+                    "Dengan mendaftar, kamu menyetujui Syarat & Ketentuan " +
+                            "dan Kebijakan Privasi SiARAB.",
+
+                color = textSecondaryColor,
                 fontSize = 10.sp,
                 lineHeight = 15.sp
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(
+                modifier = Modifier.height(16.dp)
+            )
 
-            // Register button
+            // =================================================
+            // REGISTER BUTTON
+            // =================================================
+
             Button(
                 onClick = onRegisterClick,
+
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
+
                 shape = RoundedCornerShape(12.dp),
+
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = SiarabTeal
+                    containerColor = SiarabTeal,
+                    contentColor = Color.White
                 )
             ) {
+
                 Text(
                     text = "Daftar Sekarang",
                     fontSize = 14.sp,
@@ -335,16 +564,22 @@ fun RegisterScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(
+                modifier = Modifier.height(14.dp)
+            )
 
-            // Login
+            // =================================================
+            // LOGIN
+            // =================================================
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center
             ) {
+
                 Text(
                     text = "Sudah punya akun? ",
-                    color = SiarabSecondaryText,
+                    color = textSecondaryColor,
                     fontSize = 12.sp
                 )
 
@@ -353,6 +588,7 @@ fun RegisterScreen(
                     color = SiarabTeal,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
+
                     modifier = Modifier.clickable {
                         onLoginClick()
                     }
@@ -362,22 +598,60 @@ fun RegisterScreen(
     }
 }
 
+
+// =============================================================
+// FORM LABEL
+// =============================================================
+
 @Composable
-private fun FormLabel(text: String) {
+private fun FormLabel(
+    text: String,
+    color: Color
+) {
+
     Text(
         text = text,
-        color = SiarabText,
+        color = color,
         fontSize = 11.sp,
         fontWeight = FontWeight.Medium,
-        modifier = Modifier.padding(bottom = 6.dp)
+
+        modifier = Modifier.padding(
+            bottom = 6.dp
+        )
     )
 }
 
+
+// =============================================================
+// FIELD COLORS
+// =============================================================
+
 @Composable
-private fun fieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = SiarabTeal,
-    unfocusedBorderColor = SiarabBorder,
-    focusedLabelColor = SiarabTeal,
-    unfocusedLabelColor = SiarabSecondaryText,
-    cursorColor = SiarabTeal
-)
+private fun registerFieldColors(
+    textColor: Color,
+    secondaryColor: Color,
+    borderColor: Color,
+    fieldBackground: Color
+) =
+    OutlinedTextFieldDefaults.colors(
+
+        focusedTextColor = textColor,
+        unfocusedTextColor = textColor,
+
+        focusedContainerColor = fieldBackground,
+        unfocusedContainerColor = fieldBackground,
+
+        focusedBorderColor = SiarabTeal,
+        unfocusedBorderColor = borderColor,
+
+        focusedLabelColor = SiarabTeal,
+        unfocusedLabelColor = secondaryColor,
+
+        cursorColor = SiarabTeal,
+
+        focusedLeadingIconColor = secondaryColor,
+        unfocusedLeadingIconColor = secondaryColor,
+
+        focusedTrailingIconColor = secondaryColor,
+        unfocusedTrailingIconColor = secondaryColor
+    )
