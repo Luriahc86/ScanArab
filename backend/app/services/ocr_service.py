@@ -1,14 +1,28 @@
+# Pembungkus model OCR Qari. Selama berkas GGUF belum tersedia, layanan ini jatuh ke mode
+# tiruan yang selalu mengembalikan kata yang sama; keadaan itu dicatat sebagai peringatan
+# keras agar tidak ada yang mengira pengenalan teks sudah benar-benar bekerja.
+
 import re
 import json
 from typing import Dict, Any
+from loguru import logger
 from PIL import Image
 from app.core.config import settings
+
+MOCK_WARNING = (
+    "MODE TIRUAN AKTIF: model OCR tidak dimuat, setiap scan akan mengembalikan kata yang "
+    "sama. Hasil pengenalan TIDAK NYATA."
+)
 
 class QariOcrService:
     def __init__(self):
         self.model = None
         # Lazy loading model saat pertama kali request atau saat explicitly diinisialisasi
         self._is_loaded = False
+
+    @property
+    def is_mock(self) -> bool:
+        return not self._is_loaded or self.model is None
 
     def load_model(self):
         """Inisialisasi llama-cpp-python jika model file tersedia"""
@@ -23,8 +37,10 @@ class QariOcrService:
                 verbose=False
             )
             self._is_loaded = True
+            logger.success(f"Model OCR dimuat dari {settings.MODEL_PATH}")
         except Exception as e:
-            print(f"[Warning] GGUF Model not loaded yet ({e}). Using mock/fallback OCR mode.")
+            logger.error(f"Model OCR gagal dimuat dari {settings.MODEL_PATH}: {e}")
+            logger.warning(MOCK_WARNING)
 
     def extract_text(self, pil_image: Image.Image) -> Dict[str, Any]:
         """Ekstrak teks Arab dari citra input"""
@@ -66,8 +82,8 @@ class QariOcrService:
             data = json.loads(cleaned)
             if "harakat" in data:
                 return data
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning(f"Jawaban model bukan JSON yang sah ({e}), memakai penyaring regex")
 
         # Fallback regex
         arabic_pattern = r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+'

@@ -5,6 +5,8 @@
 import json
 from pathlib import Path
 
+from loguru import logger
+
 from app.core.database import SessionLocal
 from app.db.init_db import init_db
 from app.models.vocab_cache import VocabCache
@@ -44,6 +46,9 @@ def seed_vocabulary() -> tuple[int, int]:
 
 
 if __name__ == "__main__":
+    from app.core.logging import setup_logging
+
+    setup_logging()
     init_db()
     created, updated = seed_vocabulary()
-    print(f"Seed selesai: {created} kata baru, {updated} kata diperbarui.")
+    logger.info(f"Seed selesai: {created} kata baru, {updated} kata diperbarui.")

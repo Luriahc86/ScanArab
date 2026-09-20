@@ -42,6 +42,13 @@ class Settings(BaseSettings):
     RATE_LIMIT_REGISTER: str = os.getenv("RATE_LIMIT_REGISTER", "5/minute")
     RATE_LIMIT_FORGOT_PASSWORD: str = os.getenv("RATE_LIMIT_FORGOT_PASSWORD", "3/minute")
     RATE_LIMIT_RESET_PASSWORD: str = os.getenv("RATE_LIMIT_RESET_PASSWORD", "5/minute")
+    RATE_LIMIT_RECOGNIZE: str = os.getenv("RATE_LIMIT_RECOGNIZE", "20/minute")
+
+    # Logging
+    LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO").upper()
+    LOG_FILE: str = os.getenv("LOG_FILE", "logs/app.log")
+    LOG_ROTATION: str = os.getenv("LOG_ROTATION", "00:00")
+    LOG_RETENTION: str = os.getenv("LOG_RETENTION", "14 days")
 
     # CORS
     BACKEND_CORS_ORIGINS: list[str] = ["*"]
