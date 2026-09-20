@@ -1,0 +1,22 @@
+[
+  { "word": "كتاب", "harakat_text": "كِتَابٌ", "meaning": "Buku", "phonetic": "Kitābun", "part_of_speech": "noun" },
+  { "word": "قلم", "harakat_text": "قَلَمٌ", "meaning": "Pena", "phonetic": "Qalamun", "part_of_speech": "noun" },
+  { "word": "بيت", "harakat_text": "بَيْتٌ", "meaning": "Rumah", "phonetic": "Baytun", "part_of_speech": "noun" },
+  { "word": "ماء", "harakat_text": "مَاءٌ", "meaning": "Air", "phonetic": "Mā'un", "part_of_speech": "noun" },
+  { "word": "باب", "harakat_text": "بَابٌ", "meaning": "Pintu", "phonetic": "Bābun", "part_of_speech": "noun" },
+  { "word": "مدرسة", "harakat_text": "مَدْرَسَةٌ", "meaning": "Sekolah", "phonetic": "Madrasatun", "part_of_speech": "noun" },
+  { "word": "كرسي", "harakat_text": "كُرْسِيٌّ", "meaning": "Kursi", "phonetic": "Kursiyyun", "part_of_speech": "noun" },
+  { "word": "طالب", "harakat_text": "طَالِبٌ", "meaning": "Siswa", "phonetic": "Ṭālibun", "part_of_speech": "noun" },
+  { "word": "معلم", "harakat_text": "مُعَلِّمٌ", "meaning": "Guru", "phonetic": "Mu'allimun", "part_of_speech": "noun" },
+  { "word": "مكتب", "harakat_text": "مَكْتَبٌ", "meaning": "Kantor", "phonetic": "Maktabun", "part_of_speech": "noun" },
+  { "word": "سيارة", "harakat_text": "سَيَّارَةٌ", "meaning": "Mobil", "phonetic": "Sayyāratun", "part_of_speech": "noun" },
+  { "word": "شجرة", "harakat_text": "شَجَرَةٌ", "meaning": "Pohon", "phonetic": "Syajaratun", "part_of_speech": "noun" },
+  { "word": "شمس", "harakat_text": "شَمْسٌ", "meaning": "Matahari", "phonetic": "Syamsun", "part_of_speech": "noun" },
+  { "word": "قمر", "harakat_text": "قَمَرٌ", "meaning": "Bulan", "phonetic": "Qamarun", "part_of_speech": "noun" },
+  { "word": "طعام", "harakat_text": "طَعَامٌ", "meaning": "Makanan", "phonetic": "Ṭa'āmun", "part_of_speech": "noun" },
+  { "word": "مسجد", "harakat_text": "مَسْجِدٌ", "meaning": "Masjid", "phonetic": "Masjidun", "part_of_speech": "noun" },
+  { "word": "نافذة", "harakat_text": "نَافِذَةٌ", "meaning": "Jendela", "phonetic": "Nāfiżatun", "part_of_speech": "noun" },
+  { "word": "طبيب", "harakat_text": "طَبِيبٌ", "meaning": "Dokter", "phonetic": "Ṭabībun", "part_of_speech": "noun" },
+  { "word": "سوق", "harakat_text": "سُوقٌ", "meaning": "Pasar", "phonetic": "Sūqun", "part_of_speech": "noun" },
+  { "word": "مفتاح", "harakat_text": "مِفْتَاحٌ", "meaning": "Kunci", "phonetic": "Miftāḥun", "part_of_speech": "noun" }
+]
