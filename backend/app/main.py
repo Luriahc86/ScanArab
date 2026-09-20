@@ -1,32 +1,50 @@
-# Titik masuk aplikasi FastAPI: memasang CORS, menyiapkan tabel database dan
-# memuat model OCR saat startup, lalu mendaftarkan seluruh router versi 1.
+# Titik masuk aplikasi FastAPI: menyiapkan logging, memasang CORS dan pembatas laju,
+# menyiapkan tabel database serta memuat model OCR saat startup, lalu mendaftarkan
+# seluruh router versi 1. Setiap permintaan yang masuk diberi nomor penelusuran sendiri.
 
+import time
+import uuid
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from loguru import logger
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.api.v1.api import api_router
 from app.core.config import settings
 from app.core.limiter import limiter
+from app.core.logging import setup_logging
 from app.db.init_db import init_db
 from app.services.ocr_service import ocr_service
+
+setup_logging()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    logger.info(f"{settings.PROJECT_NAME} sedang dinyalakan")
+
     if settings.SECRET_KEY_IS_EPHEMERAL:
-        print("[Warning] SECRET_KEY belum diisi di .env. Kunci acak sementara dipakai, sehingga semua token login hangus setiap server dimatikan.")
+        logger.warning(
+            "SECRET_KEY belum diisi di .env. Kunci acak sementara dipakai, "
+            "sehingga semua token login hangus setiap server dimatikan."
+        )
+
+    if not settings.RATE_LIMIT_ENABLED:
+        logger.warning("Pembatas laju permintaan sedang dimatikan (RATE_LIMIT_ENABLED=false)")
 
     try:
         init_db()
     except Exception as e:
-        print(f"[Warning] Database belum siap ({e}). Endpoint yang memakai database akan gagal.")
+        logger.error(f"Database belum siap: {e}. Endpoint yang memakai database akan gagal.")
 
     ocr_service.load_model()
+
+    logger.info("Aplikasi siap menerima permintaan")
     yield
+    logger.info("Aplikasi dimatikan")
 
 
 app = FastAPI(
@@ -47,6 +65,35 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    request_id = uuid.uuid4().hex[:8]
+    request.state.request_id = request_id
+    started_at = time.perf_counter()
+
+    with logger.contextualize(request_id=request_id):
+        try:
+            response = await call_next(request)
+        except Exception:
+            elapsed_ms = int((time.perf_counter() - started_at) * 1000)
+            logger.exception(
+                f"{request.method} {request.url.path} gagal tanpa tertangani "
+                f"setelah {elapsed_ms}ms"
+            )
+            raise
+
+        elapsed_ms = int((time.perf_counter() - started_at) * 1000)
+        level = "WARNING" if response.status_code >= 400 else "INFO"
+        logger.log(
+            level,
+            f"{request.method} {request.url.path} -> {response.status_code} ({elapsed_ms}ms)"
+        )
+
+        response.headers["X-Request-ID"] = request_id
+        return response
+
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
 

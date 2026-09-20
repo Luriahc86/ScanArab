@@ -47,6 +47,10 @@ ENV/
 env.bak/
 venv.bak/
 
+# Log files
+logs/
+*.log
+
 # Editor & OS
 .vscode/
 .DS_Store

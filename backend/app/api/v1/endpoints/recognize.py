@@ -6,10 +6,13 @@ import time
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
+from loguru import logger
 from sqlalchemy.orm import Session as DBSession
 
+from app.core.config import settings
 from app.core.database import get_db
+from app.core.limiter import limiter
 from app.crud import crud_history, crud_session, crud_stats, crud_vocabulary
 from app.schemas.recognize import RecognizeResponseData, StandardResponse
 from app.services.image_service import preprocess_image
@@ -23,7 +26,9 @@ router = APIRouter()
 
 
 @router.post("/recognize", response_model=StandardResponse)
+@limiter.limit(settings.RATE_LIMIT_RECOGNIZE)
 async def recognize_arabic_image(
+    request: Request,
     image: UploadFile = File(...),
     session_id: Optional[str] = Form(None),
     enable_translation: bool = Form(True),
@@ -50,6 +55,7 @@ async def recognize_arabic_image(
     try:
         processed_img = preprocess_image(image_bytes)
     except Exception as e:
+        logger.warning(f"Preprocessing citra gagal ({len(image_bytes)} byte): {e}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Image preprocessing failed: {str(e)}"
@@ -58,6 +64,7 @@ async def recognize_arabic_image(
     ocr_result = ocr_service.extract_text(processed_img)
 
     if not ocr_result.get("harakat"):
+        logger.info("OCR tidak menemukan teks Arab pada citra yang dikirim")
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="No valid Arabic text detected in image."
@@ -110,6 +117,12 @@ async def recognize_arabic_image(
         scan_id = scan.id
     else:
         db.commit()
+
+    logger.info(
+        f"Scan selesai: kata={word_raw} cache={'hit' if source_cached else 'miss'} "
+        f"baru={is_new_word} confidence={confidence} latency={latency_ms}ms "
+        f"tersimpan={scan_id is not None}"
+    )
 
     data = RecognizeResponseData(
         word_raw=word_raw,

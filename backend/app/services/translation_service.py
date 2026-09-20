@@ -4,6 +4,7 @@
 
 import httpx
 from typing import Optional
+from loguru import logger
 from app.core.config import settings
 
 TRANSLATION_UNAVAILABLE = "Terjemahan belum tersedia"
@@ -52,8 +53,17 @@ async def translate_arabic_to_indonesian(text: str) -> str:
                     data = res.json()
                     if isinstance(data, list) and len(data) > 0:
                         return data[0].get("translation_text", "").strip()
-        except Exception:
-            pass
 
-    return LOCAL_FALLBACK_DICT.get(cleaned_key, TRANSLATION_UNAVAILABLE)
+                logger.warning(f"NLLB menolak permintaan dengan status {res.status_code}: {res.text[:200]}")
+        except Exception as e:
+            logger.warning(f"Gagal menghubungi NLLB ({type(e).__name__}): {e}")
+    else:
+        logger.debug("HF_API_TOKEN kosong, terjemahan hanya mengandalkan kamus lokal")
+
+    result = LOCAL_FALLBACK_DICT.get(cleaned_key, TRANSLATION_UNAVAILABLE)
+
+    if result == TRANSLATION_UNAVAILABLE:
+        logger.info(f"Tidak ada terjemahan untuk '{cleaned_key}', kata ini tidak di-cache")
+
+    return result
 
