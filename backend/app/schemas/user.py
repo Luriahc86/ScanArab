@@ -1,0 +1,63 @@
+# Skema Pydantic untuk alur autentikasi: registrasi, login, ganti password,
+# lupa dan reset password, pembaruan profil, serta bentuk data user yang dikirim ke klien.
+
+from datetime import datetime
+from typing import Optional
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+PASSWORD_MIN_LENGTH = 8
+PASSWORD_MAX_LENGTH = 72
+
+
+class RegisterRequest(BaseModel):
+    email: EmailStr
+    username: str = Field(min_length=3, max_length=50)
+    password: str = Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH)
+    full_name: Optional[str] = Field(default=None, max_length=100)
+    device_info: Optional[str] = Field(default=None, max_length=255)
+
+
+class LoginRequest(BaseModel):
+    identifier: str = Field(min_length=3, max_length=255)
+    password: str = Field(min_length=1, max_length=PASSWORD_MAX_LENGTH)
+    device_info: Optional[str] = Field(default=None, max_length=255)
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=PASSWORD_MAX_LENGTH)
+    new_password: str = Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH)
+    device_info: Optional[str] = Field(default=None, max_length=255)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str = Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH)
+
+
+class UpdateProfileRequest(BaseModel):
+    full_name: Optional[str] = Field(default=None, max_length=100)
+    username: Optional[str] = Field(default=None, min_length=3, max_length=50)
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    email: EmailStr
+    username: str
+    full_name: Optional[str] = None
+    is_active: bool
+    created_at: datetime
+
+
+class AuthData(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int
+    session_id: str
+    user: UserOut

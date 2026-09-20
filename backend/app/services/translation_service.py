@@ -1,6 +1,12 @@
+# Layanan terjemahan Arab ke Indonesia. Mencoba kamus lokal lebih dulu, lalu model
+# NLLB-200 di HuggingFace bila token tersedia, dan mengembalikan penanda khusus
+# TRANSLATION_UNAVAILABLE bila keduanya gagal agar hasilnya tidak ikut di-cache.
+
 import httpx
 from typing import Optional
 from app.core.config import settings
+
+TRANSLATION_UNAVAILABLE = "Terjemahan belum tersedia"
 
 # Fallback offline dictionary untuk kata-kata umum jika API eksternal offline
 LOCAL_FALLBACK_DICT = {
@@ -49,5 +55,5 @@ async def translate_arabic_to_indonesian(text: str) -> str:
         except Exception:
             pass
 
-    return LOCAL_FALLBACK_DICT.get(cleaned_key, "Terjemahan belum tersedia")
+    return LOCAL_FALLBACK_DICT.get(cleaned_key, TRANSLATION_UNAVAILABLE)
 
