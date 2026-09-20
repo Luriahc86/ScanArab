@@ -46,7 +46,7 @@ def _build_auth_data(db: DBSession, user: User, device_info: str | None) -> Auth
     db.refresh(user)
 
     return AuthData(
-        access_token=create_access_token(user.id),
+        access_token=create_access_token(user.id, user.password_changed_at),
         expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         session_id=str(device_session.session_id),
         user=UserOut.model_validate(user)

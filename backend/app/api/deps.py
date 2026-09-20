@@ -8,7 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session as DBSession
 
 from app.core.database import get_db
-from app.core.security import decode_access_token, to_epoch_utc
+from app.core.security import decode_access_token, password_stamp
 from app.crud import crud_user
 from app.models.user import User
 
@@ -35,10 +35,8 @@ def _resolve_user(
     if user is None:
         return None
 
-    issued_at = payload.get("iat")
-    if user.password_changed_at is not None and issued_at is not None:
-        if int(issued_at) < to_epoch_utc(user.password_changed_at):
-            return None
+    if payload.get("pct") != password_stamp(user.password_changed_at):
+        return None
 
     return user
 

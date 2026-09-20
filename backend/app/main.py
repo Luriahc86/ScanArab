@@ -9,7 +9,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.api.v1.api import api_router
-from app.core.config import DEV_SECRET_KEY, settings
+from app.core.config import settings
 from app.core.limiter import limiter
 from app.db.init_db import init_db
 from app.services.ocr_service import ocr_service
@@ -17,8 +17,8 @@ from app.services.ocr_service import ocr_service
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    if settings.SECRET_KEY == DEV_SECRET_KEY:
-        print("[Warning] SECRET_KEY masih memakai nilai default development. Set SECRET_KEY di .env sebelum deploy.")
+    if settings.SECRET_KEY_IS_EPHEMERAL:
+        print("[Warning] SECRET_KEY belum diisi di .env. Kunci acak sementara dipakai, sehingga semua token login hangus setiap server dimatikan.")
 
     try:
         init_db()

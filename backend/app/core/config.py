@@ -1,10 +1,15 @@
-# Konfigurasi terpusat aplikasi. Nilai dibaca dari environment variable atau file .env,
-# mencakup pengaturan model OCR, layanan terjemahan, koneksi database, dan keamanan token.
+# Konfigurasi terpusat aplikasi. Seluruh nilai sensitif wajib datang dari environment
+# variable atau file .env; tidak ada kredensial maupun kunci yang ditulis di dalam kode.
 
 import os
+import secrets
+
 from pydantic_settings import BaseSettings
 
-DEV_SECRET_KEY = "dev-secret-key-change-me-in-production"
+MISSING_DATABASE_URL = (
+    "DATABASE_URL belum diisi. Salin backend/.env.example menjadi backend/.env, "
+    "lalu isi alamat database beserta user dan passwordnya."
+)
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "MufradatAR Backend"
@@ -20,13 +25,11 @@ class Settings(BaseSettings):
     NLLB_API_URL: str = "https://api-inference.huggingface.co/models/facebook/nllb-200-distilled-600M"
 
     # Database
-    DATABASE_URL: str = os.getenv(
-        "DATABASE_URL",
-        "postgresql://postgres:postgres@localhost:5432/mufradatar_db"
-    )
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "")
 
     # Security
-    SECRET_KEY: str = os.getenv("SECRET_KEY", DEV_SECRET_KEY)
+    SECRET_KEY: str = os.getenv("SECRET_KEY", "")
+    SECRET_KEY_IS_EPHEMERAL: bool = False
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "10080"))
     RESET_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("RESET_TOKEN_EXPIRE_MINUTES", "30"))
@@ -49,3 +52,10 @@ class Settings(BaseSettings):
         extra = "ignore"
 
 settings = Settings()
+
+if not settings.DATABASE_URL:
+    raise RuntimeError(MISSING_DATABASE_URL)
+
+if not settings.SECRET_KEY:
+    settings.SECRET_KEY = secrets.token_urlsafe(48)
+    settings.SECRET_KEY_IS_EPHEMERAL = True
