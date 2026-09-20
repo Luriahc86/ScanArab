@@ -1,11 +1,10 @@
-# 📱 MufradatAR — AR Pengenalan Kosa Kata Bahasa Arab
-
+# 📱 SIARAB — Sistem Interaktif untuk Pembelajaran Bahasa Arab
 ![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android)
 ![OCR](https://img.shields.io/badge/OCR-QARI--OCR--v0.3-blue)
 ![Backend](https://img.shields.io/badge/Backend-FastAPI-green)
 ![Status](https://img.shields.io/badge/Status-Capstone--Development-yellow)
 
-> **MufradatAR** adalah aplikasi capstone berbasis Android yang menggabungkan teknologi **Augmented Reality (AR)** dan **Optical Character Recognition (OCR)** untuk membantu pengguna mengenali dan menerjemahkan kosa kata bahasa Arab cetak ke dalam Bahasa Indonesia secara real-time.
+> **SIARAB** adalah aplikasi capstone berbasis Android yang menggabungkan teknologi **Augmented Reality (AR)** dan **Optical Character Recognition (OCR)** untuk membantu pengguna mengenali dan menerjemahkan kosa kata bahasa Arab cetak ke dalam Bahasa Indonesia secara real-time.
 
 ---
 
@@ -32,7 +31,7 @@ Aplikasi ini memanfaatkan model AI **QARI-OCR** (Qwen2-VL-2B) yang dijalankan di
 ## 🏗️ Arsitektur Sistem
 
 ```text
-MufradatAR/
+SIARAB/
 ├── frontend/                  # Aplikasi Mobile Android (Kotlin + Jetpack Compose + ARCore)
 │   ├── app/                   # Source code aplikasi (CameraX, Compose UI, Room DB)
 │   ├── build.gradle.kts       # Konfigurasi build Gradle

@@ -1,0 +1,650 @@
+package com.example.siarab.ui.statistics
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.siarab.ui.components.SiARABBottomBar
+
+// =============================================================
+// COLORS
+// =============================================================
+
+private val Teal = Color(0xFF3A8F82)
+
+private val LightBackground = Color(0xFFF7F5F1)
+private val LightSurface = Color.White
+private val LightSurfaceVariant = Color(0xFFF7F4EE)
+private val LightTextPrimary = Color(0xFF24312F)
+private val LightTextSecondary = Color(0xFF7A8582)
+private val LightBorder = Color(0xFFE0DCD5)
+private val LightProgress = Color(0xFFE6F1EE)
+
+private val DarkBackground = Color(0xFF101C2B)
+private val DarkSurface = Color(0xFF1C2D40)
+private val DarkSurfaceVariant = Color(0xFF203348)
+private val DarkTextPrimary = Color(0xFFF5F7F6)
+private val DarkTextSecondary = Color(0xFF9EACB8)
+private val DarkBorder = Color(0xFF34485B)
+private val DarkProgress = Color(0xFF25473F)
+
+private val BlueNumber = Color(0xFF7E96D9)
+private val RedNumber = Color(0xFFD56A7A)
+private val YellowNumber = Color(0xFFD6B05B)
+private val MatchingYellow = Color(0xFFD0A74D)
+
+
+// =============================================================
+// STATISTICS SCREEN
+// =============================================================
+
+@Composable
+fun StatisticsScreen(
+    darkTheme: Boolean,
+
+    onBackClick: () -> Unit,
+    onHomeClick: () -> Unit,
+    onHistoryClick: () -> Unit,
+    onTakePhotoClick: () -> Unit,
+    onQuizClick: () -> Unit,
+    onProfileClick: () -> Unit
+) {
+
+    // =========================================================
+    // THEME COLORS
+    // =========================================================
+
+    val backgroundColor =
+        if (darkTheme) DarkBackground else LightBackground
+
+    val surfaceColor =
+        if (darkTheme) DarkSurface else LightSurface
+
+    val surfaceVariantColor =
+        if (darkTheme) DarkSurfaceVariant else LightSurfaceVariant
+
+    val textPrimary =
+        if (darkTheme) DarkTextPrimary else LightTextPrimary
+
+    val textSecondary =
+        if (darkTheme) DarkTextSecondary else LightTextSecondary
+
+    val borderColor =
+        if (darkTheme) DarkBorder else LightBorder
+
+    val progressBackground =
+        if (darkTheme) DarkProgress else LightProgress
+
+    // =========================================================
+    // ROOT
+    // =========================================================
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(backgroundColor)
+    ) {
+
+        // =====================================================
+        // HEADER
+        // =====================================================
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(122.dp)
+                .background(Teal)
+                .padding(horizontal = 18.dp)
+        ) {
+
+            Row(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .offset(y = 4.dp),
+
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+
+                // -------------------------------------------------
+                // BACK BUTTON
+                // -------------------------------------------------
+
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(
+                            RoundedCornerShape(10.dp)
+                        )
+                        .background(
+                            Color.White.copy(alpha = 0.18f)
+                        )
+                        .clickable {
+                            onBackClick()
+                        },
+
+                    contentAlignment = Alignment.Center
+                ) {
+
+                    Icon(
+                        imageVector = Icons.Outlined.ArrowBack,
+                        contentDescription = "Kembali",
+                        tint = Color.White,
+                        modifier = Modifier.size(21.dp)
+                    )
+                }
+
+                Spacer(
+                    modifier = Modifier.width(12.dp)
+                )
+
+                Column {
+
+                    Text(
+                        text = "Statistik Pembelajaran",
+                        color = Color.White,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Spacer(
+                        modifier = Modifier.height(3.dp)
+                    )
+
+                    Text(
+                        text = "Minggu ini · Sep 2026",
+                        color = Color.White.copy(alpha = 0.78f),
+                        fontSize = 11.sp
+                    )
+                }
+            }
+        }
+
+        // =====================================================
+        // CONTENT
+        // =====================================================
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(
+                    horizontal = 16.dp,
+                    vertical = 16.dp
+                ),
+
+            verticalArrangement = Arrangement.Top
+        ) {
+
+            // =================================================
+            // ROW 1
+            // =================================================
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+
+                StatisticCard(
+                    modifier = Modifier.weight(1f),
+                    number = "36",
+                    title = "Kosa Kata",
+                    subtitle = "dipelajari",
+                    numberColor = Teal,
+                    badgeBackground = if (darkTheme) {
+                        Color(0xFF25473F)
+                    } else {
+                        Color(0xFFEAF5F2)
+                    },
+                    surfaceColor = surfaceColor,
+                    borderColor = borderColor,
+                    textPrimary = textPrimary,
+                    textSecondary = textSecondary
+                )
+
+                StatisticCard(
+                    modifier = Modifier.weight(1f),
+                    number = "52",
+                    title = "Total Scan",
+                    subtitle = "dilakukan",
+                    numberColor = BlueNumber,
+                    badgeBackground = if (darkTheme) {
+                        Color(0xFF293754)
+                    } else {
+                        Color(0xFFE9ECF5)
+                    },
+                    surfaceColor = surfaceColor,
+                    borderColor = borderColor,
+                    textPrimary = textPrimary,
+                    textSecondary = textSecondary
+                )
+            }
+
+            Spacer(
+                modifier = Modifier.height(10.dp)
+            )
+
+            // =================================================
+            // ROW 2
+            // =================================================
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+
+                StatisticCard(
+                    modifier = Modifier.weight(1f),
+                    number = "8",
+                    title = "Quiz",
+                    subtitle = "diselesaikan",
+                    numberColor = RedNumber,
+                    badgeBackground = if (darkTheme) {
+                        Color(0xFF4A2B34)
+                    } else {
+                        Color(0xFFF4E5E8)
+                    },
+                    surfaceColor = surfaceColor,
+                    borderColor = borderColor,
+                    textPrimary = textPrimary,
+                    textSecondary = textSecondary
+                )
+
+                StatisticCard(
+                    modifier = Modifier.weight(1f),
+                    number = "76%",
+                    title = "Rata-rata",
+                    subtitle = "skor quiz",
+                    numberColor = YellowNumber,
+                    badgeBackground = if (darkTheme) {
+                        Color(0xFF4A412B)
+                    } else {
+                        Color(0xFFF5EEDB)
+                    },
+                    surfaceColor = surfaceColor,
+                    borderColor = borderColor,
+                    textPrimary = textPrimary,
+                    textSecondary = textSecondary
+                )
+            }
+
+            Spacer(
+                modifier = Modifier.height(14.dp)
+            )
+
+            // =================================================
+            // AKTIVITAS MINGGUAN
+            // =================================================
+
+            WeeklyActivityCard(
+                surfaceColor = surfaceColor,
+                textPrimary = textPrimary,
+                textSecondary = textSecondary,
+                borderColor = borderColor,
+                progressBackground = progressBackground,
+                darkTheme = darkTheme
+            )
+        }
+
+        // =====================================================
+        // GLOBAL BOTTOM BAR
+        // =====================================================
+
+        SiARABBottomBar(
+            modifier = Modifier.fillMaxWidth(),
+
+            selectedItem = "home",
+            darkTheme = darkTheme,
+
+            onHomeClick = onHomeClick,
+            onHistoryClick = onHistoryClick,
+            onTakePhotoClick = onTakePhotoClick,
+            onQuizClick = onQuizClick,
+            onProfileClick = onProfileClick
+        )
+    }
+}
+
+
+// =============================================================
+// STATISTIC CARD
+// =============================================================
+
+@Composable
+private fun StatisticCard(
+    modifier: Modifier,
+
+    number: String,
+    title: String,
+    subtitle: String,
+
+    numberColor: Color,
+    badgeBackground: Color,
+
+    surfaceColor: Color,
+    borderColor: Color,
+    textPrimary: Color,
+    textSecondary: Color
+) {
+
+    Column(
+        modifier = modifier
+            .height(127.dp)
+            .clip(
+                RoundedCornerShape(14.dp)
+            )
+            .background(surfaceColor)
+            .border(
+                width = 1.dp,
+                color = borderColor,
+                shape = RoundedCornerShape(14.dp)
+            )
+            .padding(15.dp)
+    ) {
+
+        // -----------------------------------------------------
+        // NUMBER BADGE
+        // -----------------------------------------------------
+
+        Box(
+            modifier = Modifier
+                .size(33.dp)
+                .clip(
+                    RoundedCornerShape(9.dp)
+                )
+                .background(badgeBackground),
+
+            contentAlignment = Alignment.Center
+        ) {
+
+            Text(
+                text = number,
+                color = numberColor,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        Spacer(
+            modifier = Modifier.height(8.dp)
+        )
+
+        Text(
+            text = number,
+            color = numberColor,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            text = title,
+            color = textPrimary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+
+        Text(
+            text = subtitle,
+            color = textSecondary,
+            fontSize = 9.sp
+        )
+    }
+}
+
+
+// =============================================================
+// WEEKLY ACTIVITY CARD
+// =============================================================
+
+@Composable
+private fun WeeklyActivityCard(
+    surfaceColor: Color,
+    textPrimary: Color,
+    textSecondary: Color,
+    borderColor: Color,
+    progressBackground: Color,
+    darkTheme: Boolean
+) {
+
+    val days = listOf(
+        "Sen" to 4,
+        "Sel" to 7,
+        "Rab" to 3,
+        "Kam" to 9,
+        "Jum" to 5,
+        "Sab" to 2,
+        "Min" to 6
+    )
+
+    val maxValue = 9
+    val maxBarHeight = 50.dp
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(
+                RoundedCornerShape(15.dp)
+            )
+            .background(surfaceColor)
+            .border(
+                width = 1.dp,
+                color = borderColor,
+                shape = RoundedCornerShape(15.dp)
+            )
+            .padding(
+                horizontal = 16.dp,
+                vertical = 14.dp
+            )
+    ) {
+
+        // =====================================================
+        // HEADER
+        // =====================================================
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            Text(
+                text = "Aktivitas Mingguan",
+                color = textPrimary,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(
+                modifier = Modifier.weight(1f)
+            )
+
+            Text(
+                text = "jumlah scan / hari",
+                color = textSecondary,
+                fontSize = 9.sp
+            )
+        }
+
+        Spacer(
+            modifier = Modifier.height(10.dp)
+        )
+
+        // =====================================================
+        // GRAPH
+        // =====================================================
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(86.dp),
+
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+
+            days.forEach { (day, value) ->
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+
+                    // -------------------------------------------------
+                    // VALUE
+                    // -------------------------------------------------
+
+                    Text(
+                        text = value.toString(),
+                        color = if (value == maxValue) {
+                            Teal
+                        } else {
+                            textSecondary
+                        },
+                        fontSize = 8.sp,
+                        lineHeight = 10.sp,
+                        fontWeight = if (value == maxValue) {
+                            FontWeight.Bold
+                        } else {
+                            FontWeight.Normal
+                        }
+                    )
+
+                    Spacer(
+                        modifier = Modifier.height(4.dp)
+                    )
+
+                    // -------------------------------------------------
+                    // BAR
+                    // -------------------------------------------------
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(maxBarHeight),
+
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(
+                                    maxBarHeight *
+                                            (
+                                                    value.toFloat()
+                                                            / maxValue.toFloat()
+                                                    )
+                                )
+                                .clip(
+                                    RoundedCornerShape(6.dp)
+                                )
+                                .background(
+                                    if (value == maxValue) {
+                                        Teal
+                                    } else {
+                                        if (darkTheme) {
+                                            Color(0xFF30574F)
+                                        } else {
+                                            Color(0xFFE6F1EE)
+                                        }
+                                    }
+                                )
+                        )
+                    }
+
+                    Spacer(
+                        modifier = Modifier.height(4.dp)
+                    )
+
+                    // -------------------------------------------------
+                    // DAY
+                    // -------------------------------------------------
+
+                    Text(
+                        text = day,
+                        color = if (value == maxValue) {
+                            Teal
+                        } else {
+                            textSecondary
+                        },
+                        fontSize = 8.sp,
+                        lineHeight = 10.sp,
+                        fontWeight = if (value == maxValue) {
+                            FontWeight.Bold
+                        } else {
+                            FontWeight.Normal
+                        },
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+
+        Spacer(
+            modifier = Modifier.height(10.dp)
+        )
+
+        // =====================================================
+        // TOTAL MINGGU
+        // =====================================================
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(34.dp)
+                .clip(
+                    RoundedCornerShape(8.dp)
+                )
+                .background(
+                    if (darkTheme) {
+                        DarkSurfaceVariant
+                    } else {
+                        LightBackground
+                    }
+                )
+                .padding(horizontal = 12.dp),
+
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            Text(
+                text = "Total minggu ini",
+                color = textSecondary,
+                fontSize = 10.sp
+            )
+
+            Spacer(
+                modifier = Modifier.weight(1f)
+            )
+
+            Text(
+                text = "36 kata",
+                color = Teal,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}

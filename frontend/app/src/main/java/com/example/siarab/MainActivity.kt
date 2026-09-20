@@ -1,74 +1,103 @@
 package com.example.siarab
 
-import android.Manifest
-import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.core.content.ContextCompat
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import com.example.siarab.navigation.AppNavigation
+import com.example.siarab.ui.theme.SIARABTheme
 
 class MainActivity : ComponentActivity() {
 
-    private var hasCameraPermission by mutableStateOf(false)
-
-    private val cameraPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        hasCameraPermission = isGranted
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
+
+        // =====================================================
+        // ANDROID SPLASH SCREEN
+        // =====================================================
+
+        installSplashScreen()
+
         super.onCreate(savedInstanceState)
 
-        hasCameraPermission = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.CAMERA
-        ) == PackageManager.PERMISSION_GRANTED
+        // =====================================================
+        // SYSTEM BARS
+        // =====================================================
+
+        // System bar tetap dikelola Android.
+        WindowCompat.setDecorFitsSystemWindows(
+            window,
+            true
+        )
 
         setContent {
-            MaterialTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    if (hasCameraPermission) {
-                        val navController = rememberNavController()
 
-                        NavHost(
-                            navController = navController,
-                            startDestination = "camera"
-                        ) {
-                            composable("camera") {
-                                CameraScreen(
-                                    onScanClick = {
-                                        navController.navigate("result")
-                                    }
-                                )
-                            }
-                            composable("result") {
-                                ResultScreen(
-                                    onBackClick = {
-                                        navController.popBackStack()
-                                    }
-                                )
-                            }
-                        }
-                    } else {
-                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                        Text("Meminta izin kamera...")
+            // =================================================
+            // GLOBAL THEME STATE
+            // =================================================
+
+            var darkTheme by rememberSaveable {
+                mutableStateOf(false)
+            }
+
+            // =================================================
+            // THEME
+            // =================================================
+
+            SIARABTheme(
+                darkTheme = darkTheme
+            ) {
+
+                // =================================================
+                // SYSTEM BAR APPEARANCE
+                // =================================================
+
+                LaunchedEffect(darkTheme) {
+
+                    WindowInsetsControllerCompat(
+                        window,
+                        window.decorView
+                    ).apply {
+
+                        // Light mode:
+                        // icon system bar = dark
+                        //
+                        // Dark mode:
+                        // icon system bar = light
+
+                        isAppearanceLightStatusBars = !darkTheme
+
+                        isAppearanceLightNavigationBars = !darkTheme
                     }
+                }
+
+                // =================================================
+                // APP CONTENT
+                // =================================================
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                ) {
+
+                    AppNavigation(
+                        darkTheme = darkTheme,
+
+                        onDarkThemeChange = { isDark ->
+                            darkTheme = isDark
+                        }
+                    )
                 }
             }
         }
