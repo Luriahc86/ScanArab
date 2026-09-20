@@ -1,6 +1,6 @@
 # Database Postgres untuk pengembangan lokal. Port host dibuat 5433 karena port 5432 di
-# mesin ini sudah dipakai PostgreSQL yang terpasang langsung di Windows. Nilai di bawah
-# bisa ditimpa lewat file .env di folder yang sama.
+# mesin ini sudah dipakai PostgreSQL yang terpasang langsung di Windows. Seluruh nilai
+# di bawah dibaca dari file .env di folder yang sama; tidak ada nilai yang ditulis di sini.
 
 services:
   db:
@@ -8,9 +8,9 @@ services:
     container_name: mufradatar_db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:?isi POSTGRES_USER di backend/.env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di backend/.env}
-      POSTGRES_DB: ${POSTGRES_DB:-mufradatar_db}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
       - "${POSTGRES_PORT:-5433}:5432"
     volumes:
