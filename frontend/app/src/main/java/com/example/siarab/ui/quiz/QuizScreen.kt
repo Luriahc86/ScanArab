@@ -15,9 +15,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForwardIos
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,34 +29,35 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
+import com.example.siarab.ui.theme.Baloo2
 
 // =============================================================
 // COLORS
 // =============================================================
 
-private val QuizGreen = Color(0xFF3A8F82)
+private val QuizGreen = Color(0xFF2F8FF0)
 
-private val LightBackground = Color(0xFFF7F5F1)
+private val LightBackground = Color(0xFFFFF6DF)
 private val LightSurface = Color.White
-private val LightSurfaceVariant = Color(0xFFF7F4EE)
-private val LightTextPrimary = Color(0xFF24312F)
-private val LightTextSecondary = Color(0xFF7A8582)
-private val LightCardBorder = Color(0xFFE1DDD6)
-private val LightSoftGreen = Color(0xFFE5F1ED)
-private val LightSoftYellow = Color(0xFFF5ECD7)
-private val LightProgressBackground = Color(0xFFDCD8D1)
+private val LightSurfaceVariant = Color(0xFFFFF6DF)
+private val LightTextPrimary = Color(0xFF2B2560)
+private val LightTextSecondary = Color(0xFF6E6897)
+private val LightCardBorder = Color(0xFFF0E3C2)
+private val LightSoftGreen = Color(0xFFE4F0FD)
+private val LightSoftYellow = Color(0xFFFFF0BF)
+private val LightProgressBackground = Color(0xFFF0E3C2)
 
-private val DarkBackground = Color(0xFF101C2B)
-private val DarkSurface = Color(0xFF1C2D40)
-private val DarkSurfaceVariant = Color(0xFF203348)
-private val DarkTextPrimary = Color(0xFFF5F7F6)
-private val DarkTextSecondary = Color(0xFF9EACB8)
-private val DarkCardBorder = Color(0xFF34485B)
-private val DarkSoftGreen = Color(0xFF25473F)
-private val DarkSoftYellow = Color(0xFF4A412B)
-private val DarkProgressBackground = Color(0xFF34485B)
+private val DarkBackground = Color(0xFF17152E)
+private val DarkSurface = Color(0xFF221F42)
+private val DarkSurfaceVariant = Color(0xFF2D2956)
+private val DarkTextPrimary = Color(0xFFF7F4FF)
+private val DarkTextSecondary = Color(0xFFABA5D3)
+private val DarkCardBorder = Color(0xFF3B366A)
+private val DarkSoftGreen = Color(0xFF1D2F5E)
+private val DarkSoftYellow = Color(0xFF463A1E)
+private val DarkProgressBackground = Color(0xFF3B366A)
 
-private val MatchingYellow = Color(0xFFD0A74D)
+private val MatchingYellow = Color(0xFFD99A00)
 
 
 // =============================================================
@@ -140,6 +141,7 @@ fun QuizScreen(
             ) {
 
                 Text(
+                    fontFamily = Baloo2,
                     text = "Quiz Kosa Kata",
                     color = Color.White,
                     fontSize = 17.sp,
@@ -153,7 +155,7 @@ fun QuizScreen(
                 Text(
                     text = "Pilih jenis latihan untuk memulai",
                     color = Color.White.copy(alpha = 0.85f),
-                    fontSize = 10.sp
+                    fontSize = 12.sp
                 )
             }
         }
@@ -177,7 +179,7 @@ fun QuizScreen(
             // -------------------------------------------------
 
             QuizTypeCard(
-                icon = Icons.Default.HelpOutline,
+                icon = Icons.AutoMirrored.Rounded.HelpOutline,
                 iconBackground = softGreen,
                 iconTint = QuizGreen,
                 title = "Pilihan Ganda",
@@ -189,7 +191,7 @@ fun QuizScreen(
                 textPrimary = textPrimary,
                 textSecondary = textSecondary,
                 arrowColor = if (darkTheme) DarkTextSecondary
-                else Color(0xFFD2D0CB),
+                else Color(0xFFE4D3A8),
                 surfaceColor = surfaceColor,
                 borderColor = cardBorder,
                 onClick = onMultipleChoiceClick
@@ -204,7 +206,7 @@ fun QuizScreen(
             // -------------------------------------------------
 
             QuizTypeCard(
-                icon = Icons.Default.GridView,
+                icon = Icons.Rounded.GridView,
                 iconBackground = softYellow,
                 iconTint = MatchingYellow,
                 title = "Matching Kata",
@@ -216,7 +218,7 @@ fun QuizScreen(
                 textPrimary = textPrimary,
                 textSecondary = textSecondary,
                 arrowColor = if (darkTheme) DarkTextSecondary
-                else Color(0xFFD2D0CB),
+                else Color(0xFFE4D3A8),
                 surfaceColor = surfaceColor,
                 borderColor = cardBorder,
                 onClick = onMatchingClick
@@ -366,7 +368,7 @@ private fun QuizTypeCard(
             Text(
                 text = description,
                 color = textSecondary,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 lineHeight = 14.sp
             )
 
@@ -401,7 +403,7 @@ private fun QuizTypeCard(
         // =====================================================
 
         Icon(
-            imageVector = Icons.Default.ArrowForwardIos,
+            imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
             contentDescription = null,
             tint = arrowColor,
             modifier = Modifier.size(13.dp)
@@ -436,7 +438,7 @@ private fun InfoChip(
         Text(
             text = text,
             color = textColor,
-            fontSize = 8.sp,
+            fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold
         )
     }
@@ -521,7 +523,7 @@ private fun PerformanceItem(
         Text(
             text = title,
             color = textSecondary,
-            fontSize = 8.sp
+            fontSize = 11.sp
         )
 
         Spacer(

@@ -11,20 +11,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.HelpOutline
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -39,30 +40,31 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
+import com.example.siarab.ui.theme.Baloo2
 
 // =============================================================
 // COLORS
 // =============================================================
 
-private val ProfileGreen = Color(0xFF3A8F82)
+private val ProfileGreen = Color(0xFF2F8FF0)
 
-private val LightBackground = Color(0xFFF7F5F1)
+private val LightBackground = Color(0xFFFFF6DF)
 private val LightSurface = Color.White
-private val LightTextPrimary = Color(0xFF24312F)
-private val LightTextSecondary = Color(0xFF7A8582)
-private val LightBorder = Color(0xFFE0DCD5)
-private val LightIconBackground = Color(0xFFEAF5F2)
+private val LightTextPrimary = Color(0xFF2B2560)
+private val LightTextSecondary = Color(0xFF6E6897)
+private val LightBorder = Color(0xFFF0E3C2)
+private val LightIconBackground = Color(0xFFE4F0FD)
 
-private val DarkBackground = Color(0xFF101C2B)
-private val DarkSurface = Color(0xFF1C2D40)
-private val DarkTextPrimary = Color(0xFFF5F7F6)
-private val DarkTextSecondary = Color(0xFF9EACB8)
-private val DarkBorder = Color(0xFF34485B)
-private val DarkIconBackground = Color(0xFF25473F)
+private val DarkBackground = Color(0xFF17152E)
+private val DarkSurface = Color(0xFF221F42)
+private val DarkTextPrimary = Color(0xFFF7F4FF)
+private val DarkTextSecondary = Color(0xFFABA5D3)
+private val DarkBorder = Color(0xFF3B366A)
+private val DarkIconBackground = Color(0xFF1D2F5E)
 
-private val LogoutBackgroundLight = Color(0xFFFCEDEA)
-private val LogoutBackgroundDark = Color(0xFF3A292A)
-private val LogoutText = Color(0xFFE86F68)
+private val LogoutBackgroundLight = Color(0xFFFFE5E5)
+private val LogoutBackgroundDark = Color(0xFF45233A)
+private val LogoutText = Color(0xFFFF5A5F)
 
 
 // =============================================================
@@ -161,7 +163,7 @@ fun ProfileScreen(
             ) {
 
                 ProfileMenuItem(
-                    icon = Icons.Default.Edit,
+                    icon = Icons.Rounded.Edit,
                     title = "Edit Profil",
                     textColor = textPrimaryColor,
                     iconBackground = iconBackgroundColor,
@@ -174,7 +176,7 @@ fun ProfileScreen(
                 )
 
                 ProfileMenuItem(
-                    icon = Icons.Default.Lock,
+                    icon = Icons.Rounded.Lock,
                     title = "Ganti Password",
                     textColor = textPrimaryColor,
                     iconBackground = iconBackgroundColor,
@@ -187,7 +189,7 @@ fun ProfileScreen(
                 )
 
                 ProfileMenuItem(
-                    icon = Icons.Default.BarChart,
+                    icon = Icons.Rounded.BarChart,
                     title = "Statistik Pembelajaran",
                     textColor = textPrimaryColor,
                     iconBackground = iconBackgroundColor,
@@ -227,7 +229,7 @@ fun ProfileScreen(
                 ) {
 
                     MenuIcon(
-                        icon = Icons.Default.DarkMode,
+                        icon = Icons.Rounded.DarkMode,
                         iconBackground = iconBackgroundColor
                     )
 
@@ -238,7 +240,7 @@ fun ProfileScreen(
                     Text(
                         text = "Mode Gelap",
                         color = textPrimaryColor,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.weight(1f)
                     )
@@ -259,7 +261,7 @@ fun ProfileScreen(
                             checkedTrackColor = ProfileGreen,
 
                             uncheckedThumbColor = Color.White,
-                            uncheckedTrackColor = Color(0xFFDCD8D1),
+                            uncheckedTrackColor = Color(0xFFF0E3C2),
 
                             uncheckedBorderColor = Color.Transparent,
 
@@ -291,8 +293,8 @@ fun ProfileScreen(
             ) {
 
                 ProfileMenuItem(
-                    icon = Icons.Default.Info,
-                    title = "Tentang SiARAB",
+                    icon = Icons.Rounded.Info,
+                    title = "Tentang ScanArab",
                     textColor = textPrimaryColor,
                     iconBackground = iconBackgroundColor,
                     arrowColor = textSecondaryColor,
@@ -304,7 +306,7 @@ fun ProfileScreen(
                 )
 
                 ProfileMenuItem(
-                    icon = Icons.Default.HelpOutline,
+                    icon = Icons.AutoMirrored.Rounded.HelpOutline,
                     title = "Bantuan & FAQ",
                     textColor = textPrimaryColor,
                     iconBackground = iconBackgroundColor,
@@ -338,7 +340,7 @@ fun ProfileScreen(
             ) {
 
                 Icon(
-                    imageVector = Icons.Default.Logout,
+                    imageVector = Icons.AutoMirrored.Rounded.Logout,
                     contentDescription = "Keluar",
                     tint = LogoutText,
                     modifier = Modifier.size(16.dp)
@@ -351,7 +353,7 @@ fun ProfileScreen(
                 Text(
                     text = "Keluar dari Akun",
                     color = LogoutText,
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -365,14 +367,14 @@ fun ProfileScreen(
             // =================================================
 
             Text(
-                text = "SiARAB © 2026",
+                text = "ScanArab © 2026",
 
                 modifier = Modifier.fillMaxWidth(),
 
                 textAlign = TextAlign.Center,
 
                 color = textSecondaryColor,
-                fontSize = 8.sp
+                fontSize = 11.sp
             )
         }
 
@@ -406,7 +408,6 @@ private fun ProfileHeader() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(190.dp)
             .background(ProfileGreen)
     ) {
 
@@ -414,8 +415,10 @@ private fun ProfileHeader() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    horizontal = 18.dp,
-                    vertical = 14.dp
+                    start = 18.dp,
+                    end = 18.dp,
+                    top = 16.dp,
+                    bottom = 18.dp
                 ),
 
             horizontalAlignment = Alignment.CenterHorizontally
@@ -435,6 +438,7 @@ private fun ProfileHeader() {
             ) {
 
                 Text(
+                    fontFamily = Baloo2,
                     text = "AF",
                     color = ProfileGreen,
                     fontSize = 17.sp,
@@ -447,6 +451,7 @@ private fun ProfileHeader() {
             )
 
             Text(
+                fontFamily = Baloo2,
                 text = "Ahmad Fauzi",
                 color = Color.White,
                 fontSize = 16.sp,
@@ -460,7 +465,7 @@ private fun ProfileHeader() {
             Text(
                 text = "ahmad.fauzi@university.ac.id",
                 color = Color.White.copy(alpha = 0.82f),
-                fontSize = 9.sp
+                fontSize = 12.sp
             )
 
             Spacer(
@@ -474,13 +479,14 @@ private fun ProfileHeader() {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(51.dp)
+                    .heightIn(min = 58.dp)
                     .clip(
                         RoundedCornerShape(12.dp)
                     )
                     .background(
                         Color.White.copy(alpha = 0.16f)
-                    )
+                    ),
+                verticalAlignment = Alignment.CenterVertically
             ) {
 
                 ProfileStat(
@@ -492,7 +498,7 @@ private fun ProfileHeader() {
                 Box(
                     modifier = Modifier
                         .width(1.dp)
-                        .height(51.dp)
+                        .height(40.dp)
                         .background(
                             Color.White.copy(alpha = 0.16f)
                         )
@@ -521,7 +527,7 @@ private fun ProfileStat(
 ) {
 
     Column(
-        modifier = modifier,
+        modifier = modifier.padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -529,14 +535,17 @@ private fun ProfileStat(
         Text(
             text = value,
             color = Color.White,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold
+            fontFamily = Baloo2,
+            fontSize = 20.sp,
+            lineHeight = 22.sp,
+            fontWeight = FontWeight.ExtraBold
         )
 
         Text(
             text = label,
-            color = Color.White.copy(alpha = 0.82f),
-            fontSize = 7.sp
+            color = Color.White.copy(alpha = 0.9f),
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold
         )
     }
 }
@@ -555,7 +564,7 @@ private fun SectionTitle(
     Text(
         text = text,
         color = color,
-        fontSize = 9.sp,
+        fontSize = 12.sp,
         fontWeight = FontWeight.Medium,
 
         modifier = Modifier.padding(
@@ -626,13 +635,13 @@ private fun ProfileMenuItem(
         Text(
             text = title,
             color = textColor,
-            fontSize = 11.sp,
+            fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )
 
         Icon(
-            imageVector = Icons.Default.ChevronRight,
+            imageVector = Icons.Rounded.ChevronRight,
             contentDescription = null,
             tint = arrowColor,
             modifier = Modifier.size(14.dp)

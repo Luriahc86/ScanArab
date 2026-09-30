@@ -16,12 +16,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -36,9 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -46,26 +44,27 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.width
+import com.example.siarab.ui.theme.Baloo2
 
 // =============================================================
 // COLORS
 // =============================================================
 
-private val SiarabTeal = Color(0xFF3A8F82)
-private val SiarabDarkTeal = Color(0xFF2D796F)
+private val SiarabTeal = Color(0xFF2F8FF0)
+private val SiarabDarkTeal = Color(0xFF1F6FD0)
 
-private val LightBackground = Color(0xFFF7F5F1)
+private val LightBackground = Color(0xFFFFF6DF)
 private val LightSurface = Color.White
-private val LightText = Color(0xFF24312F)
-private val LightSecondaryText = Color(0xFF7A8582)
-private val LightBorder = Color(0xFFDCD8D1)
+private val LightText = Color(0xFF2B2560)
+private val LightSecondaryText = Color(0xFF6E6897)
+private val LightBorder = Color(0xFFF0E3C2)
 
-private val DarkBackground = Color(0xFF101C2B)
-private val DarkSurface = Color(0xFF1C2D40)
-private val DarkField = Color(0xFF203348)
-private val DarkText = Color(0xFFF5F7F6)
-private val DarkSecondaryText = Color(0xFF9EACB8)
-private val DarkBorder = Color(0xFF34485B)
+private val DarkBackground = Color(0xFF17152E)
+private val DarkSurface = Color(0xFF221F42)
+private val DarkField = Color(0xFF2D2956)
+private val DarkText = Color(0xFFF7F4FF)
+private val DarkSecondaryText = Color(0xFFABA5D3)
+private val DarkBorder = Color(0xFF3B366A)
 
 
 // =============================================================
@@ -176,14 +175,7 @@ fun RegisterScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(118.dp)
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            SiarabDarkTeal,
-                            SiarabTeal
-                        )
-                    )
-                )
+                .background(SiarabTeal)
         ) {
 
             Row(
@@ -207,7 +199,7 @@ fun RegisterScreen(
                 ) {
 
                     Icon(
-                        imageVector = Icons.Default.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = "Kembali",
                         tint = Color.White
                     )
@@ -220,6 +212,7 @@ fun RegisterScreen(
                 Column {
 
                     Text(
+                        fontFamily = Baloo2,
                         text = "Buat Akun Baru",
                         color = Color.White,
                         fontSize = 19.sp,
@@ -231,9 +224,9 @@ fun RegisterScreen(
                     )
 
                     Text(
-                        text = "Bergabung bersama SiARAB",
+                        text = "Bergabung bersama ScanArab",
                         color = Color.White.copy(alpha = 0.85f),
-                        fontSize = 11.sp
+                        fontSize = 13.sp
                     )
                 }
             }
@@ -286,7 +279,7 @@ fun RegisterScreen(
 
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Default.Person,
+                        imageVector = Icons.Rounded.Person,
                         contentDescription = "Nama",
                         tint = textSecondaryColor
                     )
@@ -335,7 +328,7 @@ fun RegisterScreen(
 
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Default.Email,
+                        imageVector = Icons.Rounded.Email,
                         contentDescription = "Email",
                         tint = textSecondaryColor
                     )
@@ -384,7 +377,7 @@ fun RegisterScreen(
 
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Default.Lock,
+                        imageVector = Icons.Rounded.Lock,
                         contentDescription = "Password",
                         tint = textSecondaryColor
                     )
@@ -400,9 +393,9 @@ fun RegisterScreen(
                         Icon(
                             imageVector =
                                 if (passwordVisible) {
-                                    Icons.Default.VisibilityOff
+                                    Icons.Rounded.VisibilityOff
                                 } else {
-                                    Icons.Default.Visibility
+                                    Icons.Rounded.Visibility
                                 },
 
                             contentDescription =
@@ -467,7 +460,7 @@ fun RegisterScreen(
 
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Default.Lock,
+                        imageVector = Icons.Rounded.Lock,
                         contentDescription = "Konfirmasi password",
                         tint = textSecondaryColor
                     )
@@ -484,9 +477,9 @@ fun RegisterScreen(
                         Icon(
                             imageVector =
                                 if (confirmPasswordVisible) {
-                                    Icons.Default.VisibilityOff
+                                    Icons.Rounded.VisibilityOff
                                 } else {
-                                    Icons.Default.Visibility
+                                    Icons.Rounded.Visibility
                                 },
 
                             contentDescription =
@@ -527,10 +520,10 @@ fun RegisterScreen(
             Text(
                 text =
                     "Dengan mendaftar, kamu menyetujui Syarat & Ketentuan " +
-                            "dan Kebijakan Privasi SiARAB.",
+                            "dan Kebijakan Privasi ScanArab.",
 
                 color = textSecondaryColor,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 lineHeight = 15.sp
             )
 
@@ -612,7 +605,7 @@ private fun FormLabel(
     Text(
         text = text,
         color = color,
-        fontSize = 11.sp,
+        fontSize = 13.sp,
         fontWeight = FontWeight.Medium,
 
         modifier = Modifier.padding(

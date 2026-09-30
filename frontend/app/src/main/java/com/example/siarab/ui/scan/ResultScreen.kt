@@ -15,14 +15,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Quiz
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -35,15 +35,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.siarab.ui.components.SiARABBottomBar
+import com.example.siarab.ui.theme.Baloo2
+import com.example.siarab.ui.theme.BalooBhaijaan2
 
-private val Background = Color(0xFFF7F5F1)
-private val Teal = Color(0xFF3A8F82)
-private val DarkTeal = Color(0xFF2D796F)
-private val TextDark = Color(0xFF24312F)
-private val TextMuted = Color(0xFF7A8582)
-private val Border = Color(0xFFDED9D1)
-private val SoftGold = Color(0xFFF2E8C9)
-private val Gold = Color(0xFFD3A450)
+private val Background = Color(0xFFFFF6DF)
+private val Teal = Color(0xFF2F8FF0)
+private val DarkTeal = Color(0xFF1F6FD0)
+private val TextDark = Color(0xFF2B2560)
+private val TextMuted = Color(0xFF6E6897)
+private val Border = Color(0xFFF0E3C2)
+private val SoftGold = Color(0xFFFFF0BF)
+private val Gold = Color(0xFFA07A00)
 private val White = Color.White
 
 @Composable
@@ -89,7 +92,7 @@ fun ResultScreen(
                     )
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = "Kembali",
                     tint = White
                 )
@@ -114,6 +117,7 @@ fun ResultScreen(
 
                 // Arabic
                 Text(
+                    fontFamily = BalooBhaijaan2,
                     text = "كِتَابٌ",
                     color = White,
                     fontSize = 42.sp,
@@ -128,7 +132,7 @@ fun ResultScreen(
                 Text(
                     text = "Kitabun",
                     color = White.copy(alpha = 0.80f),
-                    fontSize = 11.sp
+                    fontSize = 13.sp
                 )
 
                 Spacer(
@@ -137,6 +141,7 @@ fun ResultScreen(
 
                 // Translation
                 Text(
+                    fontFamily = Baloo2,
                     text = "Buku",
                     color = White,
                     fontSize = 22.sp,
@@ -180,14 +185,14 @@ fun ResultScreen(
                         Text(
                             text = "Tingkat Keyakinan",
                             color = TextMuted,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             modifier = Modifier.weight(1f)
                         )
 
                         Text(
                             text = "92%",
                             color = Teal,
-                            fontSize = 11.sp,
+                            fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -202,8 +207,8 @@ fun ResultScreen(
                             .fillMaxWidth()
                             .height(5.dp)
                             .clip(RoundedCornerShape(8.dp)),
-                        color = Color(0xFF53B88D),
-                        trackColor = Color(0xFFE8ECE9)
+                        color = Color(0xFF1FAF6B),
+                        trackColor = Color(0xFFF0E3C2)
                     )
 
                     Spacer(
@@ -213,7 +218,7 @@ fun ResultScreen(
                     Text(
                         text = "Pengenalan berhasil dengan baik",
                         color = TextMuted,
-                        fontSize = 8.sp
+                        fontSize = 11.sp
                     )
                 }
             }
@@ -242,7 +247,7 @@ fun ResultScreen(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.VolumeUp,
+                        imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                         contentDescription = "Dengarkan",
                         tint = TextDark,
                         modifier = Modifier.size(16.dp)
@@ -255,7 +260,7 @@ fun ResultScreen(
                     Text(
                         text = "Dengarkan",
                         color = TextDark,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -284,7 +289,7 @@ fun ResultScreen(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Save,
+                        imageVector = Icons.Rounded.Save,
                         contentDescription = "Simpan",
                         tint = Gold,
                         modifier = Modifier.size(15.dp)
@@ -297,7 +302,7 @@ fun ResultScreen(
                     Text(
                         text = "Simpan",
                         color = Gold,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -328,7 +333,7 @@ fun ResultScreen(
                 Text(
                     text = "Scan Ulang",
                     color = Teal,
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -337,93 +342,13 @@ fun ResultScreen(
         // =========================================================
         // BOTTOM NAVIGATION
         // =========================================================
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(White)
-                .padding(
-                    horizontal = 10.dp,
-                    vertical = 7.dp
-                ),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
-            ResultNavItem(
-                icon = Icons.Default.Home,
-                label = "Beranda",
-                onClick = onHomeClick
-            )
-
-            ResultNavItem(
-                icon = Icons.Default.History,
-                label = "History",
-                onClick = onHistoryClick
-            )
-
-            Box(
-                modifier = Modifier
-                    .size(54.dp)
-                    .clip(CircleShape)
-                    .background(Teal)
-                    .clickable {
-                        onScanAgainClick()
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.CameraAlt,
-                    contentDescription = "Scan",
-                    tint = White,
-                    modifier = Modifier.size(23.dp)
-                )
-            }
-
-            ResultNavItem(
-                icon = Icons.Default.Quiz,
-                label = "Quiz",
-                onClick = onQuizClick
-            )
-
-            ResultNavItem(
-                icon = Icons.Default.Person,
-                label = "Profil",
-                onClick = onProfileClick
-            )
-        }
-    }
-}
-
-@Composable
-private fun ResultNavItem(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    onClick: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .clickable {
-                onClick()
-            }
-            .padding(horizontal = 7.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = Color(0xFF71807B),
-            modifier = Modifier.size(18.dp)
-        )
-
-        Spacer(
-            modifier = Modifier.height(3.dp)
-        )
-
-        Text(
-            text = label,
-            color = Color(0xFF71807B),
-            fontSize = 8.sp
+        SiARABBottomBar(
+            selectedItem = "",
+            onHomeClick = onHomeClick,
+            onHistoryClick = onHistoryClick,
+            onTakePhotoClick = onScanAgainClick,
+            onQuizClick = onQuizClick,
+            onProfileClick = onProfileClick
         )
     }
 }

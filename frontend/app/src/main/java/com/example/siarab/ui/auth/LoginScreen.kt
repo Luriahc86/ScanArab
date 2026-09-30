@@ -14,14 +14,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -45,28 +44,31 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.siarab.ui.components.BrandConfetti
+import com.example.siarab.ui.components.ScanArabMark
+import com.example.siarab.ui.components.ScanArabTagline
+import com.example.siarab.ui.components.ScanArabWordmark
+import com.example.siarab.ui.theme.Baloo2
 
 // =============================================================
 // COLORS
 // =============================================================
 
-private val SiarabTeal = Color(0xFF2F8F83)
-private val SiarabDarkTeal = Color(0xFF24756C)
+private val SiarabTeal = Color(0xFF2F8FF0)
+private val SiarabDarkTeal = Color(0xFF1F6FD0)
 
-private val LightBackground = Color(0xFFF7F8F6)
+private val LightBackground = Color(0xFFFFF6DF)
 private val LightSurface = Color.White
-private val LightText = Color(0xFF24302E)
-private val LightSecondaryText = Color(0xFF74807D)
-private val LightBorder = Color(0xFFE2E7E5)
-private val LightSoftTeal = Color(0xFFE8F4F1)
+private val LightText = Color(0xFF2B2560)
+private val LightSecondaryText = Color(0xFF6E6897)
+private val LightBorder = Color(0xFFF0E3C2)
 
-private val DarkBackground = Color(0xFF101C2B)
-private val DarkSurface = Color(0xFF1C2D40)
-private val DarkField = Color(0xFF203348)
-private val DarkText = Color(0xFFF5F7F6)
-private val DarkSecondaryText = Color(0xFF9EACB8)
-private val DarkBorder = Color(0xFF34485B)
-private val DarkSoftTeal = Color(0xFF25473F)
+private val DarkBackground = Color(0xFF17152E)
+private val DarkSurface = Color(0xFF221F42)
+private val DarkField = Color(0xFF2D2956)
+private val DarkText = Color(0xFFF7F4FF)
+private val DarkSecondaryText = Color(0xFFABA5D3)
+private val DarkBorder = Color(0xFF3B366A)
 
 
 // =============================================================
@@ -144,13 +146,6 @@ fun LoginScreen(
             LightBorder
         }
 
-    val softTealColor =
-        if (darkTheme) {
-            DarkSoftTeal
-        } else {
-            LightSoftTeal
-        }
-
     // =========================================================
     // ROOT
     // =========================================================
@@ -171,24 +166,27 @@ fun LoginScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(245.dp)
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            SiarabDarkTeal,
-                            SiarabTeal
-                        )
+                .clip(
+                    RoundedCornerShape(
+                        bottomStart = 32.dp,
+                        bottomEnd = 32.dp
                     )
                 )
+                .background(SiarabTeal)
         ) {
+
+            BrandConfetti(
+                modifier = Modifier.matchParentSize()
+            )
 
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
                     .padding(
                         start = 28.dp,
                         end = 28.dp,
-                        top = 46.dp
+                        top = 36.dp,
+                        bottom = 40.dp
                     ),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -197,41 +195,24 @@ fun LoginScreen(
                 // LOGO
                 // -------------------------------------------------
 
-                Box(
-                    modifier = Modifier
-                        .size(72.dp)
-                        .clip(CircleShape)
-                        .background(Color.White),
-                    contentAlignment = Alignment.Center
-                ) {
-
-                    Text(
-                        text = "س",
-                        color = SiarabTeal,
-                        fontSize = 34.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                ScanArabMark(size = 84.dp)
 
                 Spacer(
                     modifier = Modifier.height(14.dp)
                 )
 
-                Text(
-                    text = "SiARAB",
-                    color = Color.White,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold
+                ScanArabWordmark(
+                    fontSize = 34.sp,
+                    onDark = true
                 )
 
                 Spacer(
-                    modifier = Modifier.height(5.dp)
+                    modifier = Modifier.height(12.dp)
                 )
 
-                Text(
-                    text = "Belajar Bahasa Arab dengan lebih interaktif",
-                    color = Color.White.copy(alpha = 0.88f),
-                    fontSize = 13.sp
+                ScanArabTagline(
+                    color = Color.White,
+                    fontSize = 14.sp
                 )
             }
         }
@@ -265,6 +246,7 @@ fun LoginScreen(
                 ) {
 
                     Text(
+                        fontFamily = Baloo2,
                         text = "Selamat Datang!",
                         color = textPrimaryColor,
                         fontSize = 24.sp,
@@ -312,7 +294,7 @@ fun LoginScreen(
 
                         leadingIcon = {
                             Icon(
-                                imageVector = Icons.Default.Email,
+                                imageVector = Icons.Rounded.Email,
                                 contentDescription = "Email",
                                 tint = SiarabTeal
                             )
@@ -369,7 +351,7 @@ fun LoginScreen(
 
                         leadingIcon = {
                             Icon(
-                                imageVector = Icons.Default.Lock,
+                                imageVector = Icons.Rounded.Lock,
                                 contentDescription = "Password",
                                 tint = SiarabTeal
                             )
@@ -385,9 +367,9 @@ fun LoginScreen(
                                 Icon(
                                     imageVector =
                                         if (passwordVisible) {
-                                            Icons.Default.VisibilityOff
+                                            Icons.Rounded.VisibilityOff
                                         } else {
-                                            Icons.Default.Visibility
+                                            Icons.Rounded.Visibility
                                         },
 
                                     contentDescription =
@@ -551,142 +533,8 @@ fun LoginScreen(
         }
 
         Spacer(
-            modifier = Modifier.height(30.dp)
-        )
-
-        // =====================================================
-        // FITUR UNGGULAN
-        // =====================================================
-
-        Column(
-            modifier = Modifier.padding(
-                horizontal = 20.dp
-            )
-        ) {
-
-            Text(
-                text = "Fitur Unggulan",
-                color = textPrimaryColor,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(
-                modifier = Modifier.height(12.dp)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-
-                FeatureCard(
-                    modifier = Modifier.weight(1f),
-                    icon = "◉",
-                    title = "Scan",
-                    subtitle = "Kosa Kata",
-                    surfaceColor = surfaceColor,
-                    textPrimaryColor = textPrimaryColor,
-                    textSecondaryColor = textSecondaryColor,
-                    softTealColor = softTealColor
-                )
-
-                FeatureCard(
-                    modifier = Modifier.weight(1f),
-                    icon = "◈",
-                    title = "History",
-                    subtitle = "Pembelajaran",
-                    surfaceColor = surfaceColor,
-                    textPrimaryColor = textPrimaryColor,
-                    textSecondaryColor = textSecondaryColor,
-                    softTealColor = softTealColor
-                )
-
-                FeatureCard(
-                    modifier = Modifier.weight(1f),
-                    icon = "✓",
-                    title = "Quiz",
-                    subtitle = "Interaktif",
-                    surfaceColor = surfaceColor,
-                    textPrimaryColor = textPrimaryColor,
-                    textSecondaryColor = textSecondaryColor,
-                    softTealColor = softTealColor
-                )
-            }
-        }
-
-        Spacer(
             modifier = Modifier.height(28.dp)
         )
     }
 }
 
-
-// =============================================================
-// FEATURE CARD
-// =============================================================
-
-@Composable
-private fun FeatureCard(
-    modifier: Modifier,
-
-    icon: String,
-    title: String,
-    subtitle: String,
-
-    surfaceColor: Color,
-    textPrimaryColor: Color,
-    textSecondaryColor: Color,
-    softTealColor: Color
-) {
-
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        color = surfaceColor,
-        shadowElevation = 2.dp
-    ) {
-
-        Column(
-            modifier = Modifier.padding(
-                horizontal = 12.dp,
-                vertical = 16.dp
-            ),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(softTealColor),
-                contentAlignment = Alignment.Center
-            ) {
-
-                Text(
-                    text = icon,
-                    color = SiarabTeal,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(
-                modifier = Modifier.height(10.dp)
-            )
-
-            Text(
-                text = title,
-                color = textPrimaryColor,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Text(
-                text = subtitle,
-                color = textSecondaryColor,
-                fontSize = 10.sp
-            )
-        }
-    }
-}

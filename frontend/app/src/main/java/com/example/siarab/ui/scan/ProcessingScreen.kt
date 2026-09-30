@@ -17,11 +17,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.siarab.ui.theme.Baloo2
 
-private val Background = Color(0xFF07100D)
-private val Teal = Color(0xFF3A8F82)
+private val Background = Color(0xFF100E22)
+private val Teal = Color(0xFF2F8FF0)
 private val White = Color.White
-private val Muted = Color(0xFF9AA9A5)
+private val Muted = Color(0xFFABA5D3)
 
 @Composable
 fun ProcessingScreen() {
@@ -43,7 +44,7 @@ fun ProcessingScreen() {
                 modifier = Modifier
                     .size(80.dp)
                     .background(
-                        Color(0xFF17221E),
+                        Color(0xFF2D2956),
                         RoundedCornerShape(18.dp)
                     ),
                 contentAlignment = Alignment.Center
@@ -51,7 +52,7 @@ fun ProcessingScreen() {
                 CircularProgressIndicator(
                     modifier = Modifier.size(34.dp),
                     color = Teal,
-                    trackColor = Color(0xFF40504A),
+                    trackColor = Color(0xFF3B366A),
                     strokeWidth = 3.dp
                 )
             }
@@ -66,10 +67,11 @@ fun ProcessingScreen() {
             Text(
                 text = "Mohon tunggu sebentar",
                 color = Muted,
-                fontSize = 10.sp
+                fontSize = 12.sp
             )
 
             Text(
+                fontFamily = Baloo2,
                 text = "•••",
                 color = Teal,
                 fontSize = 16.sp,

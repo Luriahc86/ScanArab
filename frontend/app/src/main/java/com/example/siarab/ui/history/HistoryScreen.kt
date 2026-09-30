@@ -24,12 +24,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForwardIos
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -52,6 +52,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
+import com.example.siarab.ui.theme.Baloo2
+import com.example.siarab.ui.theme.BalooBhaijaan2
 
 // ============================================================
 // MODEL
@@ -160,42 +162,42 @@ fun HistoryScreen(
     // ========================================================
 
     val backgroundColor = if (darkTheme) {
-        Color(0xFF101C2B)
+        Color(0xFF17152E)
     } else {
-        Color(0xFFF7F5F1)
+        Color(0xFFFFF6DF)
     }
 
     val surfaceColor = if (darkTheme) {
-        Color(0xFF1C2D40)
+        Color(0xFF221F42)
     } else {
         Color.White
     }
 
     val surfaceVariantColor = if (darkTheme) {
-        Color(0xFF203348)
+        Color(0xFF2D2956)
     } else {
-        Color(0xFFF1F3F1)
+        Color(0xFFFFF6DF)
     }
 
     val primaryTextColor = if (darkTheme) {
-        Color(0xFFF5F7F6)
+        Color(0xFFF7F4FF)
     } else {
-        Color(0xFF24312F)
+        Color(0xFF2B2560)
     }
 
     val secondaryTextColor = if (darkTheme) {
-        Color(0xFF9EACB8)
+        Color(0xFFABA5D3)
     } else {
-        Color(0xFF7A8582)
+        Color(0xFF6E6897)
     }
 
     val borderColor = if (darkTheme) {
-        Color(0xFF34485B)
+        Color(0xFF3B366A)
     } else {
-        Color(0xFFE1E5E2)
+        Color(0xFFF0E3C2)
     }
 
-    val tealColor = Color(0xFF3A8F82)
+    val tealColor = Color(0xFF2F8FF0)
 
     // ========================================================
     // ROOT
@@ -330,6 +332,7 @@ private fun HistoryHeader(
     ) {
 
         Text(
+            fontFamily = Baloo2,
             text = "Riwayat Pembelajaran",
             color = primaryTextColor,
             fontSize = 25.sp,
@@ -383,7 +386,7 @@ private fun HistorySearchBar(
 
         leadingIcon = {
             Icon(
-                imageVector = Icons.Default.Search,
+                imageVector = Icons.Rounded.Search,
                 contentDescription = "Cari",
                 tint = secondaryTextColor
             )
@@ -397,7 +400,7 @@ private fun HistorySearchBar(
                     }
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Close,
+                        imageVector = Icons.Rounded.Close,
                         contentDescription = "Hapus",
                         tint = secondaryTextColor
                     )
@@ -487,6 +490,7 @@ private fun HistoryCard(
         ) {
 
             Text(
+                fontFamily = BalooBhaijaan2,
                 text = item.arabicText,
                 color = textPrimary,
                 fontSize = 21.sp,
@@ -529,7 +533,7 @@ private fun HistoryCard(
             ) {
 
                 Icon(
-                    imageVector = Icons.Default.CalendarToday,
+                    imageVector = Icons.Rounded.CalendarToday,
                     contentDescription = null,
                     modifier = Modifier.size(13.dp),
                     tint = textSecondary
@@ -542,7 +546,7 @@ private fun HistoryCard(
                 Text(
                     text = item.date,
                     color = textSecondary,
-                    fontSize = 11.sp
+                    fontSize = 13.sp
                 )
             }
         }
@@ -566,7 +570,7 @@ private fun HistoryCard(
         ) {
 
             Icon(
-                imageVector = Icons.Default.ArrowForwardIos,
+                imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
                 contentDescription = "Detail",
                 modifier = Modifier.size(15.dp),
                 tint = arrowColor
@@ -635,10 +639,10 @@ private fun HistoryThumbnail(
             ) {
 
                 Icon(
-                    imageVector = Icons.Default.Translate,
+                    imageVector = Icons.Rounded.Translate,
                     contentDescription = null,
                     modifier = Modifier.size(24.dp),
-                    tint = Color(0xFF3A8F82)
+                    tint = Color(0xFF2F8FF0)
                 )
 
                 Spacer(
@@ -646,6 +650,7 @@ private fun HistoryThumbnail(
                 )
 
                 Text(
+                    fontFamily = BalooBhaijaan2,
                     text = arabicText,
                     color = thumbnailText,
                     fontSize = 13.sp,
@@ -689,10 +694,10 @@ private fun EmptyHistoryState(
         ) {
 
             Icon(
-                imageVector = Icons.Default.History,
+                imageVector = Icons.Rounded.History,
                 contentDescription = null,
                 modifier = Modifier.size(34.dp),
-                tint = Color(0xFF3A8F82)
+                tint = Color(0xFF2F8FF0)
             )
         }
 
@@ -701,6 +706,7 @@ private fun EmptyHistoryState(
         )
 
         Text(
+            fontFamily = Baloo2,
             text = "Belum ada riwayat",
             color = primaryTextColor,
             fontSize = 18.sp,

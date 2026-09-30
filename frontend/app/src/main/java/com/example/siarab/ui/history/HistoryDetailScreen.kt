@@ -16,8 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,25 +29,27 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
+import com.example.siarab.ui.theme.Baloo2
+import com.example.siarab.ui.theme.BalooBhaijaan2
 
 // =============================================================
 // MAIN COLORS
 // =============================================================
 
-private val DetailGreen = Color(0xFF3A8F82)
+private val DetailGreen = Color(0xFF2F8FF0)
 
-private val LightBackground = Color(0xFFF7F5F1)
+private val LightBackground = Color(0xFFFFF6DF)
 private val LightSurface = Color.White
-private val LightText = Color(0xFF24312F)
-private val LightMuted = Color(0xFF7A8582)
-private val LightDivider = Color(0xFFE9E5DE)
+private val LightText = Color(0xFF2B2560)
+private val LightMuted = Color(0xFF6E6897)
+private val LightDivider = Color(0xFFF0E3C2)
 
-private val DarkBackground = Color(0xFF101C2B)
-private val DarkSurface = Color(0xFF1C2D40)
-private val DarkSurfaceVariant = Color(0xFF203348)
-private val DarkText = Color(0xFFF5F7F6)
-private val DarkMuted = Color(0xFF9EACB8)
-private val DarkDivider = Color(0xFF34485B)
+private val DarkBackground = Color(0xFF17152E)
+private val DarkSurface = Color(0xFF221F42)
+private val DarkSurfaceVariant = Color(0xFF2D2956)
+private val DarkText = Color(0xFFF7F4FF)
+private val DarkMuted = Color(0xFFABA5D3)
+private val DarkDivider = Color(0xFF3B366A)
 
 
 // =============================================================
@@ -84,7 +86,7 @@ fun HistoryDetailScreen(
         if (darkTheme) DarkSurface else LightSurface
 
     val surfaceVariantColor =
-        if (darkTheme) DarkSurfaceVariant else Color(0xFFF1F3F1)
+        if (darkTheme) DarkSurfaceVariant else Color(0xFFFFF6DF)
 
     val textPrimary =
         if (darkTheme) DarkText else LightText
@@ -155,7 +157,7 @@ fun HistoryDetailScreen(
             ) {
 
                 Icon(
-                    imageVector = Icons.Default.VolumeUp,
+                    imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                     contentDescription = "Dengarkan",
                     tint = DetailGreen,
                     modifier = Modifier.size(17.dp)
@@ -168,7 +170,7 @@ fun HistoryDetailScreen(
                 Text(
                     text = "Dengarkan",
                     color = textPrimary,
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -259,7 +261,7 @@ private fun DetailHeader(
         ) {
 
             Icon(
-                imageVector = Icons.Default.ArrowBack,
+                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = "Kembali",
                 tint = Color.White,
                 modifier = Modifier.size(18.dp)
@@ -294,6 +296,7 @@ private fun DetailHeader(
         ) {
 
             Text(
+                fontFamily = BalooBhaijaan2,
                 text = arabic,
                 color = Color.White,
                 fontSize = 48.sp,
@@ -307,7 +310,7 @@ private fun DetailHeader(
             Text(
                 text = transliteration,
                 color = Color.White.copy(alpha = 0.78f),
-                fontSize = 11.sp
+                fontSize = 13.sp
             )
 
             Spacer(
@@ -315,6 +318,7 @@ private fun DetailHeader(
             )
 
             Text(
+                fontFamily = Baloo2,
                 text = translation,
                 color = Color.White,
                 fontSize = 22.sp,
@@ -360,7 +364,7 @@ private fun InformationCard(
         Text(
             text = "Informasi",
             color = textPrimary,
-            fontSize = 11.sp,
+            fontSize = 13.sp,
             fontWeight = FontWeight.Bold
         )
 
@@ -427,14 +431,14 @@ private fun DetailRow(
         Text(
             text = label,
             color = textSecondary,
-            fontSize = 10.sp,
+            fontSize = 12.sp,
             modifier = Modifier.weight(1f)
         )
 
         Text(
             text = value,
             color = textPrimary,
-            fontSize = 10.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Medium
         )
     }
