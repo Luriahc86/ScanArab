@@ -2,6 +2,7 @@ package com.example.siarab.navigation
 
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -9,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.delay
 
 import com.example.siarab.ui.auth.ForgotPasswordScreen
 import com.example.siarab.ui.auth.LoginScreen
@@ -275,6 +277,7 @@ fun AppNavigation(
         composable("scan") {
 
             ScanScreen(
+                darkTheme = darkTheme,
 
                 onBackClick = {
                     navController.popBackStack()
@@ -287,30 +290,11 @@ fun AppNavigation(
                     navController.navigate("preview")
                 },
 
-                onGalleryClick = {
-                    // Nanti sambungkan ke Gallery Picker.
-                },
+                onGalleryPick = { uri ->
 
-                onHomeClick = {
+                    capturedPhotoUri = uri
 
-                    navController.navigate("home") {
-
-                        popUpTo("home") {
-                            inclusive = true
-                        }
-                    }
-                },
-
-                onHistoryClick = {
-                    navController.navigate("history")
-                },
-
-                onQuizClick = {
-                    navController.navigate("quiz")
-                },
-
-                onProfileClick = {
-                    navController.navigate("profile")
+                    navController.navigate("preview")
                 }
             )
         }
@@ -323,6 +307,9 @@ fun AppNavigation(
         composable("preview") {
 
             PreviewScreen(
+                darkTheme = darkTheme,
+
+                photoUri = capturedPhotoUri,
 
                 onBackClick = {
                     navController.popBackStack()
@@ -346,10 +333,26 @@ fun AppNavigation(
 
         composable("processing") {
 
-            ProcessingScreen()
+            // SEMENTARA: simulasi proses 2 detik lalu pindah ke Result.
+            // Nanti bagian delay ini diganti dengan pemanggilan API
+            // /recognize, dan hasilnya dikirim ke ResultScreen.
+            LaunchedEffect(Unit) {
+                delay(2000)
 
-            // Nanti kita sambungkan ke proses OCR/API
-            // lalu navigate ke result.
+                navController.navigate("result") {
+                    popUpTo("processing") {
+                        inclusive = true
+                    }
+                }
+            }
+
+            ProcessingScreen(
+                darkTheme = darkTheme,
+
+                onCancelClick = {
+                    navController.popBackStack()
+                }
+            )
         }
 
 
@@ -360,6 +363,7 @@ fun AppNavigation(
         composable("result") {
 
             ResultScreen(
+                darkTheme = darkTheme,
 
                 onBackClick = {
                     navController.popBackStack()
@@ -377,10 +381,30 @@ fun AppNavigation(
 
                     navController.navigate("scan") {
 
-                        popUpTo("result") {
+                        popUpTo("scan") {
                             inclusive = true
                         }
                     }
+                },
+
+                onHomeClick = {
+                    navController.navigate("home") {
+                        popUpTo("home") {
+                            inclusive = true
+                        }
+                    }
+                },
+
+                onHistoryClick = {
+                    navController.navigate("history")
+                },
+
+                onQuizClick = {
+                    navController.navigate("quiz")
+                },
+
+                onProfileClick = {
+                    navController.navigate("profile")
                 }
             )
         }

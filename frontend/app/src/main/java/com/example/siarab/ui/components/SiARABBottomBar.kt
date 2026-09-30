@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -66,11 +67,14 @@ fun SiARABBottomBar(
         else
             Color(0xFFE5EEEA)
 
+    // navigationBarsPadding: memberi jarak dari garis gesture Android
+    // supaya label "Ambil Foto" tidak tertutup.
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(78.dp)
             .background(background)
+            .navigationBarsPadding()
+            .height(78.dp)
     ) {
 
         Row(
