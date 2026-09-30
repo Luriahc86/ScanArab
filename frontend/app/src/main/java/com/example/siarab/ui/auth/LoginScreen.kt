@@ -18,8 +18,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
@@ -40,11 +43,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.siarab.R
 
 // =============================================================
 // COLORS
@@ -205,11 +211,12 @@ fun LoginScreen(
                     contentAlignment = Alignment.Center
                 ) {
 
-                    Text(
-                        text = "س",
-                        color = SiarabTeal,
-                        fontSize = 34.sp,
-                        fontWeight = FontWeight.Bold
+                    // Logo SIARAB (bentuk S yang sama dengan ikon aplikasi)
+                    Icon(
+                        painter = painterResource(R.drawable.ic_launcher_foreground),
+                        contentDescription = "Logo SIARAB",
+                        tint = SiarabTeal,
+                        modifier = Modifier.size(72.dp)
                     )
                 }
 
@@ -582,7 +589,7 @@ fun LoginScreen(
 
                 FeatureCard(
                     modifier = Modifier.weight(1f),
-                    icon = "◉",
+                    icon = Icons.Default.CameraAlt,
                     title = "Scan",
                     subtitle = "Kosa Kata",
                     surfaceColor = surfaceColor,
@@ -593,7 +600,7 @@ fun LoginScreen(
 
                 FeatureCard(
                     modifier = Modifier.weight(1f),
-                    icon = "◈",
+                    icon = Icons.Default.History,
                     title = "History",
                     subtitle = "Pembelajaran",
                     surfaceColor = surfaceColor,
@@ -604,7 +611,7 @@ fun LoginScreen(
 
                 FeatureCard(
                     modifier = Modifier.weight(1f),
-                    icon = "✓",
+                    icon = Icons.Default.Quiz,
                     title = "Quiz",
                     subtitle = "Interaktif",
                     surfaceColor = surfaceColor,
@@ -630,7 +637,7 @@ fun LoginScreen(
 private fun FeatureCard(
     modifier: Modifier,
 
-    icon: String,
+    icon: ImageVector,
     title: String,
     subtitle: String,
 
@@ -663,11 +670,11 @@ private fun FeatureCard(
                 contentAlignment = Alignment.Center
             ) {
 
-                Text(
-                    text = icon,
-                    color = SiarabTeal,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = SiarabTeal,
+                    modifier = Modifier.size(20.dp)
                 )
             }
 

@@ -3,14 +3,17 @@ package com.example.siarab.ui.scan
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.camera.view.CameraController
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
+import androidx.camera.view.CameraController
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,19 +25,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Collections
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -47,31 +47,36 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.siarab.ui.theme.SiarabDarkBackground
+import com.example.siarab.ui.theme.SiarabDarkSecondaryText
+import com.example.siarab.ui.theme.SiarabDarkText
+import com.example.siarab.ui.theme.SiarabLightBackground
+import com.example.siarab.ui.theme.SiarabLightSecondaryText
+import com.example.siarab.ui.theme.SiarabLightText
+import com.example.siarab.ui.theme.SiarabTeal
 import java.io.File
 
-private val ScanBackground = Color(0xFF071A17)
-private val ScanGreen = Color(0xFF19C37D)
-private val ScanWhite = Color.White
-private val ScanGray = Color(0xFFB8C4C1)
+// Area kamera selalu gelap (seperti aplikasi kamera pada umumnya),
+// jadi teks dan tombol di atas kamera memakai warna putih.
+private val OverlayScrim = Color.Black.copy(alpha = 0.45f)
 
 @Composable
 fun ScanScreen(
+    darkTheme: Boolean = false,
     onBackClick: () -> Unit = {},
     onCaptureClick: (Uri) -> Unit = {},
-    onGalleryClick: () -> Unit = {},
-    onHomeClick: () -> Unit = {},
-    onHistoryClick: () -> Unit = {},
-    onQuizClick: () -> Unit = {},
-    onProfileClick: () -> Unit = {}
+    onGalleryPick: (Uri) -> Unit = {}
 ) {
 
     val context = LocalContext.current
@@ -85,6 +90,9 @@ fun ScanScreen(
             ) == PackageManager.PERMISSION_GRANTED
         )
     }
+
+    // Mencegah tombol ditekan berkali-kali saat foto sedang diambil.
+    var isCapturing by remember { mutableStateOf(false) }
 
     /*
      * CameraX Controller
@@ -109,6 +117,18 @@ fun ScanScreen(
             hasCameraPermission = granted
         }
 
+    /*
+     * Pilih foto dari galeri (Photo Picker, tidak butuh izin tambahan)
+     */
+    val galleryLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.PickVisualMedia()
+        ) { uri ->
+            if (uri != null) {
+                onGalleryPick(uri)
+            }
+        }
+
     LaunchedEffect(Unit) {
         if (!hasCameraPermission) {
             permissionLauncher.launch(Manifest.permission.CAMERA)
@@ -122,10 +142,63 @@ fun ScanScreen(
         cameraController.bindToLifecycle(lifecycleOwner)
     }
 
+    fun takePhoto() {
+        if (isCapturing) return
+        isCapturing = true
+
+        val photoFile = File(
+            context.cacheDir,
+            "siarab_${System.currentTimeMillis()}.jpg"
+        )
+
+        val outputOptions =
+            ImageCapture.OutputFileOptions
+                .Builder(photoFile)
+                .build()
+
+        cameraController.takePicture(
+            outputOptions,
+            ContextCompat.getMainExecutor(context),
+            object : ImageCapture.OnImageSavedCallback {
+
+                override fun onImageSaved(
+                    outputFileResults: ImageCapture.OutputFileResults
+                ) {
+                    isCapturing = false
+                    onCaptureClick(Uri.fromFile(photoFile))
+                }
+
+                override fun onError(
+                    exception: ImageCaptureException
+                ) {
+                    isCapturing = false
+                    exception.printStackTrace()
+
+                    Toast.makeText(
+                        context,
+                        "Gagal mengambil foto, coba lagi",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        )
+    }
+
+    if (!hasCameraPermission) {
+        CameraPermissionContent(
+            darkTheme = darkTheme,
+            onBackClick = onBackClick,
+            onAllowClick = {
+                permissionLauncher.launch(Manifest.permission.CAMERA)
+            }
+        )
+        return
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(ScanBackground)
+            .background(Color.Black)
     ) {
 
         /*
@@ -133,103 +206,18 @@ fun ScanScreen(
          * CAMERA PREVIEW
          * =========================================================
          */
-        if (hasCameraPermission) {
 
-            AndroidView(
-                modifier = Modifier.fillMaxSize(),
-
-                factory = { ctx ->
-
-                    PreviewView(ctx).apply {
-
-                        scaleType =
-                            PreviewView.ScaleType.FILL_CENTER
-
-                        controller = cameraController
-                    }
-                },
-
-                update = { previewView ->
-
-                    previewView.controller =
-                        cameraController
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { ctx ->
+                PreviewView(ctx).apply {
+                    scaleType = PreviewView.ScaleType.FILL_CENTER
+                    controller = cameraController
                 }
-            )
-
-        } else {
-
-            /*
-             * Kalau permission kamera ditolak
-             */
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-
-                    Text(
-                        text = "Kamera diperlukan",
-                        color = ScanWhite,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Spacer(
-                        modifier = Modifier.height(8.dp)
-                    )
-
-                    Text(
-                        text = "Izinkan akses kamera untuk melakukan scan.",
-                        color = ScanGray,
-                        fontSize = 14.sp
-                    )
-
-                    Spacer(
-                        modifier = Modifier.height(16.dp)
-                    )
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(ScanGreen)
-                            .clickable {
-                                permissionLauncher.launch(
-                                    Manifest.permission.CAMERA
-                                )
-                            }
-                            .padding(
-                                horizontal = 20.dp,
-                                vertical = 12.dp
-                            )
-                    ) {
-
-                        Text(
-                            text = "Izinkan Kamera",
-                            color = Color.Black,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
+            },
+            update = { previewView ->
+                previewView.controller = cameraController
             }
-        }
-
-        /*
-         * =========================================================
-         * DARK OVERLAY ATAS
-         * =========================================================
-         */
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(100.dp)
-                .background(
-                    Color.Black.copy(alpha = 0.45f)
-                )
-                .align(Alignment.TopCenter)
         )
 
         /*
@@ -241,482 +229,272 @@ fun ScanScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(OverlayScrim)
                 .padding(
-                    start = 8.dp,
-                    end = 16.dp,
-                    top = 40.dp
+                    horizontal = 8.dp,
+                    vertical = 10.dp
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            IconButton(
-                onClick = onBackClick
-            ) {
-
+            IconButton(onClick = onBackClick) {
                 Icon(
-                    imageVector = Icons.Default.ArrowBack,
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Kembali",
-                    tint = ScanWhite
+                    tint = Color.White
                 )
             }
 
-            Spacer(
-                modifier = Modifier.width(8.dp)
-            )
+            Spacer(modifier = Modifier.width(4.dp))
 
             Text(
                 text = "Scan Kosa Kata",
-                color = ScanWhite,
-                fontSize = 20.sp,
+                color = Color.White,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
         }
 
         /*
          * =========================================================
-         * SCAN FRAME
+         * SCAN FRAME + INSTRUKSI
          * =========================================================
          */
 
-        Box(
-            modifier = Modifier
-                .size(
+        Column(
+            modifier = Modifier.align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+
+            ScanFrame(
+                modifier = Modifier.size(
                     width = 280.dp,
-                    height = 210.dp
+                    height = 180.dp
                 )
-                .align(Alignment.Center)
-        ) {
+            )
 
-            ScanCorners()
-        }
-
-        /*
-         * =========================================================
-         * SAMPLE ARABIC TEXT
-         * =========================================================
-         */
-
-        Text(
-            text = "كِتَابٌ",
-            color = ScanWhite,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(top = 10.dp)
-        )
-
-        /*
-         * =========================================================
-         * INSTRUCTION
-         * =========================================================
-         */
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 150.dp)
-                .clip(RoundedCornerShape(50.dp))
-                .background(
-                    Color.Black.copy(alpha = 0.55f)
-                )
-                .padding(
-                    horizontal = 18.dp,
-                    vertical = 10.dp
-                )
-        ) {
+            Spacer(modifier = Modifier.height(20.dp))
 
             Text(
                 text = "Arahkan kamera ke teks Arab",
-                color = ScanWhite,
-                fontSize = 13.sp
+                color = Color.White,
+                fontSize = 13.sp,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(OverlayScrim)
+                    .padding(
+                        horizontal = 16.dp,
+                        vertical = 8.dp
+                    )
             )
         }
 
         /*
          * =========================================================
-         * BOTTOM CAMERA CONTROLS
+         * BOTTOM CONTROLS
          * =========================================================
          */
 
-        Box(
+        Row(
             modifier = Modifier
-                .fillMaxWidth()
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 105.dp)
+                .fillMaxWidth()
+                .background(OverlayScrim)
+                .navigationBarsPadding()
+                .padding(vertical = 24.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
         ) {
 
-            /*
-             * Gallery
-             */
-
-            IconButton(
-                onClick = onGalleryClick,
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = 40.dp)
-                    .size(52.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Color.Black.copy(alpha = 0.55f)
-                    )
+            // Galeri
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.width(72.dp)
             ) {
+                IconButton(
+                    onClick = {
+                        galleryLauncher.launch(
+                            PickVisualMediaRequest(
+                                ActivityResultContracts.PickVisualMedia.ImageOnly
+                            )
+                        )
+                    },
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.18f))
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PhotoLibrary,
+                        contentDescription = "Pilih dari galeri",
+                        tint = Color.White
+                    )
+                }
 
-                Icon(
-                    imageVector = Icons.Default.Collections,
-                    contentDescription = "Galeri",
-                    tint = ScanWhite,
-                    modifier = Modifier.size(26.dp)
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = "Galeri",
+                    color = Color.White,
+                    fontSize = 11.sp
                 )
             }
 
-            /*
-             * CAMERA CAPTURE BUTTON
-             */
-
+            // Tombol ambil foto
             Box(
                 modifier = Modifier
-                    .align(Alignment.Center)
-                    .size(78.dp)
+                    .size(76.dp)
                     .clip(CircleShape)
-                    .background(ScanWhite)
-                    .padding(6.dp)
                     .border(
-                        width = 3.dp,
-                        color = ScanGreen,
+                        width = 4.dp,
+                        color = Color.White,
                         shape = CircleShape
                     )
+                    .padding(8.dp)
+                    .clip(CircleShape)
+                    .background(SiarabTeal)
                     .clickable(
-                        enabled = hasCameraPermission
-                    ) {
-
-                        /*
-                         * File temporary untuk hasil foto
-                         */
-
-                        val photoFile = File(
-                            context.cacheDir,
-                            "siarab_${System.currentTimeMillis()}.jpg"
-                        )
-
-                        val outputOptions =
-                            ImageCapture.OutputFileOptions
-                                .Builder(photoFile)
-                                .build()
-
-                        /*
-                         * Ambil foto
-                         */
-
-                        cameraController.takePicture(
-                            outputOptions,
-                            ContextCompat.getMainExecutor(context),
-
-                            object :
-                                ImageCapture.OnImageSavedCallback {
-
-                                override fun onImageSaved(
-                                    outputFileResults:
-                                    ImageCapture.OutputFileResults
-                                ) {
-
-                                    /*
-                                     * URI hasil foto
-                                     */
-
-                                    val photoUri =
-                                        Uri.fromFile(photoFile)
-
-                                    /*
-                                     * Kirim foto ke PreviewScreen
-                                     */
-
-                                    onCaptureClick(photoUri)
-                                }
-
-                                override fun onError(
-                                    exception: ImageCaptureException
-                                ) {
-
-                                    exception.printStackTrace()
-                                }
-                            }
-                        )
-                    }
+                        enabled = !isCapturing,
+                        onClick = { takePhoto() }
+                    ),
+                contentAlignment = Alignment.Center
             ) {
+                if (isCapturing) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        strokeWidth = 3.dp,
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
+            }
 
-                Icon(
-                    imageVector = Icons.Default.PhotoCamera,
-                    contentDescription = "Ambil Foto",
-                    tint = Color.Black,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .align(Alignment.Center)
+            // Penyeimbang supaya tombol ambil foto tetap di tengah
+            Spacer(modifier = Modifier.width(72.dp))
+        }
+    }
+}
+
+
+/*
+ * =============================================================
+ * SCAN FRAME (4 sudut berbentuk L)
+ * =============================================================
+ */
+
+@Composable
+private fun ScanFrame(
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+
+        val stroke = 4.dp.toPx()
+        val length = 32.dp.toPx()
+        val w = size.width
+        val h = size.height
+
+        val corners = listOf(
+            // kiri atas
+            Offset(0f, 0f) to listOf(Offset(length, 0f), Offset(0f, length)),
+            // kanan atas
+            Offset(w, 0f) to listOf(Offset(w - length, 0f), Offset(w, length)),
+            // kiri bawah
+            Offset(0f, h) to listOf(Offset(length, h), Offset(0f, h - length)),
+            // kanan bawah
+            Offset(w, h) to listOf(Offset(w - length, h), Offset(w, h - length))
+        )
+
+        corners.forEach { (corner, ends) ->
+            ends.forEach { end ->
+                drawLine(
+                    color = Color.White,
+                    start = corner,
+                    end = end,
+                    strokeWidth = stroke,
+                    cap = StrokeCap.Round
                 )
             }
         }
-
-        /*
-         * =========================================================
-         * BOTTOM NAVIGATION
-         * =========================================================
-         */
-
-        ScanBottomNavigation(
-            modifier = Modifier
-                .align(Alignment.BottomCenter),
-
-            onHomeClick = onHomeClick,
-            onHistoryClick = onHistoryClick,
-            onScanClick = {},
-            onQuizClick = onQuizClick,
-            onProfileClick = onProfileClick
-        )
     }
 }
 
 
 /*
  * =============================================================
- * SCAN CORNERS
+ * TAMPILAN SAAT IZIN KAMERA BELUM DIBERIKAN
  * =============================================================
  */
 
 @Composable
-private fun ScanCorners() {
+private fun CameraPermissionContent(
+    darkTheme: Boolean,
+    onBackClick: () -> Unit,
+    onAllowClick: () -> Unit
+) {
 
-    val cornerColor = ScanGreen
-    val stroke = 4.dp
+    val background =
+        if (darkTheme) SiarabDarkBackground else SiarabLightBackground
+
+    val textPrimary =
+        if (darkTheme) SiarabDarkText else SiarabLightText
+
+    val textSecondary =
+        if (darkTheme) SiarabDarkSecondaryText else SiarabLightSecondaryText
 
     Box(
-        modifier = Modifier.fillMaxSize()
-    ) {
-
-        /*
-         * TOP LEFT
-         */
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .size(35.dp)
-                .border(
-                    width = stroke,
-                    color = cornerColor,
-                    shape = RoundedCornerShape(
-                        topStart = 14.dp
-                    )
-                )
-        )
-
-        /*
-         * TOP RIGHT
-         */
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .size(35.dp)
-                .border(
-                    width = stroke,
-                    color = cornerColor,
-                    shape = RoundedCornerShape(
-                        topEnd = 14.dp
-                    )
-                )
-        )
-
-        /*
-         * BOTTOM LEFT
-         */
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .size(35.dp)
-                .border(
-                    width = stroke,
-                    color = cornerColor,
-                    shape = RoundedCornerShape(
-                        bottomStart = 14.dp
-                    )
-                )
-        )
-
-        /*
-         * BOTTOM RIGHT
-         */
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .size(35.dp)
-                .border(
-                    width = stroke,
-                    color = cornerColor,
-                    shape = RoundedCornerShape(
-                        bottomEnd = 14.dp
-                    )
-                )
-        )
-    }
-}
-
-
-/*
- * =============================================================
- * BOTTOM NAVIGATION
- * =============================================================
- */
-
-@Composable
-private fun ScanBottomNavigation(
-    modifier: Modifier = Modifier,
-    onHomeClick: () -> Unit,
-    onHistoryClick: () -> Unit,
-    onScanClick: () -> Unit,
-    onQuizClick: () -> Unit,
-    onProfileClick: () -> Unit
-) {
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(
-                Color(0xFF102A25)
-            )
-            .padding(
-                horizontal = 12.dp,
-                vertical = 10.dp
-            ),
-
-        horizontalArrangement =
-            Arrangement.SpaceAround,
-
-        verticalAlignment =
-            Alignment.CenterVertically
-    ) {
-
-        /*
-         * BERANDA
-         */
-
-        ScanNavItem(
-            icon = Icons.Default.Home,
-            label = "Beranda",
-            selected = false,
-            onClick = onHomeClick
-        )
-
-        /*
-         * HISTORY
-         */
-
-        ScanNavItem(
-            icon = Icons.Default.History,
-            label = "History",
-            selected = false,
-            onClick = onHistoryClick
-        )
-
-        /*
-         * SCAN
-         */
-
-        ScanNavItem(
-            icon = Icons.Default.PhotoCamera,
-            label = "Scan",
-            selected = true,
-            onClick = onScanClick
-        )
-
-        /*
-         * QUIZ
-         */
-
-        ScanNavItem(
-            icon = Icons.Default.Quiz,
-            label = "Quiz",
-            selected = false,
-            onClick = onQuizClick
-        )
-
-        /*
-         * PROFIL
-         */
-
-        ScanNavItem(
-            icon = Icons.Default.Person,
-            label = "Profil",
-            selected = false,
-            onClick = onProfileClick
-        )
-    }
-}
-
-
-/*
- * =============================================================
- * NAV ITEM
- * =============================================================
- */
-
-@Composable
-private fun ScanNavItem(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-
-    Column(
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
-            .clickable {
-                onClick()
-            }
-            .padding(
-                horizontal = 8.dp,
-                vertical = 4.dp
-            ),
-
-        horizontalAlignment =
-            Alignment.CenterHorizontally
+            .fillMaxSize()
+            .background(background)
     ) {
 
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
+        IconButton(
+            onClick = onBackClick,
+            modifier = Modifier.padding(8.dp)
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Kembali",
+                tint = textPrimary
+            )
+        }
 
-            tint =
-                if (selected)
-                    ScanGreen
-                else
-                    ScanGray,
+        Column(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(horizontal = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
 
-            modifier = Modifier.size(23.dp)
-        )
+            Text(
+                text = "Kamera diperlukan",
+                color = textPrimary,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
 
-        Spacer(
-            modifier = Modifier.height(3.dp)
-        )
+            Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = label,
+            Text(
+                text = "Izinkan akses kamera untuk melakukan scan.",
+                color = textSecondary,
+                fontSize = 14.sp,
+                textAlign = TextAlign.Center
+            )
 
-            color =
-                if (selected)
-                    ScanGreen
-                else
-                    ScanGray,
+            Spacer(modifier = Modifier.height(16.dp))
 
-            fontSize = 11.sp,
-
-            fontWeight =
-                if (selected)
-                    FontWeight.Bold
-                else
-                    FontWeight.Normal
-        )
+            Text(
+                text = "Izinkan Kamera",
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(SiarabTeal)
+                    .clickable(onClick = onAllowClick)
+                    .padding(
+                        horizontal = 20.dp,
+                        vertical = 12.dp
+                    )
+            )
+        }
     }
 }

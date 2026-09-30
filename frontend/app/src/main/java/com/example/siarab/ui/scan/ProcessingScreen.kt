@@ -5,36 +5,71 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-private val Background = Color(0xFF07100D)
-private val Teal = Color(0xFF3A8F82)
-private val White = Color.White
-private val Muted = Color(0xFF9AA9A5)
+import com.example.siarab.ui.theme.SiarabDarkBackground
+import com.example.siarab.ui.theme.SiarabDarkBorder
+import com.example.siarab.ui.theme.SiarabDarkSecondaryText
+import com.example.siarab.ui.theme.SiarabDarkSoftTeal
+import com.example.siarab.ui.theme.SiarabDarkText
+import com.example.siarab.ui.theme.SiarabLightBackground
+import com.example.siarab.ui.theme.SiarabLightBorder
+import com.example.siarab.ui.theme.SiarabLightSecondaryText
+import com.example.siarab.ui.theme.SiarabLightText
+import com.example.siarab.ui.theme.SiarabSoftTeal
+import com.example.siarab.ui.theme.SiarabTeal
 
 @Composable
-fun ProcessingScreen() {
+fun ProcessingScreen(
+    darkTheme: Boolean = false,
+    onCancelClick: () -> Unit = {}
+) {
+
+    val background =
+        if (darkTheme) SiarabDarkBackground else SiarabLightBackground
+
+    val iconBackground =
+        if (darkTheme) SiarabDarkSoftTeal else SiarabSoftTeal
+
+    val trackColor =
+        if (darkTheme) SiarabDarkBorder else SiarabLightBorder
+
+    val textPrimary =
+        if (darkTheme) SiarabDarkText else SiarabLightText
+
+    val textSecondary =
+        if (darkTheme) SiarabDarkSecondaryText else SiarabLightSecondaryText
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Background)
+            .background(background)
+            .navigationBarsPadding()
     ) {
 
-        Column(
+        Text(
+            text = "Scan Kosa Kata",
             modifier = Modifier
-                .align(Alignment.Center)
-                .padding(bottom = 40.dp),
+                .align(Alignment.TopCenter)
+                .padding(top = 20.dp),
+            color = textPrimary,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Column(
+            modifier = Modifier.align(Alignment.Center),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -43,48 +78,45 @@ fun ProcessingScreen() {
                 modifier = Modifier
                     .size(80.dp)
                     .background(
-                        Color(0xFF17221E),
+                        iconBackground,
                         RoundedCornerShape(18.dp)
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(34.dp),
-                    color = Teal,
-                    trackColor = Color(0xFF40504A),
+                    color = SiarabTeal,
+                    trackColor = trackColor,
                     strokeWidth = 3.dp
                 )
             }
 
             Text(
                 text = "Mengenali teks Arab...",
-                color = White,
-                fontSize = 14.sp,
+                color = textPrimary,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
 
             Text(
                 text = "Mohon tunggu sebentar",
-                color = Muted,
-                fontSize = 10.sp
-            )
-
-            Text(
-                text = "•••",
-                color = Teal,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
+                color = textSecondary,
+                fontSize = 13.sp
             )
         }
 
-        Text(
-            text = "Scan Kosa Kata",
+        TextButton(
+            onClick = onCancelClick,
             modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 48.dp),
-            color = White,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold
-        )
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 24.dp)
+        ) {
+            Text(
+                text = "Batal",
+                color = SiarabTeal,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
     }
 }

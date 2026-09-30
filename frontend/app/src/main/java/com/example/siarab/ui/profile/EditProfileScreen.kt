@@ -322,8 +322,7 @@ fun EditProfileScreen(
                     },
 
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(46.dp),
+                        .fillMaxWidth(),
 
                     singleLine = true,
 
@@ -381,8 +380,7 @@ fun EditProfileScreen(
                     },
 
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(46.dp),
+                        .fillMaxWidth(),
 
                     singleLine = true,
 

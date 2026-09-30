@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -520,8 +521,10 @@ private fun ProfileStat(
     label: String
 ) {
 
+    // lineHeight disamakan dengan ukuran huruf supaya jarak
+    // angka dan label tidak terlalu jauh.
     Column(
-        modifier = modifier,
+        modifier = modifier.fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -530,13 +533,15 @@ private fun ProfileStat(
             text = value,
             color = Color.White,
             fontSize = 15.sp,
+            lineHeight = 18.sp,
             fontWeight = FontWeight.Bold
         )
 
         Text(
             text = label,
             color = Color.White.copy(alpha = 0.82f),
-            fontSize = 7.sp
+            fontSize = 7.sp,
+            lineHeight = 9.sp
         )
     }
 }

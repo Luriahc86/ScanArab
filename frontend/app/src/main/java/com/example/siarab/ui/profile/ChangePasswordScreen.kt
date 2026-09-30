@@ -431,8 +431,7 @@ private fun PasswordInput(
             onValueChange = onValueChange,
 
             modifier = Modifier
-                .fillMaxWidth()
-                .height(46.dp),
+                .fillMaxWidth(),
 
             singleLine = true,
 

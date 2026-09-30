@@ -19,6 +19,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -341,7 +346,7 @@ fun AboutScreen(
                     )
 
                     FeatureItem(
-                        icon = "📷",
+                        icon = Icons.Default.CameraAlt,
                         title = "AR Scanner",
                         description = "Pindai teks Arab secara real-time",
                         primaryText = primaryTextColor,
@@ -354,7 +359,7 @@ fun AboutScreen(
                     )
 
                     FeatureItem(
-                        icon = "abc",
+                        icon = Icons.Default.Translate,
                         title = "Kosakata Lengkap",
                         description = "1000+ kosakata dengan audio pengucapan",
                         primaryText = primaryTextColor,
@@ -367,7 +372,7 @@ fun AboutScreen(
                     )
 
                     FeatureItem(
-                        icon = "🎯",
+                        icon = Icons.Default.Quiz,
                         title = "Kuis Interaktif",
                         description = "Dua mode: pilihan ganda & pencocokan",
                         primaryText = primaryTextColor,
@@ -380,7 +385,7 @@ fun AboutScreen(
                     )
 
                     FeatureItem(
-                        icon = "📊",
+                        icon = Icons.Default.BarChart,
                         title = "Statistik Belajar",
                         description = "Pantau perkembangan belajar kamu",
                         primaryText = primaryTextColor,
@@ -525,7 +530,7 @@ private fun SectionTitle(
 
 @Composable
 private fun FeatureItem(
-    icon: String,
+    icon: ImageVector,
     title: String,
     description: String,
     primaryText: Color,
@@ -549,17 +554,11 @@ private fun FeatureItem(
             contentAlignment = Alignment.Center
         ) {
 
-            Text(
-                text = icon,
-
-                fontSize =
-                    if (icon == "abc") {
-                        9.sp
-                    } else {
-                        15.sp
-                    },
-
-                fontWeight = FontWeight.Bold
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = Color(0xFF3A8F82),
+                modifier = Modifier.size(18.dp)
             )
         }
 
