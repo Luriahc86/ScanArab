@@ -150,11 +150,27 @@ fun MatchingKataGambarScreen(
     }
 
     // =========================================================
-    // LOCK BACK SELAMA QUIZ
+    // DIALOG KONFIRMASI KELUAR
+    // =========================================================
+
+    var showExitDialog by remember { mutableStateOf(false) }
+    var pendingNavigation by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    val handleExit: (() -> Unit) -> Unit = { onConfirm ->
+        if (!finished) {
+            pendingNavigation = onConfirm
+            showExitDialog = true
+        } else {
+            onConfirm()
+        }
+    }
+
+    // =========================================================
+    // BACK HANDLER
     // =========================================================
 
     BackHandler(enabled = !finished) {
-        // Tidak melakukan apa-apa
+        handleExit(onBackClick)
     }
 
     // =========================================================
@@ -313,7 +329,10 @@ fun MatchingKataGambarScreen(
                                     Color.White.copy(
                                         alpha = 0.18f
                                     )
-                                ),
+                                )
+                                .clickable {
+                                    handleExit(onBackClick)
+                                },
                             contentAlignment =
                                 Alignment.Center
                         ) {
@@ -900,35 +919,71 @@ fun MatchingKataGambarScreen(
             selectedItem = "quiz",
             darkTheme = darkTheme,
 
-            onHomeClick = {
-                if (finished) {
-                    onHomeClick()
+            onHomeClick = { handleExit(onHomeClick) },
+            onHistoryClick = { handleExit(onHistoryClick) },
+            onTakePhotoClick = { handleExit(onTakePhotoClick) },
+            onQuizClick = { handleExit(onQuizClick) },
+            onProfileClick = { handleExit(onProfileClick) }
+        )
+    }
+
+    // =========================================================
+    // DIALOG KONFIRMASI KELUAR
+    // =========================================================
+
+    if (showExitDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = {
+                showExitDialog = false
+                pendingNavigation = null
+            },
+            title = {
+                Text(
+                    text = "Keluar dari Quiz?",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = primaryText
+                )
+            },
+            text = {
+                Text(
+                    text = "Kemajuan quiz kamu tidak akan disimpan. Jika kamu masuk lagi, quiz akan diulang dari awal.",
+                    fontSize = 13.sp,
+                    color = secondaryText
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        showExitDialog = false
+                        val action = pendingNavigation
+                        pendingNavigation = null
+                        action?.invoke()
+                    }
+                ) {
+                    Text(
+                        text = "Keluar",
+                        color = Color(0xFFFF5A5F),
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             },
-
-            onHistoryClick = {
-                if (finished) {
-                    onHistoryClick()
+            dismissButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        showExitDialog = false
+                        pendingNavigation = null
+                    }
+                ) {
+                    Text(
+                        text = "Batal",
+                        color = green,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             },
-
-            onTakePhotoClick = {
-                if (finished) {
-                    onTakePhotoClick()
-                }
-            },
-
-            onQuizClick = {
-                if (finished) {
-                    onQuizClick()
-                }
-            },
-
-            onProfileClick = {
-                if (finished) {
-                    onProfileClick()
-                }
-            }
+            containerColor = surface,
+            shape = RoundedCornerShape(16.dp)
         )
     }
 }

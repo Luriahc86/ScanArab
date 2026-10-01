@@ -2,6 +2,8 @@ package com.example.siarab.ui.profile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -230,6 +232,7 @@ fun ChangePasswordScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
 
@@ -341,9 +344,9 @@ fun ChangePasswordScreen(
 
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(45.dp),
+                    .height(50.dp),
 
-                shape = RoundedCornerShape(11.dp),
+                shape = RoundedCornerShape(12.dp),
 
                 colors = ButtonDefaults.buttonColors(
                     containerColor = GreenDark,
@@ -432,9 +435,14 @@ private fun PasswordInput(
             value = value,
             onValueChange = onValueChange,
 
+            textStyle = androidx.compose.ui.text.TextStyle(
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Normal
+            ),
+
             modifier = Modifier
                 .fillMaxWidth()
-                .height(46.dp),
+                .height(52.dp),
 
             singleLine = true,
 

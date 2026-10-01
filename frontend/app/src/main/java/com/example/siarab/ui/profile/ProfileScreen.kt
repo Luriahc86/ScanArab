@@ -2,6 +2,8 @@ package com.example.siarab.ui.profile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -139,6 +141,9 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .verticalScroll(
+                    rememberScrollState()
+                )
                 .padding(
                     horizontal = 18.dp,
                     vertical = 14.dp
@@ -326,9 +331,9 @@ fun ProfileScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(45.dp)
+                    .height(54.dp)
                     .clip(
-                        RoundedCornerShape(11.dp)
+                        RoundedCornerShape(14.dp)
                     )
                     .background(logoutBackgroundColor)
                     .clickable {
@@ -343,18 +348,18 @@ fun ProfileScreen(
                     imageVector = Icons.AutoMirrored.Rounded.Logout,
                     contentDescription = "Keluar",
                     tint = LogoutText,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(20.dp)
                 )
 
                 Spacer(
-                    modifier = Modifier.width(8.dp)
+                    modifier = Modifier.width(10.dp)
                 )
 
                 Text(
                     text = "Keluar dari Akun",
                     color = LogoutText,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
 

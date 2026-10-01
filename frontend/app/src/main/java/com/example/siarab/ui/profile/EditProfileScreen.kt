@@ -3,6 +3,8 @@ package com.example.siarab.ui.profile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -200,6 +202,7 @@ fun EditProfileScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp),
 
             horizontalAlignment = Alignment.CenterHorizontally
@@ -324,9 +327,14 @@ fun EditProfileScreen(
                         name = it
                     },
 
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Normal
+                    ),
+
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(46.dp),
+                        .height(52.dp),
 
                     singleLine = true,
 
@@ -383,9 +391,14 @@ fun EditProfileScreen(
                         email = it
                     },
 
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Normal
+                    ),
+
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(46.dp),
+                        .height(52.dp),
 
                     singleLine = true,
 
@@ -436,7 +449,7 @@ fun EditProfileScreen(
 
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(46.dp),
+                    .height(50.dp),
 
                 shape = RoundedCornerShape(12.dp),
 
@@ -448,7 +461,7 @@ fun EditProfileScreen(
 
                 Text(
                     text = "Simpan Perubahan",
-                    fontSize = 12.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
                 )
             }

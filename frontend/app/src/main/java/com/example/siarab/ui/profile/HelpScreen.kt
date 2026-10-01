@@ -197,12 +197,12 @@ fun HelpScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(39.dp)
+                    .height(48.dp)
                     .clip(
-                        RoundedCornerShape(11.dp)
+                        RoundedCornerShape(12.dp)
                     )
                     .background(searchBackground)
-                    .padding(horizontal = 11.dp),
+                    .padding(horizontal = 12.dp),
 
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -211,7 +211,7 @@ fun HelpScreen(
                     imageVector = Icons.Rounded.Search,
                     contentDescription = "Cari",
                     tint = Color.White.copy(alpha = 0.75f),
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(20.dp)
                 )
 
                 Spacer(
@@ -231,20 +231,24 @@ fun HelpScreen(
 
                     textStyle = androidx.compose.ui.text.TextStyle(
                         color = Color.White,
-                        fontSize = 12.sp
+                        fontSize = 13.sp
                     ),
 
                     decorationBox = { innerTextField ->
+                        Box(
+                            contentAlignment = Alignment.CenterStart,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            if (searchQuery.isEmpty()) {
+                                Text(
+                                    text = "Cari pertanyaan...",
+                                    color = Color.White.copy(alpha = 0.65f),
+                                    fontSize = 13.sp
+                                )
+                            }
 
-                        if (searchQuery.isEmpty()) {
-                            Text(
-                                text = "Cari pertanyaan...",
-                                color = Color.White.copy(alpha = 0.65f),
-                                fontSize = 12.sp
-                            )
+                            innerTextField()
                         }
-
-                        innerTextField()
                     }
                 )
             }
