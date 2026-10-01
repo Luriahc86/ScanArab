@@ -2,6 +2,8 @@ package com.example.siarab.ui.profile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,10 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -41,26 +43,27 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
 import androidx.compose.foundation.layout.width
+import com.example.siarab.ui.theme.Baloo2
 
 // =============================================================
 // COLORS
 // =============================================================
 
-private val Green = Color(0xFF3A8F82)
-private val GreenDark = Color(0xFF2F7E73)
+private val Green = Color(0xFF2F8FF0)
+private val GreenDark = Color(0xFF1F6FD0)
 
-private val LightBackground = Color(0xFFF7F5F1)
+private val LightBackground = Color(0xFFFFF6DF)
 private val LightSurface = Color.White
-private val LightText = Color(0xFF24312F)
-private val LightSecondary = Color(0xFF7A8582)
-private val LightBorder = Color(0xFFE0DCD5)
+private val LightText = Color(0xFF2B2560)
+private val LightSecondary = Color(0xFF6E6897)
+private val LightBorder = Color(0xFFF0E3C2)
 
-private val DarkBackground = Color(0xFF101C2B)
-private val DarkSurface = Color(0xFF1C2D40)
-private val DarkField = Color(0xFF203348)
-private val DarkText = Color(0xFFF5F7F6)
-private val DarkSecondary = Color(0xFF9EACB8)
-private val DarkBorder = Color(0xFF34485B)
+private val DarkBackground = Color(0xFF17152E)
+private val DarkSurface = Color(0xFF221F42)
+private val DarkField = Color(0xFF2D2956)
+private val DarkText = Color(0xFFF7F4FF)
+private val DarkSecondary = Color(0xFFABA5D3)
+private val DarkBorder = Color(0xFF3B366A)
 
 
 // =============================================================
@@ -187,7 +190,7 @@ fun ChangePasswordScreen(
                 ) {
 
                     Icon(
-                        imageVector = Icons.Default.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = "Kembali",
                         tint = Color.White,
                         modifier = Modifier.size(20.dp)
@@ -201,6 +204,7 @@ fun ChangePasswordScreen(
                 Column {
 
                     Text(
+                        fontFamily = Baloo2,
                         text = "Ganti Password",
                         color = Color.White,
                         fontSize = 18.sp,
@@ -214,7 +218,7 @@ fun ChangePasswordScreen(
                     Text(
                         text = "Buat password baru yang kuat",
                         color = Color.White.copy(alpha = 0.85f),
-                        fontSize = 10.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -228,6 +232,7 @@ fun ChangePasswordScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
 
@@ -339,27 +344,27 @@ fun ChangePasswordScreen(
 
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(45.dp),
+                    .height(50.dp),
 
-                shape = RoundedCornerShape(11.dp),
+                shape = RoundedCornerShape(12.dp),
 
                 colors = ButtonDefaults.buttonColors(
                     containerColor = GreenDark,
 
                     disabledContainerColor =
                         if (darkTheme) {
-                            Color(0xFF28394D)
+                            Color(0xFF2D2956)
                         } else {
-                            Color(0xFFD9D9D9)
+                            Color(0xFFE4D3A8)
                         },
 
                     contentColor = Color.White,
 
                     disabledContentColor =
                         if (darkTheme) {
-                            Color(0xFF7E93A8)
+                            Color(0xFFABA5D3)
                         } else {
-                            Color(0xFF8A8A8A)
+                            Color(0xFF6E6897)
                         }
                 )
             ) {
@@ -418,7 +423,7 @@ private fun PasswordInput(
         Text(
             text = label,
             color = textColor,
-            fontSize = 11.sp,
+            fontSize = 13.sp,
             fontWeight = FontWeight.Medium
         )
 
@@ -430,9 +435,14 @@ private fun PasswordInput(
             value = value,
             onValueChange = onValueChange,
 
+            textStyle = androidx.compose.ui.text.TextStyle(
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Normal
+            ),
+
             modifier = Modifier
                 .fillMaxWidth()
-                .height(46.dp),
+                .height(52.dp),
 
             singleLine = true,
 
@@ -440,13 +450,13 @@ private fun PasswordInput(
                 Text(
                     text = placeholder,
                     color = secondaryColor,
-                    fontSize = 11.sp
+                    fontSize = 13.sp
                 )
             },
 
             leadingIcon = {
                 Icon(
-                    imageVector = Icons.Default.Lock,
+                    imageVector = Icons.Rounded.Lock,
                     contentDescription = null,
                     tint = secondaryColor,
                     modifier = Modifier.size(17.dp)
@@ -461,9 +471,9 @@ private fun PasswordInput(
                     Icon(
                         imageVector =
                             if (visible) {
-                                Icons.Default.Visibility
+                                Icons.Rounded.Visibility
                             } else {
-                                Icons.Default.VisibilityOff
+                                Icons.Rounded.VisibilityOff
                             },
 
                         contentDescription =

@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +30,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
+import com.example.siarab.ui.theme.Baloo2
+import com.example.siarab.ui.components.ScanArabMark
+import com.example.siarab.ui.components.ScanArabWordmark
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Insights
+import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.siarab.ui.theme.ScanArabTheme
 
 // =============================================================
 // ABOUT SCREEN
@@ -54,47 +63,40 @@ fun AboutScreen(
 
     val backgroundColor =
         if (darkTheme) {
-            Color(0xFF101C2B)
+            Color(0xFF17152E)
         } else {
-            Color(0xFFF7F5F1)
+            Color(0xFFFFF6DF)
         }
 
     val surfaceColor =
         if (darkTheme) {
-            Color(0xFF1C2D40)
+            Color(0xFF221F42)
         } else {
             Color.White
         }
 
     val primaryTextColor =
         if (darkTheme) {
-            Color(0xFFF5F7F6)
+            Color(0xFFF7F4FF)
         } else {
-            Color(0xFF24312F)
+            Color(0xFF2B2560)
         }
 
     val secondaryTextColor =
         if (darkTheme) {
-            Color(0xFF9EACB8)
+            Color(0xFFABA5D3)
         } else {
-            Color(0xFF7A8582)
+            Color(0xFF6E6897)
         }
 
     val borderColor =
         if (darkTheme) {
-            Color(0xFF34485B)
+            Color(0xFF3B366A)
         } else {
-            Color(0xFFE0DDD6)
+            Color(0xFFF0E3C2)
         }
 
-    val featureIconBackground =
-        if (darkTheme) {
-            Color(0xFF173B38)
-        } else {
-            Color(0xFFE8F1ED)
-        }
-
-    val green = Color(0xFF3A8F82)
+    val green = Color(0xFF2F8FF0)
 
     // =========================================================
     // ROOT
@@ -163,7 +165,7 @@ fun AboutScreen(
                     ) {
 
                         Icon(
-                            imageVector = Icons.Default.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = "Kembali",
                             tint = Color.White,
                             modifier = Modifier.size(20.dp)
@@ -179,72 +181,41 @@ fun AboutScreen(
                 // LOGO
                 // -------------------------------------------------
 
-                Box(
-                    modifier = Modifier
-                        .size(68.dp)
-                        .clip(
-                            RoundedCornerShape(18.dp)
-                        )
-                        .background(
-                            Color.White.copy(alpha = 0.10f)
-                        ),
-
-                    contentAlignment = Alignment.Center
-                ) {
-
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(
-                                RoundedCornerShape(12.dp)
-                            )
-                            .background(Color.White),
-
-                        contentAlignment = Alignment.Center
-                    ) {
-
-                        Text(
-                            text = "ع",
-                            color = green,
-                            fontSize = 27.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
+                ScanArabMark(size = 80.dp)
 
                 Spacer(
-                    modifier = Modifier.height(12.dp)
+                    modifier = Modifier.height(14.dp)
                 )
 
                 // -------------------------------------------------
                 // APP NAME
                 // -------------------------------------------------
 
-                Text(
-                    text = "SiARAB",
-                    color = Color.White,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold
+                ScanArabWordmark(
+                    fontSize = 28.sp,
+                    onDark = true
                 )
 
                 Spacer(
-                    modifier = Modifier.height(7.dp)
+                    modifier = Modifier.height(10.dp)
                 )
 
                 Text(
                     text = "Sistem Interaktif Augmented Reality",
-                    color = Color.White.copy(alpha = 0.88f),
-                    fontSize = 9.sp
+                    color = Color.White.copy(alpha = 0.92f),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
 
                 Text(
                     text = "untuk Pembelajaran Bahasa Arab",
-                    color = Color.White.copy(alpha = 0.88f),
-                    fontSize = 9.sp
+                    color = Color.White.copy(alpha = 0.92f),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
 
                 Spacer(
-                    modifier = Modifier.height(12.dp)
+                    modifier = Modifier.height(14.dp)
                 )
 
                 // -------------------------------------------------
@@ -268,7 +239,7 @@ fun AboutScreen(
                     Text(
                         text = "Versi 1.0.0",
                         color = Color.White,
-                        fontSize = 9.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -306,7 +277,7 @@ fun AboutScreen(
 
                     Text(
                         text =
-                            "SiARAB adalah aplikasi pembelajaran Bahasa Arab " +
+                            "ScanArab adalah aplikasi pembelajaran Bahasa Arab " +
                                     "berbasis Augmented Reality yang dirancang untuk " +
                                     "mahasiswa dan pelajar. Dengan teknologi pengenalan " +
                                     "teks (OCR) dan AR, pengguna dapat memindai teks Arab " +
@@ -314,7 +285,7 @@ fun AboutScreen(
                                     "terjemahan serta informasi gramatikal secara instan.",
 
                         color = secondaryTextColor,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                         lineHeight = 21.sp
                     )
                 }
@@ -341,12 +312,13 @@ fun AboutScreen(
                     )
 
                     FeatureItem(
-                        icon = "📷",
+                        icon = Icons.Rounded.QrCodeScanner,
+                        accent = ScanArabTheme.colors.sky,
+                        accentSoft = ScanArabTheme.colors.skySoft,
                         title = "AR Scanner",
                         description = "Pindai teks Arab secara real-time",
                         primaryText = primaryTextColor,
-                        secondaryText = secondaryTextColor,
-                        iconBackground = featureIconBackground
+                        secondaryText = secondaryTextColor
                     )
 
                     Spacer(
@@ -354,12 +326,13 @@ fun AboutScreen(
                     )
 
                     FeatureItem(
-                        icon = "abc",
+                        icon = Icons.AutoMirrored.Rounded.MenuBook,
+                        accent = ScanArabTheme.colors.leaf,
+                        accentSoft = ScanArabTheme.colors.leafSoft,
                         title = "Kosakata Lengkap",
                         description = "1000+ kosakata dengan audio pengucapan",
                         primaryText = primaryTextColor,
-                        secondaryText = secondaryTextColor,
-                        iconBackground = featureIconBackground
+                        secondaryText = secondaryTextColor
                     )
 
                     Spacer(
@@ -367,12 +340,13 @@ fun AboutScreen(
                     )
 
                     FeatureItem(
-                        icon = "🎯",
+                        icon = Icons.Rounded.Quiz,
+                        accent = ScanArabTheme.colors.coral,
+                        accentSoft = ScanArabTheme.colors.coralSoft,
                         title = "Kuis Interaktif",
                         description = "Dua mode: pilihan ganda & pencocokan",
                         primaryText = primaryTextColor,
-                        secondaryText = secondaryTextColor,
-                        iconBackground = featureIconBackground
+                        secondaryText = secondaryTextColor
                     )
 
                     Spacer(
@@ -380,12 +354,13 @@ fun AboutScreen(
                     )
 
                     FeatureItem(
-                        icon = "📊",
+                        icon = Icons.Rounded.Insights,
+                        accent = ScanArabTheme.colors.grape,
+                        accentSoft = ScanArabTheme.colors.grapeSoft,
                         title = "Statistik Belajar",
                         description = "Pantau perkembangan belajar kamu",
                         primaryText = primaryTextColor,
-                        secondaryText = secondaryTextColor,
-                        iconBackground = featureIconBackground
+                        secondaryText = secondaryTextColor
                     )
                 }
 
@@ -525,12 +500,13 @@ private fun SectionTitle(
 
 @Composable
 private fun FeatureItem(
-    icon: String,
+    icon: ImageVector,
+    accent: Color,
+    accentSoft: Color,
     title: String,
     description: String,
     primaryText: Color,
-    secondaryText: Color,
-    iconBackground: Color
+    secondaryText: Color
 ) {
 
     Row(
@@ -540,26 +516,20 @@ private fun FeatureItem(
 
         Box(
             modifier = Modifier
-                .size(34.dp)
+                .size(40.dp)
                 .clip(
-                    RoundedCornerShape(9.dp)
+                    RoundedCornerShape(12.dp)
                 )
-                .background(iconBackground),
+                .background(accentSoft),
 
             contentAlignment = Alignment.Center
         ) {
 
-            Text(
-                text = icon,
-
-                fontSize =
-                    if (icon == "abc") {
-                        9.sp
-                    } else {
-                        15.sp
-                    },
-
-                fontWeight = FontWeight.Bold
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(22.dp)
             )
         }
 
@@ -574,7 +544,7 @@ private fun FeatureItem(
             Text(
                 text = title,
                 color = primaryText,
-                fontSize = 11.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold
             )
 
@@ -585,7 +555,7 @@ private fun FeatureItem(
             Text(
                 text = description,
                 color = secondaryText,
-                fontSize = 9.sp
+                fontSize = 12.sp
             )
         }
     }
@@ -614,13 +584,13 @@ private fun InformationRow(
         Text(
             text = label,
             color = secondaryText,
-            fontSize = 10.sp
+            fontSize = 12.sp
         )
 
         Text(
             text = value,
             color = primaryText,
-            fontSize = 10.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Bold
         )
     }

@@ -2,13 +2,16 @@
 <resources>
 
     <style name="Theme.SIARAB.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#F7F5F1</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_siarab_splash</item>
+        <item name="windowSplashScreenBackground">#FFF6DF</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_blank</item>
         <item name="postSplashScreenTheme">@style/Theme.SIARAB</item>
     </style>
 
     <style name="Theme.SIARAB" parent="android:style/Theme.Material.Light.NoActionBar">
-        <!-- theme kamu yang sekarang -->
+        <item name="android:windowBackground">@color/scanarab_cream</item>
+        <item name="android:statusBarColor">@color/scanarab_cream</item>
+        <item name="android:navigationBarColor">@color/scanarab_cream</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
 </resources>

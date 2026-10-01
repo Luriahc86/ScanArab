@@ -3,6 +3,8 @@ package com.example.siarab.ui.profile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,10 +18,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.PersonOutline
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.PersonOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -39,26 +41,27 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
+import com.example.siarab.ui.theme.Baloo2
 
 // =============================================================
 // COLORS
 // =============================================================
 
-private val Green = Color(0xFF3A8F82)
-private val GreenDark = Color(0xFF2F7E73)
+private val Green = Color(0xFF2F8FF0)
+private val GreenDark = Color(0xFF1F6FD0)
 
-private val LightBackground = Color(0xFFF7F5F1)
+private val LightBackground = Color(0xFFFFF6DF)
 private val LightSurface = Color.White
-private val LightTextPrimary = Color(0xFF24312F)
-private val LightTextSecondary = Color(0xFF7A8582)
-private val LightBorder = Color(0xFFE0DCD5)
+private val LightTextPrimary = Color(0xFF2B2560)
+private val LightTextSecondary = Color(0xFF6E6897)
+private val LightBorder = Color(0xFFF0E3C2)
 
-private val DarkBackground = Color(0xFF101C2B)
-private val DarkSurface = Color(0xFF1C2D40)
-private val DarkTextPrimary = Color(0xFFF5F7F6)
-private val DarkTextSecondary = Color(0xFF9EACB8)
-private val DarkBorder = Color(0xFF34485B)
-private val DarkFieldBackground = Color(0xFF203348)
+private val DarkBackground = Color(0xFF17152E)
+private val DarkSurface = Color(0xFF221F42)
+private val DarkTextPrimary = Color(0xFFF7F4FF)
+private val DarkTextSecondary = Color(0xFFABA5D3)
+private val DarkBorder = Color(0xFF3B366A)
+private val DarkFieldBackground = Color(0xFF2D2956)
 
 
 // =============================================================
@@ -157,7 +160,7 @@ fun EditProfileScreen(
                 ) {
 
                     Icon(
-                        imageVector = Icons.Default.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = "Kembali",
                         tint = Color.White,
                         modifier = Modifier.size(20.dp)
@@ -171,6 +174,7 @@ fun EditProfileScreen(
                 Column {
 
                     Text(
+                        fontFamily = Baloo2,
                         text = "Edit Profil",
                         color = Color.White,
                         fontSize = 18.sp,
@@ -184,7 +188,7 @@ fun EditProfileScreen(
                     Text(
                         text = "Perbarui informasi akun kamu",
                         color = Color.White.copy(alpha = 0.85f),
-                        fontSize = 10.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -198,6 +202,7 @@ fun EditProfileScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp),
 
             horizontalAlignment = Alignment.CenterHorizontally
@@ -228,6 +233,7 @@ fun EditProfileScreen(
                 ) {
 
                     Text(
+                        fontFamily = Baloo2,
                         text = "A",
                         color = Color.White,
                         fontSize = 30.sp,
@@ -242,7 +248,7 @@ fun EditProfileScreen(
                         .clip(
                             RoundedCornerShape(7.dp)
                         )
-                        .background(Color(0xFFD1A75B))
+                        .background(Color(0xFFFFD23F))
                         .clickable {
                             onChangePhotoClick()
                         },
@@ -251,7 +257,7 @@ fun EditProfileScreen(
                 ) {
 
                     Icon(
-                        imageVector = Icons.Default.CameraAlt,
+                        imageVector = Icons.Rounded.CameraAlt,
                         contentDescription = "Ganti foto",
                         tint = Color.White,
                         modifier = Modifier.size(14.dp)
@@ -266,7 +272,7 @@ fun EditProfileScreen(
             Text(
                 text = "Ganti Foto Profil",
                 color = Green,
-                fontSize = 11.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
 
                 modifier = Modifier.clickable {
@@ -307,7 +313,7 @@ fun EditProfileScreen(
                 Text(
                     text = "Nama Lengkap",
                     color = textPrimary,
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Medium
                 )
 
@@ -321,15 +327,20 @@ fun EditProfileScreen(
                         name = it
                     },
 
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Normal
+                    ),
+
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(46.dp),
+                        .height(52.dp),
 
                     singleLine = true,
 
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Default.PersonOutline,
+                            imageVector = Icons.Rounded.PersonOutline,
                             contentDescription = null,
                             tint = textSecondary,
                             modifier = Modifier.size(18.dp)
@@ -366,7 +377,7 @@ fun EditProfileScreen(
                 Text(
                     text = "Email",
                     color = textPrimary,
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Medium
                 )
 
@@ -380,15 +391,20 @@ fun EditProfileScreen(
                         email = it
                     },
 
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Normal
+                    ),
+
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(46.dp),
+                        .height(52.dp),
 
                     singleLine = true,
 
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Default.Email,
+                            imageVector = Icons.Rounded.Email,
                             contentDescription = null,
                             tint = textSecondary,
                             modifier = Modifier.size(18.dp)
@@ -433,7 +449,7 @@ fun EditProfileScreen(
 
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(46.dp),
+                    .height(50.dp),
 
                 shape = RoundedCornerShape(12.dp),
 
@@ -445,7 +461,7 @@ fun EditProfileScreen(
 
                 Text(
                     text = "Simpan Perubahan",
-                    fontSize = 12.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
                 )
             }

@@ -3,6 +3,8 @@ package com.example.siarab.ui.statistics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,33 +31,34 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
+import com.example.siarab.ui.theme.Baloo2
 
 // =============================================================
 // COLORS
 // =============================================================
 
-private val Teal = Color(0xFF3A8F82)
+private val Teal = Color(0xFF2F8FF0)
 
-private val LightBackground = Color(0xFFF7F5F1)
+private val LightBackground = Color(0xFFFFF6DF)
 private val LightSurface = Color.White
-private val LightSurfaceVariant = Color(0xFFF7F4EE)
-private val LightTextPrimary = Color(0xFF24312F)
-private val LightTextSecondary = Color(0xFF7A8582)
-private val LightBorder = Color(0xFFE0DCD5)
-private val LightProgress = Color(0xFFE6F1EE)
+private val LightSurfaceVariant = Color(0xFFFFF6DF)
+private val LightTextPrimary = Color(0xFF2B2560)
+private val LightTextSecondary = Color(0xFF6E6897)
+private val LightBorder = Color(0xFFF0E3C2)
+private val LightProgress = Color(0xFFE4F0FD)
 
-private val DarkBackground = Color(0xFF101C2B)
-private val DarkSurface = Color(0xFF1C2D40)
-private val DarkSurfaceVariant = Color(0xFF203348)
-private val DarkTextPrimary = Color(0xFFF5F7F6)
-private val DarkTextSecondary = Color(0xFF9EACB8)
-private val DarkBorder = Color(0xFF34485B)
-private val DarkProgress = Color(0xFF25473F)
+private val DarkBackground = Color(0xFF17152E)
+private val DarkSurface = Color(0xFF221F42)
+private val DarkSurfaceVariant = Color(0xFF2D2956)
+private val DarkTextPrimary = Color(0xFFF7F4FF)
+private val DarkTextSecondary = Color(0xFFABA5D3)
+private val DarkBorder = Color(0xFF3B366A)
+private val DarkProgress = Color(0xFF1D2F5E)
 
-private val BlueNumber = Color(0xFF7E96D9)
-private val RedNumber = Color(0xFFD56A7A)
-private val YellowNumber = Color(0xFFD6B05B)
-private val MatchingYellow = Color(0xFFD0A74D)
+private val BlueNumber = Color(0xFF2F8FF0)
+private val RedNumber = Color(0xFFFF5A5F)
+private val YellowNumber = Color(0xFFD99A00)
+private val MatchingYellow = Color(0xFFD99A00)
 
 
 // =============================================================
@@ -150,7 +153,7 @@ fun StatisticsScreen(
                 ) {
 
                     Icon(
-                        imageVector = Icons.Outlined.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = "Kembali",
                         tint = Color.White,
                         modifier = Modifier.size(21.dp)
@@ -164,6 +167,7 @@ fun StatisticsScreen(
                 Column {
 
                     Text(
+                        fontFamily = Baloo2,
                         text = "Statistik Pembelajaran",
                         color = Color.White,
                         fontSize = 18.sp,
@@ -177,7 +181,7 @@ fun StatisticsScreen(
                     Text(
                         text = "Minggu ini · Sep 2026",
                         color = Color.White.copy(alpha = 0.78f),
-                        fontSize = 11.sp
+                        fontSize = 13.sp
                     )
                 }
             }
@@ -191,6 +195,7 @@ fun StatisticsScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .verticalScroll(rememberScrollState())
                 .padding(
                     horizontal = 16.dp,
                     vertical = 16.dp
@@ -215,9 +220,9 @@ fun StatisticsScreen(
                     subtitle = "dipelajari",
                     numberColor = Teal,
                     badgeBackground = if (darkTheme) {
-                        Color(0xFF25473F)
+                        Color(0xFF1D2F5E)
                     } else {
-                        Color(0xFFEAF5F2)
+                        Color(0xFFE4F0FD)
                     },
                     surfaceColor = surfaceColor,
                     borderColor = borderColor,
@@ -232,9 +237,9 @@ fun StatisticsScreen(
                     subtitle = "dilakukan",
                     numberColor = BlueNumber,
                     badgeBackground = if (darkTheme) {
-                        Color(0xFF293754)
+                        Color(0xFF1D2F5E)
                     } else {
-                        Color(0xFFE9ECF5)
+                        Color(0xFFE4F0FD)
                     },
                     surfaceColor = surfaceColor,
                     borderColor = borderColor,
@@ -263,9 +268,9 @@ fun StatisticsScreen(
                     subtitle = "diselesaikan",
                     numberColor = RedNumber,
                     badgeBackground = if (darkTheme) {
-                        Color(0xFF4A2B34)
+                        Color(0xFF45233A)
                     } else {
-                        Color(0xFFF4E5E8)
+                        Color(0xFFFFE5E5)
                     },
                     surfaceColor = surfaceColor,
                     borderColor = borderColor,
@@ -280,9 +285,9 @@ fun StatisticsScreen(
                     subtitle = "skor quiz",
                     numberColor = YellowNumber,
                     badgeBackground = if (darkTheme) {
-                        Color(0xFF4A412B)
+                        Color(0xFF463A1E)
                     } else {
-                        Color(0xFFF5EEDB)
+                        Color(0xFFFFF0BF)
                     },
                     surfaceColor = surfaceColor,
                     borderColor = borderColor,
@@ -393,6 +398,7 @@ private fun StatisticCard(
         )
 
         Text(
+            fontFamily = Baloo2,
             text = number,
             color = numberColor,
             fontSize = 19.sp,
@@ -402,14 +408,14 @@ private fun StatisticCard(
         Text(
             text = title,
             color = textPrimary,
-            fontSize = 11.sp,
+            fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold
         )
 
         Text(
             text = subtitle,
             color = textSecondary,
-            fontSize = 9.sp
+            fontSize = 12.sp
         )
     }
 }
@@ -483,7 +489,7 @@ private fun WeeklyActivityCard(
             Text(
                 text = "jumlah scan / hari",
                 color = textSecondary,
-                fontSize = 9.sp
+                fontSize = 12.sp
             )
         }
 
@@ -522,7 +528,7 @@ private fun WeeklyActivityCard(
                         } else {
                             textSecondary
                         },
-                        fontSize = 8.sp,
+                        fontSize = 11.sp,
                         lineHeight = 10.sp,
                         fontWeight = if (value == maxValue) {
                             FontWeight.Bold
@@ -565,9 +571,9 @@ private fun WeeklyActivityCard(
                                         Teal
                                     } else {
                                         if (darkTheme) {
-                                            Color(0xFF30574F)
+                                            Color(0xFF2B4C8F)
                                         } else {
-                                            Color(0xFFE6F1EE)
+                                            Color(0xFFE4F0FD)
                                         }
                                     }
                                 )
@@ -589,7 +595,7 @@ private fun WeeklyActivityCard(
                         } else {
                             textSecondary
                         },
-                        fontSize = 8.sp,
+                        fontSize = 11.sp,
                         lineHeight = 10.sp,
                         fontWeight = if (value == maxValue) {
                             FontWeight.Bold
@@ -632,7 +638,7 @@ private fun WeeklyActivityCard(
             Text(
                 text = "Total minggu ini",
                 color = textSecondary,
-                fontSize = 10.sp
+                fontSize = 12.sp
             )
 
             Spacer(
@@ -642,7 +648,7 @@ private fun WeeklyActivityCard(
             Text(
                 text = "36 kata",
                 color = Teal,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
             )
         }

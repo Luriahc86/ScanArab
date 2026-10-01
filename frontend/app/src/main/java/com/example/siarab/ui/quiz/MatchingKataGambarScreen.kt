@@ -20,11 +20,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
 import kotlinx.coroutines.delay
+import com.example.siarab.ui.theme.Baloo2
+import com.example.siarab.ui.theme.BalooBhaijaan2
 
 @Composable
 fun MatchingKataGambarScreen(
@@ -148,11 +150,27 @@ fun MatchingKataGambarScreen(
     }
 
     // =========================================================
-    // LOCK BACK SELAMA QUIZ
+    // DIALOG KONFIRMASI KELUAR
+    // =========================================================
+
+    var showExitDialog by remember { mutableStateOf(false) }
+    var pendingNavigation by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    val handleExit: (() -> Unit) -> Unit = { onConfirm ->
+        if (!finished) {
+            pendingNavigation = onConfirm
+            showExitDialog = true
+        } else {
+            onConfirm()
+        }
+    }
+
+    // =========================================================
+    // BACK HANDLER
     // =========================================================
 
     BackHandler(enabled = !finished) {
-        // Tidak melakukan apa-apa
+        handleExit(onBackClick)
     }
 
     // =========================================================
@@ -161,60 +179,60 @@ fun MatchingKataGambarScreen(
 
     val background =
         if (darkTheme)
-            Color(0xFF101C2B)
+            Color(0xFF17152E)
         else
-            Color(0xFFF7F5F1)
+            Color(0xFFFFF6DF)
 
     val surface =
         if (darkTheme)
-            Color(0xFF1C2D40)
+            Color(0xFF221F42)
         else
             Color.White
 
     val cardBackground =
         if (darkTheme)
-            Color(0xFF203348)
+            Color(0xFF2D2956)
         else
             Color.White
 
     val primaryText =
         if (darkTheme)
-            Color(0xFFF5F7F6)
+            Color(0xFFF7F4FF)
         else
-            Color(0xFF24312F)
+            Color(0xFF2B2560)
 
     val secondaryText =
         if (darkTheme)
-            Color(0xFF9EACB8)
+            Color(0xFFABA5D3)
         else
-            Color(0xFF7A8582)
+            Color(0xFF6E6897)
 
     val border =
         if (darkTheme)
-            Color(0xFF34485B)
+            Color(0xFF3B366A)
         else
-            Color(0xFFE0DDD6)
+            Color(0xFFF0E3C2)
 
     val green =
-        Color(0xFF3A8F82)
+        Color(0xFF2F8FF0)
 
     val correctBackground =
         if (darkTheme)
-            Color(0xFF163B35)
+            Color(0xFF1D2F5E)
         else
-            Color(0xFFE2F4EC)
+            Color(0xFFDDF4E8)
 
     val wrongBackground =
         if (darkTheme)
-            Color(0xFF42252A)
+            Color(0xFF45233A)
         else
-            Color(0xFFFFEEEE)
+            Color(0xFFFFE5E5)
 
     val correctColor =
-        Color(0xFF45B987)
+        Color(0xFF1FAF6B)
 
     val wrongColor =
-        Color(0xFFE97878)
+        Color(0xFFFF5A5F)
 
     // =========================================================
     // MAIN
@@ -311,14 +329,17 @@ fun MatchingKataGambarScreen(
                                     Color.White.copy(
                                         alpha = 0.18f
                                     )
-                                ),
+                                )
+                                .clickable {
+                                    handleExit(onBackClick)
+                                },
                             contentAlignment =
                                 Alignment.Center
                         ) {
 
                             Icon(
                                 imageVector =
-                                    Icons.Default.ArrowBack,
+                                    Icons.AutoMirrored.Rounded.ArrowBack,
                                 contentDescription =
                                     "Kembali",
                                 tint = Color.White,
@@ -346,7 +367,7 @@ fun MatchingKataGambarScreen(
                             text =
                                 "$answeredCount/${currentItems.size}",
                             color = Color.White,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             fontWeight =
                                 FontWeight.Bold
                         )
@@ -372,7 +393,7 @@ fun MatchingKataGambarScreen(
                                 "Tap kata Arab, lalu tap gambarnya",
                             color =
                                 secondaryText,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             modifier =
                                 Modifier.weight(1f)
                         )
@@ -381,7 +402,7 @@ fun MatchingKataGambarScreen(
                             text =
                                 "$answeredCount/${currentItems.size}",
                             color = green,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             fontWeight =
                                 FontWeight.Bold
                         )
@@ -405,7 +426,7 @@ fun MatchingKataGambarScreen(
                             text = "KATA ARAB",
                             color =
                                 secondaryText,
-                            fontSize = 8.sp,
+                            fontSize = 11.sp,
                             fontWeight =
                                 FontWeight.Medium,
                             textAlign =
@@ -418,7 +439,7 @@ fun MatchingKataGambarScreen(
                             text = "GAMBAR",
                             color =
                                 secondaryText,
-                            fontSize = 8.sp,
+                            fontSize = 11.sp,
                             fontWeight =
                                 FontWeight.Medium,
                             textAlign =
@@ -572,6 +593,7 @@ fun MatchingKataGambarScreen(
                                 ) {
 
                                     Text(
+                                        fontFamily = BalooBhaijaan2,
                                         text =
                                             arabicItem.arabic,
                                         color =
@@ -603,7 +625,7 @@ fun MatchingKataGambarScreen(
 
                                         Icon(
                                             imageVector =
-                                                Icons.Default.Check,
+                                                Icons.Rounded.Check,
                                             contentDescription =
                                                 "Benar",
                                             tint =
@@ -626,7 +648,7 @@ fun MatchingKataGambarScreen(
 
                                         Icon(
                                             imageVector =
-                                                Icons.Default.Close,
+                                                Icons.Rounded.Close,
                                             contentDescription =
                                                 "Salah",
                                             tint =
@@ -760,7 +782,7 @@ fun MatchingKataGambarScreen(
 
                                 Icon(
                                     imageVector =
-                                        Icons.Default.Image,
+                                        Icons.Rounded.Image,
                                     contentDescription =
                                         imageItem.translation,
                                     tint =
@@ -774,12 +796,12 @@ fun MatchingKataGambarScreen(
 
                                             darkTheme ->
                                                 Color(
-                                                    0xFF9EACB8
+                                                    0xFFABA5D3
                                                 )
 
                                             else ->
                                                 Color(
-                                                    0xFF8C9592
+                                                    0xFF6E6897
                                                 )
                                         },
                                     modifier =
@@ -790,7 +812,7 @@ fun MatchingKataGambarScreen(
 
                                     Icon(
                                         imageVector =
-                                            Icons.Default.Check,
+                                            Icons.Rounded.Check,
                                         contentDescription =
                                             "Benar",
                                         tint =
@@ -809,7 +831,7 @@ fun MatchingKataGambarScreen(
 
                                     Icon(
                                         imageVector =
-                                            Icons.Default.Close,
+                                            Icons.Rounded.Close,
                                         contentDescription =
                                             "Salah",
                                         tint =
@@ -846,9 +868,9 @@ fun MatchingKataGambarScreen(
                             )
                             .background(
                                 if (darkTheme)
-                                    Color(0xFF163B35)
+                                    Color(0xFF1D2F5E)
                                 else
-                                    Color(0xFFE7F3EF)
+                                    Color(0xFFE4F0FD)
                             )
                             .padding(
                                 horizontal = 10.dp,
@@ -860,7 +882,7 @@ fun MatchingKataGambarScreen(
 
                         Icon(
                             imageVector =
-                                Icons.Default.Info,
+                                Icons.Rounded.Info,
                             contentDescription =
                                 null,
                             tint = green,
@@ -877,7 +899,7 @@ fun MatchingKataGambarScreen(
                             text =
                                 "Pilih kata Arab dulu, lalu tap gambar yang sesuai",
                             color = green,
-                            fontSize = 8.sp
+                            fontSize = 11.sp
                         )
                     }
 
@@ -897,35 +919,71 @@ fun MatchingKataGambarScreen(
             selectedItem = "quiz",
             darkTheme = darkTheme,
 
-            onHomeClick = {
-                if (finished) {
-                    onHomeClick()
+            onHomeClick = { handleExit(onHomeClick) },
+            onHistoryClick = { handleExit(onHistoryClick) },
+            onTakePhotoClick = { handleExit(onTakePhotoClick) },
+            onQuizClick = { handleExit(onQuizClick) },
+            onProfileClick = { handleExit(onProfileClick) }
+        )
+    }
+
+    // =========================================================
+    // DIALOG KONFIRMASI KELUAR
+    // =========================================================
+
+    if (showExitDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = {
+                showExitDialog = false
+                pendingNavigation = null
+            },
+            title = {
+                Text(
+                    text = "Keluar dari Quiz?",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = primaryText
+                )
+            },
+            text = {
+                Text(
+                    text = "Kemajuan quiz kamu tidak akan disimpan. Jika kamu masuk lagi, quiz akan diulang dari awal.",
+                    fontSize = 13.sp,
+                    color = secondaryText
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        showExitDialog = false
+                        val action = pendingNavigation
+                        pendingNavigation = null
+                        action?.invoke()
+                    }
+                ) {
+                    Text(
+                        text = "Keluar",
+                        color = Color(0xFFFF5A5F),
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             },
-
-            onHistoryClick = {
-                if (finished) {
-                    onHistoryClick()
+            dismissButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        showExitDialog = false
+                        pendingNavigation = null
+                    }
+                ) {
+                    Text(
+                        text = "Batal",
+                        color = green,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             },
-
-            onTakePhotoClick = {
-                if (finished) {
-                    onTakePhotoClick()
-                }
-            },
-
-            onQuizClick = {
-                if (finished) {
-                    onQuizClick()
-                }
-            },
-
-            onProfileClick = {
-                if (finished) {
-                    onProfileClick()
-                }
-            }
+            containerColor = surface,
+            shape = RoundedCornerShape(16.dp)
         )
     }
 }
@@ -946,39 +1004,39 @@ private fun MatchingResultContent(
 
     val background =
         if (darkTheme)
-            Color(0xFF101C2B)
+            Color(0xFF17152E)
         else
-            Color(0xFFF7F5F1)
+            Color(0xFFFFF6DF)
 
     val surface =
         if (darkTheme)
-            Color(0xFF1C2D40)
+            Color(0xFF221F42)
         else
             Color.White
 
     val primaryText =
         if (darkTheme)
-            Color(0xFFF5F7F6)
+            Color(0xFFF7F4FF)
         else
-            Color(0xFF24312F)
+            Color(0xFF2B2560)
 
     val secondaryText =
         if (darkTheme)
-            Color(0xFF9EACB8)
+            Color(0xFFABA5D3)
         else
-            Color(0xFF7A8582)
+            Color(0xFF6E6897)
 
     val border =
         if (darkTheme)
-            Color(0xFF34485B)
+            Color(0xFF3B366A)
         else
-            Color(0xFFE0DDD6)
+            Color(0xFFF0E3C2)
 
     val green =
-        Color(0xFF3A8F82)
+        Color(0xFF2F8FF0)
 
     val wrongColor =
-        Color(0xFFE97878)
+        Color(0xFFFF5A5F)
 
     val wrongCount =
         totalQuestions - correctCount
@@ -1027,7 +1085,7 @@ private fun MatchingResultContent(
                     Color.White.copy(
                         alpha = 0.9f
                     ),
-                fontSize = 10.sp
+                fontSize = 12.sp
             )
 
             Spacer(
@@ -1036,6 +1094,7 @@ private fun MatchingResultContent(
             )
 
             Text(
+                fontFamily = Baloo2,
                 text = "Quiz Selesai!",
                 color = Color.White,
                 fontSize = 18.sp,
@@ -1080,6 +1139,7 @@ private fun MatchingResultContent(
             ) {
 
                 Text(
+                    fontFamily = Baloo2,
                     text = "$score%",
                     color = green,
                     fontSize = 20.sp,
@@ -1106,7 +1166,7 @@ private fun MatchingResultContent(
                             "Terus Berlatih"
                     },
                 color = green,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
             )
 
@@ -1121,7 +1181,7 @@ private fun MatchingResultContent(
                             "$correctCount dari " +
                             "$totalQuestions soal",
                 color = secondaryText,
-                fontSize = 10.sp
+                fontSize = 12.sp
             )
         }
 
@@ -1152,11 +1212,11 @@ private fun MatchingResultContent(
                 label = "Benar",
                 background =
                     if (darkTheme)
-                        Color(0xFF163B35)
+                        Color(0xFF1D2F5E)
                     else
-                        Color(0xFFE2F4EC),
+                        Color(0xFFDDF4E8),
                 valueColor =
-                    Color(0xFF45B987),
+                    Color(0xFF1FAF6B),
                 labelColor =
                     secondaryText
             )
@@ -1169,9 +1229,9 @@ private fun MatchingResultContent(
                 label = "Salah",
                 background =
                     if (darkTheme)
-                        Color(0xFF42252A)
+                        Color(0xFF45233A)
                     else
-                        Color(0xFFFFEEEE),
+                        Color(0xFFFFE5E5),
                 valueColor =
                     wrongColor,
                 labelColor =
@@ -1186,11 +1246,11 @@ private fun MatchingResultContent(
                 label = "Total",
                 background =
                     if (darkTheme)
-                        Color(0xFF163B35)
+                        Color(0xFF1D2F5E)
                     else
-                        Color(0xFFE2F4EC),
+                        Color(0xFFDDF4E8),
                 valueColor =
-                    Color(0xFF45B987),
+                    Color(0xFF1FAF6B),
                 labelColor =
                     secondaryText
             )
@@ -1221,7 +1281,7 @@ private fun MatchingResultContent(
             Text(
                 text = "Distribusi Jawaban",
                 color = primaryText,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
             )
 
@@ -1250,7 +1310,7 @@ private fun MatchingResultContent(
                             )
                             .fillMaxSize()
                             .background(
-                                Color(0xFF45B987)
+                                Color(0xFF1FAF6B)
                             )
                     )
                 }
@@ -1264,7 +1324,7 @@ private fun MatchingResultContent(
                             )
                             .fillMaxSize()
                             .background(
-                                Color(0xFFEFA1A1)
+                                Color(0xFFFF8A8E)
                             )
                     )
                 }
@@ -1286,16 +1346,16 @@ private fun MatchingResultContent(
                     text =
                         "Benar $score%",
                     color =
-                        Color(0xFF45B987),
-                    fontSize = 8.sp
+                        Color(0xFF1FAF6B),
+                    fontSize = 11.sp
                 )
 
                 Text(
                     text =
                         "Salah ${100 - score}%",
                     color =
-                        Color(0xFFEFA1A1),
-                    fontSize = 8.sp
+                        Color(0xFFFF8A8E),
+                    fontSize = 11.sp
                 )
             }
         }
@@ -1330,7 +1390,7 @@ private fun MatchingResultContent(
             Text(
                 text = "Ulangi Quiz",
                 color = Color.White,
-                fontSize = 11.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -1370,7 +1430,7 @@ private fun MatchingResultContent(
                 text =
                     "Kembali ke Pilihan Quiz",
                 color = secondaryText,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontWeight =
                     FontWeight.Medium
             )
@@ -1412,6 +1472,7 @@ private fun MatchingStatCard(
     ) {
 
         Text(
+            fontFamily = Baloo2,
             text = value,
             color = valueColor,
             fontSize = 21.sp,
@@ -1426,7 +1487,7 @@ private fun MatchingStatCard(
         Text(
             text = label,
             color = labelColor,
-            fontSize = 8.sp
+            fontSize = 11.sp
         )
     }
 }

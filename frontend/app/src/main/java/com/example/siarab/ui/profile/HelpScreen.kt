@@ -7,11 +7,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.MailOutline
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.MailOutline
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
+import com.example.siarab.ui.theme.Baloo2
 
 
 // =============================================================
@@ -54,54 +55,54 @@ fun HelpScreen(
 
     val backgroundColor =
         if (darkTheme) {
-            Color(0xFF101C2B)
+            Color(0xFF17152E)
         } else {
-            Color(0xFFF7F5F1)
+            Color(0xFFFFF6DF)
         }
 
     val surfaceColor =
         if (darkTheme) {
-            Color(0xFF1C2D40)
+            Color(0xFF221F42)
         } else {
             Color.White
         }
 
     val primaryTextColor =
         if (darkTheme) {
-            Color(0xFFF5F7F6)
+            Color(0xFFF7F4FF)
         } else {
-            Color(0xFF24312F)
+            Color(0xFF2B2560)
         }
 
     val secondaryTextColor =
         if (darkTheme) {
-            Color(0xFF9EACB8)
+            Color(0xFFABA5D3)
         } else {
-            Color(0xFF7A8582)
+            Color(0xFF6E6897)
         }
 
     val borderColor =
         if (darkTheme) {
-            Color(0xFF34485B)
+            Color(0xFF3B366A)
         } else {
-            Color(0xFFE0DDD6)
+            Color(0xFFF0E3C2)
         }
 
     val searchBackground =
         if (darkTheme) {
-            Color(0xFF203348)
+            Color(0xFF2D2956)
         } else {
             Color.White.copy(alpha = 0.22f)
         }
 
     val contactBackground =
         if (darkTheme) {
-            Color(0xFF163B35)
+            Color(0xFF1D2F5E)
         } else {
-            Color(0xFFE7F1ED)
+            Color(0xFFE4F0FD)
         }
 
-    val green = Color(0xFF3A8F82)
+    val green = Color(0xFF2F8FF0)
 
     // =========================================================
     // ROOT
@@ -152,7 +153,7 @@ fun HelpScreen(
                 ) {
 
                     Icon(
-                        imageVector = Icons.Default.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = "Kembali",
                         tint = Color.White,
                         modifier = Modifier.size(20.dp)
@@ -166,6 +167,7 @@ fun HelpScreen(
                 Column {
 
                     Text(
+                        fontFamily = Baloo2,
                         text = "Bantuan & FAQ",
                         color = Color.White,
                         fontSize = 18.sp,
@@ -179,7 +181,7 @@ fun HelpScreen(
                     Text(
                         text = "Temukan jawaban untuk pertanyaanmu",
                         color = Color.White.copy(alpha = 0.85f),
-                        fontSize = 10.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -195,21 +197,21 @@ fun HelpScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(39.dp)
+                    .height(48.dp)
                     .clip(
-                        RoundedCornerShape(11.dp)
+                        RoundedCornerShape(12.dp)
                     )
                     .background(searchBackground)
-                    .padding(horizontal = 11.dp),
+                    .padding(horizontal = 12.dp),
 
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
                 Icon(
-                    imageVector = Icons.Default.Search,
+                    imageVector = Icons.Rounded.Search,
                     contentDescription = "Cari",
                     tint = Color.White.copy(alpha = 0.75f),
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(20.dp)
                 )
 
                 Spacer(
@@ -229,20 +231,24 @@ fun HelpScreen(
 
                     textStyle = androidx.compose.ui.text.TextStyle(
                         color = Color.White,
-                        fontSize = 10.sp
+                        fontSize = 13.sp
                     ),
 
                     decorationBox = { innerTextField ->
+                        Box(
+                            contentAlignment = Alignment.CenterStart,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            if (searchQuery.isEmpty()) {
+                                Text(
+                                    text = "Cari pertanyaan...",
+                                    color = Color.White.copy(alpha = 0.65f),
+                                    fontSize = 13.sp
+                                )
+                            }
 
-                        if (searchQuery.isEmpty()) {
-                            Text(
-                                text = "Cari pertanyaan...",
-                                color = Color.White.copy(alpha = 0.65f),
-                                fontSize = 10.sp
-                            )
+                            innerTextField()
                         }
-
-                        innerTextField()
                     }
                 )
             }
@@ -426,7 +432,7 @@ fun HelpScreen(
                 ) {
 
                     Icon(
-                        imageVector = Icons.Default.MailOutline,
+                        imageVector = Icons.Rounded.MailOutline,
                         contentDescription = "Hubungi support",
                         tint = Color.White,
                         modifier = Modifier.size(19.dp)
@@ -444,7 +450,7 @@ fun HelpScreen(
                     Text(
                         text = "Masih ada pertanyaan?",
                         color = primaryTextColor,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
 
@@ -455,7 +461,7 @@ fun HelpScreen(
                     Text(
                         text = "Hubungi tim support kami",
                         color = secondaryTextColor,
-                        fontSize = 9.sp
+                        fontSize = 12.sp
                     )
                 }
 
@@ -479,7 +485,7 @@ fun HelpScreen(
                     Text(
                         text = "Hubungi",
                         color = Color.White,
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -523,7 +529,7 @@ private fun CategoryTitle(
     Text(
         text = text,
         color = color,
-        fontSize = 9.sp,
+        fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
 
         modifier = Modifier.padding(
@@ -597,7 +603,7 @@ private fun FAQItem(
             Text(
                 text = question,
                 color = primaryText,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
 
                 modifier = Modifier.weight(1f)
@@ -606,9 +612,9 @@ private fun FAQItem(
             Icon(
                 imageVector =
                     if (expanded) {
-                        Icons.Default.KeyboardArrowUp
+                        Icons.Rounded.KeyboardArrowUp
                     } else {
-                        Icons.Default.KeyboardArrowDown
+                        Icons.Rounded.KeyboardArrowDown
                     },
 
                 contentDescription =
@@ -635,7 +641,7 @@ private fun FAQItem(
             Text(
                 text = answer,
                 color = secondaryText,
-                fontSize = 9.sp,
+                fontSize = 12.sp,
                 lineHeight = 17.sp,
 
                 modifier = Modifier.padding(
