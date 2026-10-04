@@ -39,6 +39,10 @@ class ResetPasswordRequest(BaseModel):
     new_password: str = Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH)
 
 
+class LogoutRequest(BaseModel):
+    all_devices: bool = Field(default=False, description="true = keluarkan juga semua HP lain")
+
+
 class UpdateProfileRequest(BaseModel):
     full_name: Optional[str] = Field(default=None, max_length=100)
     username: Optional[str] = Field(default=None, min_length=3, max_length=50)
@@ -61,3 +65,10 @@ class AuthData(BaseModel):
     expires_in: int
     session_id: str
     user: UserOut
+
+
+class ForgotPasswordData(BaseModel):
+    email: EmailStr
+    # Hanya muncul bila RESET_TOKEN_IN_RESPONSE=true (khusus pengujian lokal)
+    reset_token: Optional[str] = None
+    expires_in: Optional[int] = None

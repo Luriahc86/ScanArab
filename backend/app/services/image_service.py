@@ -1,7 +1,24 @@
+# Utilitas citra. is_valid_image dipakai /recognize untuk menolak file rusak sebelum
+# dikirim ke service ML.
+#
+# [ML] preprocess_image (CLAHE + denoise) tidak lagi dipanggil backend, karena
+#      preprocessing harus sama persis dengan saat training dan itu ranah tim ML.
+#      Silakan salin ke service ML kalau cocok; kalau tidak dipakai, fungsi ini boleh dihapus.
+
 import cv2
 import numpy as np
 from PIL import Image
 import io
+
+
+def is_valid_image(image_bytes: bytes) -> bool:
+    try:
+        with Image.open(io.BytesIO(image_bytes)) as img:
+            img.verify()
+        return True
+    except Exception:
+        return False
+
 
 def preprocess_image(image_bytes: bytes, max_dim: int = 768) -> Image.Image:
     """

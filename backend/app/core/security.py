@@ -40,10 +40,17 @@ def password_stamp(password_changed_at: Optional[datetime]) -> Optional[str]:
     return password_changed_at.isoformat() if password_changed_at else None
 
 
-def create_access_token(user_id: int, password_changed_at: Optional[datetime] = None) -> str:
+def create_access_token(
+    user_id: int,
+    session_id: str,
+    password_changed_at: Optional[datetime] = None
+) -> str:
+    # "sid" mengikat token ke satu sesi perangkat, sehingga logout (mengakhiri sesi)
+    # langsung mematikan token itu tanpa perlu menunggu kedaluwarsa.
     now = datetime.utcnow()
     payload = {
         "sub": str(user_id),
+        "sid": session_id,
         "type": TOKEN_TYPE_ACCESS,
         "pct": password_stamp(password_changed_at),
         "iat": now,
@@ -61,7 +68,7 @@ def decode_access_token(token: str) -> Optional[dict]:
     if payload.get("type") != TOKEN_TYPE_ACCESS:
         return None
 
-    if payload.get("sub") is None:
+    if payload.get("sub") is None or payload.get("sid") is None:
         return None
 
     return payload

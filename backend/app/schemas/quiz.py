@@ -1,0 +1,66 @@
+# Skema Pydantic kuis kosakata: soal pilihan ganda yang dibuat dari kamus, jawaban yang
+# dikirim klien, hasil penilaian, dan ringkasan performa.
+
+from typing import Literal, Optional
+
+from pydantic import BaseModel, Field
+
+QuestionType = Literal["arabic_to_indonesian", "indonesian_to_arabic"]
+# [NEXT] "matching_image" (layar Matching Kata-Gambar) belum didukung karena kamus belum
+#        punya gambar per kata. Butuh keputusan tim: gambar diambil dari mana (aset di
+#        app Android, atau kolom image_url baru di vocab_cache).
+
+
+class QuizQuestionOut(BaseModel):
+    question_id: int = Field(description="Nomor urut soal dalam satu kuis (1, 2, 3, ...)")
+    word_id: int = Field(description="Kirim balik nilai ini saat submit jawaban")
+    question_type: QuestionType
+    prompt: str = Field(
+        description="Teks yang ditanyakan: tulisan Arab (arabic_to_indonesian) "
+                    "atau arti Indonesia (indonesian_to_arabic)",
+        examples=["كِتَابٌ"],
+    )
+    phonetic_transliteration: Optional[str] = Field(default=None, examples=["Kitābun"])
+    options: list[str] = Field(examples=[["Buku", "Pena", "Rumah", "Pintu"]])
+    correct_answer: str = Field(examples=["Buku"])
+
+
+class QuizOut(BaseModel):
+    questions: list[QuizQuestionOut]
+
+
+class QuizAnswerIn(BaseModel):
+    word_id: int
+    question_type: QuestionType
+    selected_answer: str = Field(min_length=1, max_length=255)
+
+
+class QuizSubmitRequest(BaseModel):
+    answers: list[QuizAnswerIn] = Field(min_length=1, max_length=50)
+
+
+class QuizAnswerResult(BaseModel):
+    word_id: int
+    question_type: QuestionType
+    selected_answer: str
+    correct_answer: str
+    is_correct: bool
+
+
+class QuizSubmitOut(BaseModel):
+    total: int
+    correct: int
+    score: int = Field(description="Nilai 0-100")
+    results: list[QuizAnswerResult]
+
+
+class QuizStats(BaseModel):
+    answered: int
+    correct: int
+    accuracy: int = Field(description="Persentase benar 0-100")
+
+
+class QuizSummaryOut(BaseModel):
+    overall: QuizStats
+    recent: QuizStats = Field(description="Performa dari 10 jawaban terakhir")
+    today: QuizStats = Field(description="Jawaban hari ini (zona waktu WIB)")

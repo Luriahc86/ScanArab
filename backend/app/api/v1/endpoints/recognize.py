@@ -1,80 +1,95 @@
-# Endpoint utama pengenalan teks Arab dari citra. Alurnya: preprocessing citra,
-# OCR, cek kamus vocab_cache sebelum memanggil terjemahan, lalu menyimpan hasilnya
-# ke scan_history dan usage_stats bila klien mengirimkan session_id yang valid.
+# Endpoint utama pengenalan teks Arab dari foto. Alurnya: validasi foto, kirim ke service
+# ML (OCR), cek kamus vocab_cache sebelum memanggil terjemahan, lalu menyimpan hasilnya
+# ke scan_history dan usage_stats bila pengirimnya dikenali (login atau session_id tamu).
+#
+#   HP --foto--> backend --foto--> service ML --teks Arab--> backend --JSON--> HP
+#
+# [FE] Kirim multipart/form-data:
+#        image               (wajib)  file JPG/PNG, maks MAX_UPLOAD_MB (bawaan 5 MB)
+#        enable_translation  (opsional, bawaan true)
+#        session_id          (khusus tamu; kalau login cukup header Authorization)
+#      Set timeout HTTP di Android minimal 40 detik, karena OCR di GPU bisa makan waktu.
+#      Error yang WAJIB ditangani agar layar Processing tidak berputar selamanya:
+#        400 INVALID_IMAGE, 413 IMAGE_TOO_LARGE, 422 NO_ARABIC_TEXT (minta foto ulang),
+#        503 OCR_UNAVAILABLE, 504 OCR_TIMEOUT (tawarkan coba lagi), 429 RATE_LIMITED.
+#      meta.ocr_mode == "mock" artinya hasil masih tiruan; boleh tampilkan label kecil
+#      "mode demo" supaya tester tidak bingung kenapa hasilnya selalu kata yang sama.
+#      data.translation bisa "" kalau terjemahan gagal; data.scan_id null kalau tidak
+#      tersimpan ke riwayat (tamu tanpa session_id).
 
 import time
-from datetime import datetime
-from typing import Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi.security import HTTPAuthorizationCredentials
 from loguru import logger
 from sqlalchemy.orm import Session as DBSession
 
+from app.api.deps import SCOPE_ERRORS, bearer_scheme, resolve_scope
 from app.core.config import settings
 from app.core.database import get_db
+from app.core.errors import AppError
 from app.core.limiter import limiter
-from app.crud import crud_history, crud_session, crud_stats, crud_vocabulary
-from app.schemas.recognize import RecognizeResponseData, StandardResponse
-from app.services.image_service import preprocess_image
+from app.crud import crud_history, crud_stats, crud_vocabulary
+from app.schemas.common import ApiResponse, error_responses
+from app.schemas.recognize import RecognizeResponseData
+from app.services.image_service import is_valid_image
 from app.services.ocr_service import ocr_service
 from app.services.translation_service import (
     TRANSLATION_UNAVAILABLE,
     translate_arabic_to_indonesian,
 )
+from app.utils.response import success_response
 
 router = APIRouter()
 
 
-@router.post("/recognize", response_model=StandardResponse)
+@router.post(
+    "/recognize",
+    response_model=ApiResponse[RecognizeResponseData],
+    summary="Scan foto: kenali teks Arab lalu terjemahkan",
+    responses=error_responses(
+        "INVALID_IMAGE", "IMAGE_TOO_LARGE", "NO_ARABIC_TEXT",
+        "OCR_UNAVAILABLE", "OCR_TIMEOUT", "RATE_LIMITED", *SCOPE_ERRORS,
+    ),
+)
 @limiter.limit(settings.RATE_LIMIT_RECOGNIZE)
 async def recognize_arabic_image(
     request: Request,
-    image: UploadFile = File(...),
-    session_id: Optional[str] = Form(None),
+    image: UploadFile = File(..., description="Foto JPG/PNG berisi tulisan Arab"),
+    session_id: str | None = Form(None, description="Khusus mode tamu"),
     enable_translation: bool = Form(True),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: DBSession = Depends(get_db)
 ):
     start_time = time.time()
 
-    if not (image.content_type or "").startswith("image/"):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Uploaded file must be an image."
-        )
+    scope = resolve_scope(db, credentials, session_id, required=False)
 
-    device_session = None
-    if session_id:
-        device_session = crud_session.get_active_session(db, session_id)
-        if device_session is None:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Session tidak ditemukan atau sudah kedaluwarsa."
-            )
+    if not (image.content_type or "").startswith("image/"):
+        raise AppError("INVALID_IMAGE")
 
     image_bytes = await image.read()
-    try:
-        processed_img = preprocess_image(image_bytes)
-    except Exception as e:
-        logger.warning(f"Preprocessing citra gagal ({len(image_bytes)} byte): {e}")
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Image preprocessing failed: {str(e)}"
-        )
+    max_bytes = settings.MAX_UPLOAD_MB * 1024 * 1024
+    if len(image_bytes) > max_bytes:
+        raise AppError("IMAGE_TOO_LARGE", message=f"Ukuran gambar maksimal {settings.MAX_UPLOAD_MB} MB.")
 
-    ocr_result = ocr_service.extract_text(processed_img)
+    if not is_valid_image(image_bytes):
+        logger.warning(f"File {len(image_bytes)} byte tidak bisa dibaca sebagai gambar")
+        raise AppError("INVALID_IMAGE")
 
-    if not ocr_result.get("harakat"):
+    ocr_result = await ocr_service.extract_text(
+        image_bytes, image.filename or "scan.jpg", image.content_type
+    )
+
+    harakat = ocr_result["harakat"]
+    if not harakat:
         logger.info("OCR tidak menemukan teks Arab pada citra yang dikirim")
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="No valid Arabic text detected in image."
-        )
+        raise AppError("NO_ARABIC_TEXT")
 
-    harakat = ocr_result.get("harakat", "")
-    word_raw = ocr_result.get("word_raw", "") or harakat
-    phonetic = ocr_result.get("phonetic", "")
-    part_of_speech = ocr_result.get("part_of_speech", "noun")
-    confidence = float(ocr_result.get("confidence", 0.9))
+    word_raw = ocr_result["word_raw"] or harakat
+    phonetic = ocr_result["phonetic"]
+    part_of_speech = ocr_result["part_of_speech"] or "noun"
+    confidence = ocr_result["confidence"]
 
     cached_vocab = crud_vocabulary.get_by_word(db, word_raw)
     source_cached = cached_vocab is not None
@@ -100,28 +115,31 @@ async def recognize_arabic_image(
                 part_of_speech=part_of_speech
             )
             is_new_word = True
+        else:
+            # [NEXT] Kata tanpa terjemahan tidak masuk kamus, sehingga riwayatnya tersimpan
+            #        dengan vocab = null. Kalau perlu tetap tampil di riwayat, scan_history
+            #        butuh kolom word_raw/harakat sendiri.
+            translation = ""
 
     latency_ms = int((time.time() - start_time) * 1000)
     scan_id = None
 
-    if device_session is not None:
+    if scope is not None:
         scan = crud_history.create_scan(
             db,
-            session_id=device_session.session_id,
+            session_id=scope.session.session_id,
             word_id=cached_vocab.word_id if cached_vocab else None,
             confidence=confidence,
             latency_ms=latency_ms
         )
         crud_stats.record_scan(db, latency_ms=latency_ms, is_new_word=is_new_word)
-        db.commit()
         scan_id = scan.id
-    else:
-        db.commit()
+    db.commit()
 
     logger.info(
         f"Scan selesai: kata={word_raw} cache={'hit' if source_cached else 'miss'} "
         f"baru={is_new_word} confidence={confidence} latency={latency_ms}ms "
-        f"tersimpan={scan_id is not None}"
+        f"tersimpan={scan_id is not None} mode={'mock' if ocr_service.is_mock else 'ml'}"
     )
 
     data = RecognizeResponseData(
@@ -135,15 +153,12 @@ async def recognize_arabic_image(
         scan_id=scan_id
     )
 
-    return StandardResponse(
-        status="success",
-        code=200,
-        message="Text recognized successfully",
-        data=data,
+    return success_response(
+        "Teks berhasil dikenali",
+        data.model_dump(),
         meta={
             "latency_ms": latency_ms,
-            "session_id": session_id,
             "saved": scan_id is not None,
-            "timestamp": datetime.utcnow().isoformat() + "Z"
+            "ocr_mode": "mock" if ocr_service.is_mock else "ml",
         }
     )

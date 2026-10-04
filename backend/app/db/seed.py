@@ -1,6 +1,7 @@
-# Pengisi data awal tabel vocab_cache dari berkas seed_vocabulary.json. Dijalankan dengan
-# "python -m app.db.seed" dan aman diulang: kata yang sudah ada hanya diperbarui artinya,
-# hit_count dan waktu cache pertamanya tetap dipertahankan.
+# Pengisi data awal tabel vocab_cache dari berkas seed_vocabulary.json. Berjalan otomatis
+# saat startup bila kamus masih kosong, atau manual dengan "python -m app.db.seed". Aman
+# diulang: kata yang sudah ada hanya diperbarui artinya, hit_count dan waktu cache
+# pertamanya tetap dipertahankan.
 
 import json
 from pathlib import Path
@@ -43,6 +44,19 @@ def seed_vocabulary() -> tuple[int, int]:
         db.close()
 
     return created, updated
+
+
+def seed_if_empty() -> None:
+    """Dipanggil saat startup agar kuis langsung bisa dipakai di database yang baru dibuat."""
+    db = SessionLocal()
+    try:
+        is_empty = db.query(VocabCache.word_id).first() is None
+    finally:
+        db.close()
+
+    if is_empty:
+        created, _ = seed_vocabulary()
+        logger.info(f"Kamus masih kosong, {created} kata awal dimasukkan dari {SEED_FILE.name}")
 
 
 if __name__ == "__main__":

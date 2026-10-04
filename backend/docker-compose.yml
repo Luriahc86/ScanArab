@@ -21,5 +21,21 @@ services:
       timeout: 5s
       retries: 10
 
+  # [ML] Kalau service ML dijalankan di VPS yang sama dengan backend, tambahkan di sini,
+  #      lalu isi ML_SERVICE_URL=http://localhost:8001 di .env backend. Port sengaja
+  #      hanya dibuka ke 127.0.0.1 supaya service ML tidak bisa diakses dari internet.
+  #      Kontrak endpoint /predict dan /health ada di app/services/ocr_service.py.
+  # ml:
+  #   build: ../ml            # folder project tim ML (Dockerfile disiapkan tim ML)
+  #   ports:
+  #     - "127.0.0.1:8001:8001"
+  #   environment:
+  #     ML_API_KEY: ${ML_API_KEY}
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - capabilities: [gpu]
+
 volumes:
   mufradatar_pgdata:

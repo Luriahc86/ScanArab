@@ -1,10 +1,12 @@
-# Operasi database untuk tabel sessions: membuat sesi perangkat baru
-# dan mengambil sesi yang masih berlaku berdasarkan UUID.
+# Operasi database untuk tabel sessions: membuat sesi perangkat baru, mengambil sesi
+# yang masih berlaku berdasarkan UUID, mengakhiri sesi, dan membuat filter "data milik
+# siapa" yang dipakai riwayat, kuis, dan statistik.
 
 import uuid
 from datetime import datetime, timedelta
 from typing import Optional
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session as DBSession
 
 from app.core.config import settings
@@ -59,3 +61,22 @@ def revoke_user_sessions(db: DBSession, user_id: int) -> int:
     )
     db.flush()
     return affected
+
+
+def revoke_session(db: DBSession, device_session: DeviceSession) -> DeviceSession:
+    device_session.expired_at = datetime.utcnow()
+    db.flush()
+    return device_session
+
+
+def owned_by(session_column, user_id: Optional[int], session_id):
+    """
+    Filter untuk tabel yang punya kolom session_id (scan_history, quiz_attempt).
+    User yang login melihat data dari SEMUA sesinya (semua HP, termasuk sesi yang sudah
+    logout); tamu hanya melihat data sesi miliknya sendiri.
+    """
+    if user_id is not None:
+        return session_column.in_(
+            select(DeviceSession.session_id).where(DeviceSession.user_id == user_id)
+        )
+    return session_column == session_id
