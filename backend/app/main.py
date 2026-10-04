@@ -1,6 +1,7 @@
-# Titik masuk aplikasi FastAPI: menyiapkan logging, memasang CORS dan pembatas laju,
-# menyiapkan tabel database serta memuat model OCR saat startup, lalu mendaftarkan
-# seluruh router versi 1. Setiap permintaan yang masuk diberi nomor penelusuran sendiri.
+# Titik masuk aplikasi FastAPI: menyiapkan logging, memasang CORS, pembatas laju, dan
+# penanganan error terpusat, menyiapkan tabel database (plus kamus awal bila masih kosong)
+# saat startup, lalu mendaftarkan seluruh router versi 1. Setiap permintaan yang masuk
+# diberi nomor penelusuran sendiri.
 
 import time
 import uuid
@@ -9,15 +10,16 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
-from slowapi import _rate_limit_exceeded_handler
-from slowapi.errors import RateLimitExceeded
 
 from app.api.v1.api import api_router
+from app.core.api_docs import build_description
 from app.core.config import settings
+from app.core.errors import register_error_handlers
 from app.core.limiter import limiter
 from app.core.logging import setup_logging
 from app.db.init_db import init_db
-from app.services.ocr_service import ocr_service
+from app.db.seed import seed_if_empty
+from app.services.ocr_service import MOCK_WARNING, ocr_service
 
 setup_logging()
 
@@ -37,10 +39,14 @@ async def lifespan(app: FastAPI):
 
     try:
         init_db()
+        seed_if_empty()
     except Exception as e:
         logger.error(f"Database belum siap: {e}. Endpoint yang memakai database akan gagal.")
 
-    ocr_service.load_model()
+    if ocr_service.is_mock:
+        logger.warning(MOCK_WARNING)
+    else:
+        logger.info(f"OCR memakai service ML di {settings.ML_SERVICE_URL}")
 
     logger.info("Aplikasi siap menerima permintaan")
     yield
@@ -49,6 +55,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
+    version="1.0.0",
+    description=build_description(),
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
     docs_url="/docs",
     redoc_url="/redoc",
@@ -56,7 +64,7 @@ app = FastAPI(
 )
 
 app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+register_error_handlers(app)
 
 app.add_middleware(
     CORSMiddleware,

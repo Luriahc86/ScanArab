@@ -1,23 +1,17 @@
-# Skema Pydantic untuk hasil pengenalan teks Arab dari citra beserta
-# bungkus respons standar yang dipakai endpoint /recognize.
+# Skema Pydantic untuk hasil pengenalan teks Arab dari foto (endpoint /recognize).
+# Bungkus respons standarnya memakai ApiResponse di app/schemas/common.py.
 
-from pydantic import BaseModel
+from typing import Optional
+
+from pydantic import BaseModel, Field
 
 
 class RecognizeResponseData(BaseModel):
-    word_raw: str
-    harakat: str
-    translation: str
-    part_of_speech: str
-    phonetic_transliteration: str
-    confidence_score: float
-    source_cached: bool = False
-    scan_id: int | None = None
-
-
-class StandardResponse(BaseModel):
-    status: str
-    code: int
-    message: str
-    data: RecognizeResponseData
-    meta: dict
+    word_raw: str = Field(description="Tulisan Arab tanpa harakat", examples=["كتاب"])
+    harakat: str = Field(description="Tulisan Arab lengkap dengan harakat", examples=["كِتَابٌ"])
+    translation: str = Field(description="Arti dalam bahasa Indonesia; \"\" kalau gagal", examples=["Buku"])
+    part_of_speech: str = Field(examples=["noun"])
+    phonetic_transliteration: str = Field(examples=["Kitābun"])
+    confidence_score: float = Field(description="Tingkat keyakinan OCR 0.0 - 1.0", examples=[0.92])
+    source_cached: bool = Field(default=False, description="true = arti diambil dari kamus server")
+    scan_id: Optional[int] = Field(default=None, description="id riwayat; null kalau tidak disimpan")

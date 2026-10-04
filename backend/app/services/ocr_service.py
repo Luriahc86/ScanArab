@@ -1,111 +1,123 @@
-# Pembungkus model OCR Qari. Selama berkas GGUF belum tersedia, layanan ini jatuh ke mode
-# tiruan yang selalu mengembalikan kata yang sama; keadaan itu dicatat sebagai peringatan
-# keras agar tidak ada yang mengira pengenalan teks sudah benar-benar bekerja.
+# Klien ke service ML (OCR teks Arab). Model dibuat sendiri oleh tim ML dan berjalan
+# sebagai server terpisah (butuh GPU); backend hanya meneruskan foto dan membaca hasilnya.
+# Selama ML_SERVICE_URL kosong, layanan ini berjalan dalam mode tiruan (mock) yang
+# mengembalikan kata acak dari kamus contoh, dan keadaan itu dilaporkan di /health.
+#
+# ============================ KONTRAK BACKEND <-> ML ============================
+# [ML] Service ML wajib menyediakan 2 endpoint berikut.
+#
+#  1) POST {ML_SERVICE_URL}/predict
+#     Request : multipart/form-data, field "image" = file foto asli dari HP (JPG/PNG,
+#               maks MAX_UPLOAD_MB). Backend TIDAK melakukan preprocessing; resize,
+#               grayscale, dsb. dilakukan di sisi ML agar sama persis dengan saat training.
+#     Header  : "X-API-Key: <ML_API_KEY>" bila ML_API_KEY diisi (wajib dicek kalau service
+#               ML bisa diakses dari internet, misal VPS GPU terpisah).
+#     Respons 200 (JSON):
+#       {
+#         "harakat": "كِتَابٌ",          # WAJIB. Teks Arab lengkap dengan harakat.
+#                                       #        String kosong "" = tidak ada teks Arab.
+#         "confidence": 0.93,           # WAJIB. 0.0 - 1.0
+#         "word_raw": "كتاب",           # opsional, tanpa harakat (kalau tidak ada,
+#                                       #          backend membuang harakat sendiri)
+#         "phonetic": "kitābun",        # opsional, transliterasi latin
+#         "part_of_speech": "noun"      # opsional
+#       }
+#     Kalau gagal, balas status selain 200 (misal 500). Backend akan meneruskannya ke HP
+#     sebagai 503 OCR_UNAVAILABLE. Jawaban lebih lama dari ML_TIMEOUT_SECONDS dianggap
+#     gagal dan diteruskan sebagai 504 OCR_TIMEOUT.
+#
+#  2) GET {ML_SERVICE_URL}/health
+#     Balas 200 bila model sudah dimuat dan siap. Dipakai GET /api/v1/health backend.
+#
+# [ML] Untuk mencoba tanpa backend:  curl -F "image=@foto.jpg" http://<host>:8001/predict
+# [NEXT] Kalau model hanya mengenali satu kata per foto, kontrak ini cukup. Kalau nanti
+#        bisa banyak kata sekaligus, ubah respons jadi list dan sesuaikan /recognize.
+# ================================================================================
 
-import re
-import json
-from typing import Dict, Any
+import random
+from typing import Any, Dict
+
+import httpx
 from loguru import logger
-from PIL import Image
+
 from app.core.config import settings
+from app.core.errors import AppError
+from app.utils.arabic_text import strip_harakat
 
 MOCK_WARNING = (
-    "MODE TIRUAN AKTIF: model OCR tidak dimuat, setiap scan akan mengembalikan kata yang "
-    "sama. Hasil pengenalan TIDAK NYATA."
+    "MODE TIRUAN AKTIF: ML_SERVICE_URL kosong, setiap scan mengembalikan kata acak dari "
+    "kamus contoh. Hasil pengenalan TIDAK NYATA."
 )
 
-class QariOcrService:
-    def __init__(self):
-        self.model = None
-        # Lazy loading model saat pertama kali request atau saat explicitly diinisialisasi
-        self._is_loaded = False
+# Semua kata ini ada di seed_vocabulary.json, jadi hasil mock selalu punya terjemahan.
+_MOCK_RESULTS = [
+    {"harakat": "كِتَابٌ", "phonetic": "Kitābun"},
+    {"harakat": "قَلَمٌ", "phonetic": "Qalamun"},
+    {"harakat": "بَيْتٌ", "phonetic": "Baytun"},
+    {"harakat": "مَاءٌ", "phonetic": "Mā'un"},
+    {"harakat": "بَابٌ", "phonetic": "Bābun"},
+]
 
+
+class OcrService:
     @property
     def is_mock(self) -> bool:
-        return not self._is_loaded or self.model is None
+        return not settings.ML_SERVICE_URL
 
-    def load_model(self):
-        """Inisialisasi llama-cpp-python jika model file tersedia"""
-        if self._is_loaded:
-            return
+    def _headers(self) -> dict[str, str]:
+        return {"X-API-Key": settings.ML_API_KEY} if settings.ML_API_KEY else {}
+
+    async def extract_text(self, image_bytes: bytes, filename: str, content_type: str) -> Dict[str, Any]:
+        if self.is_mock:
+            picked = random.choice(_MOCK_RESULTS)
+            return self._normalize({**picked, "part_of_speech": "noun", "confidence": 0.95})
+
+        url = f"{settings.ML_SERVICE_URL}/predict"
         try:
-            from llama_cpp import Llama
-            self.model = Llama(
-                model_path=settings.MODEL_PATH,
-                n_ctx=settings.MODEL_CONTEXT_SIZE,
-                n_threads=settings.MODEL_THREADS,
-                verbose=False
-            )
-            self._is_loaded = True
-            logger.success(f"Model OCR dimuat dari {settings.MODEL_PATH}")
-        except Exception as e:
-            logger.error(f"Model OCR gagal dimuat dari {settings.MODEL_PATH}: {e}")
-            logger.warning(MOCK_WARNING)
-
-    def extract_text(self, pil_image: Image.Image) -> Dict[str, Any]:
-        """Ekstrak teks Arab dari citra input"""
-        if not self._is_loaded or self.model is None:
-            # Mock default output untuk testing & development jika model GGUF belum diunduh
-            return {
-                "word_raw": "كتاب",
-                "harakat": "كِتَابٌ",
-                "phonetic": "kitābun",
-                "part_of_speech": "noun",
-                "confidence": 0.95
-            }
-
-        messages = [
-            {
-                "role": "system",
-                "content": (
-                    "You are an expert Arabic OCR engine. Output ONLY valid JSON containing: "
-                    "'word_raw', 'harakat', 'phonetic', 'part_of_speech', 'confidence'."
+            async with httpx.AsyncClient(timeout=settings.ML_TIMEOUT_SECONDS) as client:
+                res = await client.post(
+                    url,
+                    files={"image": (filename, image_bytes, content_type)},
+                    headers=self._headers(),
                 )
-            },
-            {
-                "role": "user",
-                "content": "Extract and transcribe the Arabic text in this image with full diacritics/harakat."
-            }
-        ]
+        except httpx.TimeoutException:
+            logger.error(f"Service ML tidak menjawab dalam {settings.ML_TIMEOUT_SECONDS} detik")
+            raise AppError("OCR_TIMEOUT")
+        except httpx.HTTPError as e:
+            logger.error(f"Service ML tidak bisa dihubungi ({type(e).__name__}): {e}")
+            raise AppError("OCR_UNAVAILABLE")
 
-        response = self.model.create_chat_completion(
-            messages=messages,
-            temperature=0.1,
-            max_tokens=256
-        )
-        raw_output = response["choices"][0]["message"]["content"].strip()
-        return self._parse_output(raw_output)
+        if res.status_code != 200:
+            logger.error(f"Service ML membalas {res.status_code}: {res.text[:200]}")
+            raise AppError("OCR_UNAVAILABLE")
 
-    def _parse_output(self, raw: str) -> Dict[str, Any]:
-        cleaned = re.sub(r'```(?:json)?', '', raw).strip('` \n')
         try:
-            data = json.loads(cleaned)
-            if "harakat" in data:
-                return data
-        except Exception as e:
-            logger.warning(f"Jawaban model bukan JSON yang sah ({e}), memakai penyaring regex")
+            return self._normalize(res.json())
+        except (ValueError, TypeError, KeyError) as e:
+            logger.error(f"Respons service ML tidak sesuai kontrak ({e}): {res.text[:200]}")
+            raise AppError("OCR_UNAVAILABLE")
 
-        # Fallback regex
-        arabic_pattern = r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+'
-        matches = re.findall(arabic_pattern, raw)
-        if matches:
-            harakat = matches[0]
-            word_raw = re.sub(r'[\u064B-\u065F\u0670]', '', harakat)
-            return {
-                "word_raw": word_raw,
-                "harakat": harakat,
-                "phonetic": "",
-                "part_of_speech": "noun",
-                "confidence": 0.85
-            }
-
+    @staticmethod
+    def _normalize(raw: Dict[str, Any]) -> Dict[str, Any]:
+        harakat = str(raw["harakat"]).strip()
         return {
-            "word_raw": "",
-            "harakat": "",
-            "phonetic": "",
-            "part_of_speech": "",
-            "confidence": 0.0
+            "harakat": harakat,
+            "word_raw": str(raw.get("word_raw") or strip_harakat(harakat)).strip(),
+            "phonetic": raw.get("phonetic") or "",
+            "part_of_speech": raw.get("part_of_speech") or "",
+            "confidence": float(raw["confidence"]),
         }
 
-ocr_service = QariOcrService()
+    async def check_health(self) -> str:
+        """'mock', 'ready', atau 'unavailable'."""
+        if self.is_mock:
+            return "mock"
+        try:
+            async with httpx.AsyncClient(timeout=3.0) as client:
+                res = await client.get(f"{settings.ML_SERVICE_URL}/health", headers=self._headers())
+            return "ready" if res.status_code == 200 else "unavailable"
+        except httpx.HTTPError:
+            return "unavailable"
 
+
+ocr_service = OcrService()

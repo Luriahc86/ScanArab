@@ -2,7 +2,17 @@
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import auth, health, history, quiz, recognize, session, translate
+from app.api.v1.endpoints import (
+    auth,
+    health,
+    history,
+    quiz,
+    recognize,
+    session,
+    stats,
+    translate,
+    vocabulary,
+)
 
 api_router = APIRouter()
 
@@ -12,4 +22,7 @@ api_router.include_router(session.router, tags=["Session"])
 api_router.include_router(recognize.router, tags=["OCR & Recognition"])
 api_router.include_router(translate.router, tags=["Translation"])
 api_router.include_router(history.router, tags=["History"])
+api_router.include_router(vocabulary.router, tags=["Vocabulary"])
 api_router.include_router(quiz.router, tags=["Quiz"])
+api_router.include_router(stats.router, tags=["Statistics"])
+# [NEXT] bookmark.router didaftarkan di sini setelah fiturnya diputuskan (lihat endpoints/bookmark.py).

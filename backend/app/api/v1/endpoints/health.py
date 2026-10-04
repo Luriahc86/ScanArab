@@ -1,15 +1,34 @@
 # Endpoint pemeriksaan kesehatan layanan. Statusnya dilaporkan apa adanya, termasuk
-# ketika mesin OCR masih berjalan dalam mode tiruan, agar keadaan itu tidak tersembunyi.
+# ketika OCR masih berjalan dalam mode tiruan, agar keadaan itu tidak tersembunyi.
+#
+# [FE] Boleh dipanggil saat splash screen. status "degraded" bukan berarti app tidak bisa
+#      dipakai: cek services.ocr_engine; kalau "unavailable", nonaktifkan tombol scan
+#      sementara, fitur lain (riwayat, kuis, statistik) tetap jalan selama database "ready".
 
 import time
+
 from fastapi import APIRouter
+from pydantic import BaseModel
+from sqlalchemy import text
 
 from app.core.database import engine
 from app.services.ocr_service import ocr_service
-from sqlalchemy import text
 
 router = APIRouter()
 start_time = time.time()
+
+
+class HealthServices(BaseModel):
+    api: str
+    database: str
+    ocr_engine: str
+    translation_service: str
+
+
+class HealthOut(BaseModel):
+    status: str
+    uptime_seconds: int
+    services: HealthServices
 
 
 def _database_status() -> str:
@@ -21,10 +40,15 @@ def _database_status() -> str:
         return "unavailable"
 
 
-@router.get("/health")
+@router.get(
+    "/health",
+    response_model=HealthOut,
+    summary="Cek status server, database, dan service ML",
+    description="ocr_engine: ready | mock | unavailable. database: ready | unavailable.",
+)
 async def health_check():
     uptime = int(time.time() - start_time)
-    ocr_status = "mock" if ocr_service.is_mock else "ready"
+    ocr_status = await ocr_service.check_health()
     database_status = _database_status()
     healthy = database_status == "ready" and ocr_status == "ready"
 

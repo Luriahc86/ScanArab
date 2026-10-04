@@ -15,10 +15,14 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "MufradatAR Backend"
     API_V1_STR: str = "/api/v1"
 
-    # OCR Model config
-    MODEL_PATH: str = os.getenv("MODEL_PATH", "models/Qari-OCR-v0.3-VL-2B-Instruct-Q2_K.gguf")
-    MODEL_THREADS: int = int(os.getenv("MODEL_THREADS", "4"))
-    MODEL_CONTEXT_SIZE: int = int(os.getenv("MODEL_CONTEXT_SIZE", "2048"))
+    # Service ML (OCR). Kosong = mode tiruan (mock), lihat app/services/ocr_service.py.
+    ML_SERVICE_URL: str = os.getenv("ML_SERVICE_URL", "").rstrip("/")
+    ML_API_KEY: str = os.getenv("ML_API_KEY", "")
+    ML_TIMEOUT_SECONDS: float = float(os.getenv("ML_TIMEOUT_SECONDS", "30"))
+    MAX_UPLOAD_MB: int = int(os.getenv("MAX_UPLOAD_MB", "5"))
+
+    # Zona waktu untuk pengelompokan statistik harian/mingguan (WIB = 7).
+    TIMEZONE_OFFSET_HOURS: int = int(os.getenv("TIMEZONE_OFFSET_HOURS", "7"))
 
     # Translation
     HF_API_TOKEN: str = os.getenv("HF_API_TOKEN", "")
@@ -43,6 +47,7 @@ class Settings(BaseSettings):
     RATE_LIMIT_FORGOT_PASSWORD: str = os.getenv("RATE_LIMIT_FORGOT_PASSWORD", "3/minute")
     RATE_LIMIT_RESET_PASSWORD: str = os.getenv("RATE_LIMIT_RESET_PASSWORD", "5/minute")
     RATE_LIMIT_RECOGNIZE: str = os.getenv("RATE_LIMIT_RECOGNIZE", "20/minute")
+    RATE_LIMIT_TRANSLATE: str = os.getenv("RATE_LIMIT_TRANSLATE", "30/minute")
 
     # Logging
     LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO").upper()
