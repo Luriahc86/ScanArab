@@ -76,6 +76,12 @@ fun ProfileScreen(
     darkTheme: Boolean,
     onDarkThemeChange: (Boolean) -> Unit,
 
+    // Data dari GET /auth/me dan GET /stats/me. null = belum tersedia.
+    fullName: String = "Ahmad Fauzi",
+    email: String = "ahmad.fauzi@university.ac.id",
+    vocabCount: Int? = 36,
+    quizCompleted: Int? = 8,
+
     onHomeClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
     onTakePhotoClick: () -> Unit = {},
@@ -129,7 +135,12 @@ fun ProfileScreen(
         // HEADER
         // =====================================================
 
-        ProfileHeader()
+        ProfileHeader(
+            fullName = fullName,
+            email = email,
+            vocabCount = vocabCount,
+            quizCompleted = quizCompleted
+        )
 
         // =====================================================
         // CONTENT
@@ -403,7 +414,18 @@ fun ProfileScreen(
 // =============================================================
 
 @Composable
-private fun ProfileHeader() {
+private fun ProfileHeader(
+    fullName: String,
+    email: String,
+    vocabCount: Int?,
+    quizCompleted: Int?
+) {
+
+    val initials = fullName
+        .split(" ")
+        .filter { it.isNotBlank() }
+        .take(2)
+        .joinToString("") { it.first().uppercase() }
 
     Box(
         modifier = Modifier
@@ -439,7 +461,7 @@ private fun ProfileHeader() {
 
                 Text(
                     fontFamily = Baloo2,
-                    text = "AF",
+                    text = initials,
                     color = ProfileGreen,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold
@@ -452,7 +474,7 @@ private fun ProfileHeader() {
 
             Text(
                 fontFamily = Baloo2,
-                text = "Ahmad Fauzi",
+                text = fullName,
                 color = Color.White,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
@@ -463,7 +485,7 @@ private fun ProfileHeader() {
             )
 
             Text(
-                text = "ahmad.fauzi@university.ac.id",
+                text = email,
                 color = Color.White.copy(alpha = 0.82f),
                 fontSize = 12.sp
             )
@@ -491,7 +513,7 @@ private fun ProfileHeader() {
 
                 ProfileStat(
                     modifier = Modifier.weight(1f),
-                    value = "36",
+                    value = vocabCount?.toString() ?: "-",
                     label = "Kosa Kata"
                 )
 
@@ -506,7 +528,7 @@ private fun ProfileHeader() {
 
                 ProfileStat(
                     modifier = Modifier.weight(1f),
-                    value = "8",
+                    value = quizCompleted?.toString() ?: "-",
                     label = "Quiz Selesai"
                 )
             }

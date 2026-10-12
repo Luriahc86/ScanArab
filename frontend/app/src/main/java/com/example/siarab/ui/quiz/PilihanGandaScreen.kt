@@ -50,16 +50,23 @@ fun PilihanGandaScreen(
     onHistoryClick: () -> Unit,
     onTakePhotoClick: () -> Unit,
     onQuizClick: () -> Unit,
-    onProfileClick: () -> Unit
+    onProfileClick: () -> Unit,
+
+    // Soal dari GET /quiz/vocab. Setiap daftar baru = kuis baru.
+    questionBank: List<PilihanGandaQuestion> = pilihanGandaBank,
+    onAnswerSelected: (PilihanGandaQuestion, String) -> Unit = { _, _ -> },
+    onQuizFinished: () -> Unit = {},
+    // null = ulangi dengan mengacak bank soal lokal.
+    onRetryClick: (() -> Unit)? = null
 ) {
 
     // =========================================================
     // BANK SOAL RANDOM
     // =========================================================
 
-    var quizQuestions by remember {
+    var quizQuestions by remember(questionBank) {
         mutableStateOf(
-            pilihanGandaBank
+            questionBank
                 .shuffled()
                 .take(10)
                 .map { question ->
@@ -70,23 +77,23 @@ fun PilihanGandaScreen(
         )
     }
 
-    var currentQuestion by remember {
+    var currentQuestion by remember(questionBank) {
         mutableIntStateOf(0)
     }
 
-    var selectedAnswer by remember {
+    var selectedAnswer by remember(questionBank) {
         mutableStateOf<String?>(null)
     }
 
-    var correctCount by remember {
+    var correctCount by remember(questionBank) {
         mutableIntStateOf(0)
     }
 
-    var wrongCount by remember {
+    var wrongCount by remember(questionBank) {
         mutableIntStateOf(0)
     }
 
-    var finished by remember {
+    var finished by remember(questionBank) {
         mutableStateOf(false)
     }
 
@@ -179,23 +186,31 @@ fun PilihanGandaScreen(
                     totalQuestions = quizQuestions.size,
                     onRetry = {
 
-                        // Ambil 10 soal baru
-                        quizQuestions =
-                            pilihanGandaBank
-                                .shuffled()
-                                .take(10)
-                                .map { question ->
-                                    question.copy(
-                                        options =
-                                            question.options.shuffled()
-                                    )
-                                }
+                        if (onRetryClick != null) {
 
-                        currentQuestion = 0
-                        selectedAnswer = null
-                        correctCount = 0
-                        wrongCount = 0
-                        finished = false
+                            // Soal baru diambil dari backend.
+                            onRetryClick()
+
+                        } else {
+
+                            // Ambil 10 soal baru
+                            quizQuestions =
+                                questionBank
+                                    .shuffled()
+                                    .take(10)
+                                    .map { question ->
+                                        question.copy(
+                                            options =
+                                                question.options.shuffled()
+                                        )
+                                    }
+
+                            currentQuestion = 0
+                            selectedAnswer = null
+                            correctCount = 0
+                            wrongCount = 0
+                            finished = false
+                        }
                     },
                     onBackToQuiz = onBackClick
                 )
@@ -468,6 +483,11 @@ fun PilihanGandaScreen(
                                     selectedAnswer =
                                         answer
 
+                                    onAnswerSelected(
+                                        question,
+                                        answer
+                                    )
+
                                     if (
                                         answer ==
                                         question.correctAnswer
@@ -646,6 +666,7 @@ fun PilihanGandaScreen(
                                     } else {
 
                                         finished = true
+                                        onQuizFinished()
                                     }
                                 },
                             contentAlignment =

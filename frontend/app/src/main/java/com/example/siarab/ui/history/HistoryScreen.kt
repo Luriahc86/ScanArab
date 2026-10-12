@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
@@ -36,6 +36,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -123,24 +124,30 @@ private val sampleHistory = listOf(
 fun HistoryScreen(
     darkTheme: Boolean,
     onTakePhotoClick: () -> Unit,
-    onHistoryItemClick: () -> Unit,
+    onHistoryItemClick: (id: Int) -> Unit,
     onHomeClick: () -> Unit,
     onHistoryClick: () -> Unit,
     onQuizClick: () -> Unit,
     onProfileClick: () -> Unit,
     onBackClick: () -> Unit = {},
-    onPlayClick: () -> Unit = {}
+    onPlayClick: () -> Unit = {},
+
+    // Data dari GET /history. Kalau onSearchChange diisi, pencarian
+    // dilakukan backend (?search=) dan tidak difilter lagi di sini.
+    historyItems: List<HistoryItem> = sampleHistory,
+    onSearchChange: ((String) -> Unit)? = null,
+    onLoadMore: () -> Unit = {}
 ) {
 
     var searchQuery by remember {
         mutableStateOf("")
     }
 
-    val filteredHistory = remember(searchQuery) {
-        if (searchQuery.isBlank()) {
-            sampleHistory
+    val filteredHistory = remember(searchQuery, historyItems) {
+        if (searchQuery.isBlank() || onSearchChange != null) {
+            historyItems
         } else {
-            sampleHistory.filter { item ->
+            historyItems.filter { item ->
                 item.arabicText.contains(
                     searchQuery,
                     ignoreCase = true
@@ -227,6 +234,7 @@ fun HistoryScreen(
             searchQuery = searchQuery,
             onSearchChange = {
                 searchQuery = it
+                onSearchChange?.invoke(it)
             },
             primaryTextColor = primaryTextColor,
             secondaryTextColor = secondaryTextColor,
@@ -266,10 +274,17 @@ fun HistoryScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
 
-                    items(
+                    itemsIndexed(
                         items = filteredHistory,
-                        key = { it.id }
-                    ) { item ->
+                        key = { _, item -> item.id }
+                    ) { index, item ->
+
+                        // Muat halaman berikutnya saat item terakhir tampil.
+                        if (index == filteredHistory.lastIndex) {
+                            LaunchedEffect(filteredHistory.size) {
+                                onLoadMore()
+                            }
+                        }
 
                         HistoryCard(
                             item = item,
@@ -282,7 +297,7 @@ fun HistoryScreen(
                             buttonBackground = surfaceVariantColor,
                             arrowColor = tealColor,
                             onClick = {
-                                onHistoryItemClick()
+                                onHistoryItemClick(item.id)
                             }
                         )
                     }

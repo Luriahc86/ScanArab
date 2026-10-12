@@ -72,7 +72,24 @@ fun StatisticsScreen(
     onHistoryClick: () -> Unit,
     onTakePhotoClick: () -> Unit,
     onQuizClick: () -> Unit,
-    onProfileClick: () -> Unit
+    onProfileClick: () -> Unit,
+
+    // Data dari GET /stats/me. null = belum tersedia dari backend.
+    periodLabel: String = "Minggu ini · Sep 2026",
+    vocabCount: Int? = 36,
+    totalScans: Int? = 52,
+    quizCompleted: Int? = 8,
+    quizAccuracy: Int? = 76,
+    weeklyScans: List<Pair<String, Int>> = listOf(
+        "Sen" to 4,
+        "Sel" to 7,
+        "Rab" to 3,
+        "Kam" to 9,
+        "Jum" to 5,
+        "Sab" to 2,
+        "Min" to 6
+    ),
+    weeklyUniqueWords: Int? = 36
 ) {
 
     // =========================================================
@@ -177,7 +194,7 @@ fun StatisticsScreen(
                     )
 
                     Text(
-                        text = "Minggu ini · Sep 2026",
+                        text = periodLabel,
                         color = Color.White.copy(alpha = 0.78f),
                         fontSize = 13.sp
                     )
@@ -212,7 +229,7 @@ fun StatisticsScreen(
 
                 StatisticCard(
                     modifier = Modifier.weight(1f),
-                    number = "36",
+                    number = vocabCount?.toString() ?: "-",
                     title = "Kosa Kata",
                     subtitle = "dipelajari",
                     numberColor = Teal,
@@ -229,7 +246,7 @@ fun StatisticsScreen(
 
                 StatisticCard(
                     modifier = Modifier.weight(1f),
-                    number = "52",
+                    number = totalScans?.toString() ?: "-",
                     title = "Total Scan",
                     subtitle = "dilakukan",
                     numberColor = BlueNumber,
@@ -260,7 +277,7 @@ fun StatisticsScreen(
 
                 StatisticCard(
                     modifier = Modifier.weight(1f),
-                    number = "8",
+                    number = quizCompleted?.toString() ?: "-",
                     title = "Quiz",
                     subtitle = "diselesaikan",
                     numberColor = RedNumber,
@@ -277,7 +294,7 @@ fun StatisticsScreen(
 
                 StatisticCard(
                     modifier = Modifier.weight(1f),
-                    number = "76%",
+                    number = quizAccuracy?.let { "$it%" } ?: "-",
                     title = "Rata-rata",
                     subtitle = "skor quiz",
                     numberColor = YellowNumber,
@@ -307,7 +324,9 @@ fun StatisticsScreen(
                 textSecondary = textSecondary,
                 borderColor = borderColor,
                 progressBackground = progressBackground,
-                darkTheme = darkTheme
+                darkTheme = darkTheme,
+                days = weeklyScans,
+                weeklyUniqueWords = weeklyUniqueWords
             )
         }
 
@@ -429,20 +448,13 @@ private fun WeeklyActivityCard(
     textSecondary: Color,
     borderColor: Color,
     progressBackground: Color,
-    darkTheme: Boolean
+    darkTheme: Boolean,
+    days: List<Pair<String, Int>>,
+    weeklyUniqueWords: Int?
 ) {
 
-    val days = listOf(
-        "Sen" to 4,
-        "Sel" to 7,
-        "Rab" to 3,
-        "Kam" to 9,
-        "Jum" to 5,
-        "Sab" to 2,
-        "Min" to 6
-    )
-
-    val maxValue = 9
+    // Minimal 1 supaya tidak membagi dengan nol saat belum ada scan.
+    val maxValue = (days.maxOfOrNull { it.second } ?: 0).coerceAtLeast(1)
     val maxBarHeight = 50.dp
 
     Column(
@@ -643,7 +655,7 @@ private fun WeeklyActivityCard(
             )
 
             Text(
-                text = "36 kata",
+                text = "${weeklyUniqueWords ?: "-"} kata",
                 color = Teal,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold

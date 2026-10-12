@@ -74,6 +74,13 @@ fun EditProfileScreen(
     onSaveClick: (String, String) -> Unit,
     onChangePhotoClick: () -> Unit = {},
 
+    // Data dari GET /auth/me.
+    initialName: String = "Ahmad Fauzi",
+    initialEmail: String = "ahmad.fauzi@university.ac.id",
+    // Backend (PUT /auth/profile) belum bisa mengubah email.
+    emailEditable: Boolean = true,
+    isLoading: Boolean = false,
+
     onHomeClick: () -> Unit,
     onHistoryClick: () -> Unit,
     onTakePhotoClick: () -> Unit,
@@ -81,12 +88,12 @@ fun EditProfileScreen(
     onProfileClick: () -> Unit
 ) {
 
-    var name by remember {
-        mutableStateOf("Ahmad Fauzi")
+    var name by remember(initialName) {
+        mutableStateOf(initialName)
     }
 
-    var email by remember {
-        mutableStateOf("ahmad.fauzi@university.ac.id")
+    var email by remember(initialEmail) {
+        mutableStateOf(initialEmail)
     }
 
     // =========================================================
@@ -231,7 +238,7 @@ fun EditProfileScreen(
 
                     Text(
                         fontFamily = Baloo2,
-                        text = "A",
+                        text = name.trim().firstOrNull()?.uppercase() ?: "",
                         color = Color.White,
                         fontSize = 30.sp,
                         fontWeight = FontWeight.Bold
@@ -383,6 +390,8 @@ fun EditProfileScreen(
                         email = it
                     },
 
+                    readOnly = !emailEditable,
+
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(46.dp),
@@ -433,6 +442,8 @@ fun EditProfileScreen(
                         email
                     )
                 },
+
+                enabled = !isLoading,
 
                 modifier = Modifier
                     .fillMaxWidth()

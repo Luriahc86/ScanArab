@@ -55,6 +55,11 @@ import com.example.siarab.ui.theme.SunnyYellow
 fun HomeScreen(
     darkTheme: Boolean,
     userName: String = "Ahmad Fauzi",
+    // Data dari GET /stats/me. null = belum tersedia dari backend.
+    learnedWords: Int? = 24,
+    quizCompleted: Int? = 3,
+    weeklyScans: List<Int> = listOf(4, 7, 2, 9, 12, 1, 3),
+    todayIndex: Int = 4,
     onScanClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
     onQuizClick: () -> Unit = {},
@@ -189,7 +194,13 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            LearningSummaryCard(colors = colors)
+            LearningSummaryCard(
+                colors = colors,
+                learnedWords = learnedWords,
+                quizCompleted = quizCompleted,
+                weeklyScans = weeklyScans,
+                todayIndex = todayIndex
+            )
         }
 
         // =====================================================
@@ -443,8 +454,14 @@ private fun FeatureShortcut(
 
 @Composable
 private fun LearningSummaryCard(
-    colors: ScanArabColors
+    colors: ScanArabColors,
+    learnedWords: Int?,
+    quizCompleted: Int?,
+    weeklyScans: List<Int>,
+    todayIndex: Int
 ) {
+
+    val quizTarget = 10
 
     Column(
         modifier = Modifier
@@ -462,7 +479,7 @@ private fun LearningSummaryCard(
 
             SummaryItem(
                 modifier = Modifier.weight(1f),
-                value = "24",
+                value = learnedWords?.toString() ?: "-",
                 label = "Kosa kata dipelajari",
                 accent = colors.leaf,
                 background = colors.leafSoft,
@@ -471,7 +488,7 @@ private fun LearningSummaryCard(
 
             SummaryItem(
                 modifier = Modifier.weight(1f),
-                value = "3",
+                value = quizCompleted?.toString() ?: "-",
                 label = "Quiz diselesaikan",
                 accent = colors.coral,
                 background = colors.coralSoft,
@@ -499,7 +516,7 @@ private fun LearningSummaryCard(
             )
 
             Text(
-                text = "3 / 10",
+                text = "${quizCompleted ?: "-"} / $quizTarget",
                 color = colors.primary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold
@@ -509,7 +526,7 @@ private fun LearningSummaryCard(
         Spacer(modifier = Modifier.height(8.dp))
 
         LinearProgressIndicator(
-            progress = { 0.3f },
+            progress = { ((quizCompleted ?: 0).toFloat() / quizTarget).coerceIn(0f, 1f) },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(10.dp),
@@ -523,7 +540,7 @@ private fun LearningSummaryCard(
         Spacer(modifier = Modifier.height(6.dp))
 
         Text(
-            text = "7 quiz lagi untuk mencapai target",
+            text = "${quizCompleted?.let { (quizTarget - it).coerceAtLeast(0) } ?: "-"} quiz lagi untuk mencapai target",
             color = colors.textSecondary,
             fontSize = 12.sp
         )
@@ -548,7 +565,7 @@ private fun LearningSummaryCard(
             )
 
             Text(
-                text = "kata / hari",
+                text = "scan / hari",
                 color = colors.textSecondary,
                 fontSize = 12.sp
             )
@@ -556,7 +573,11 @@ private fun LearningSummaryCard(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        WeeklyActivityChart(colors = colors)
+        WeeklyActivityChart(
+            colors = colors,
+            values = weeklyScans,
+            todayIndex = todayIndex
+        )
     }
 }
 
@@ -608,13 +629,14 @@ private fun SummaryItem(
 
 @Composable
 private fun WeeklyActivityChart(
-    colors: ScanArabColors
+    colors: ScanArabColors,
+    values: List<Int>,
+    todayIndex: Int
 ) {
 
-    val values = listOf(4, 7, 2, 9, 12, 1, 3)
     val labels = listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
-    val max = values.max()
-    val todayIndex = 4
+    // Minimal 1 supaya tidak membagi dengan nol saat belum ada scan.
+    val max = (values.maxOrNull() ?: 0).coerceAtLeast(1)
 
     // Batang memakai weight sehingga lebarnya mengikuti kartu,
     // tetap proporsional dari HP kecil sampai tablet.
@@ -668,7 +690,7 @@ private fun WeeklyActivityChart(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = labels[index],
+                    text = labels.getOrElse(index) { "" },
                     color =
                         if (isToday) colors.textPrimary
                         else colors.textSecondary,

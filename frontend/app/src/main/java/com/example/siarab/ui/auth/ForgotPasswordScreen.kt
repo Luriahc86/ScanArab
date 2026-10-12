@@ -76,7 +76,8 @@ fun ForgotPasswordScreen(
     darkTheme: Boolean,
 
     onBackClick: () -> Unit = {},
-    onSendResetClick: () -> Unit = {},
+    onSendResetClick: (email: String) -> Unit = {},
+    isLoading: Boolean = false,
     onLoginClick: () -> Unit = {}
 ) {
 
@@ -374,7 +375,10 @@ fun ForgotPasswordScreen(
             // =================================================
 
             Button(
-                onClick = onSendResetClick,
+                onClick = {
+                    onSendResetClick(email)
+                },
+                enabled = !isLoading,
 
                 modifier = Modifier
                     .fillMaxWidth()

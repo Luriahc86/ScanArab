@@ -75,7 +75,11 @@ fun QuizScreen(
     onProfileClick: () -> Unit = {},
 
     onMultipleChoiceClick: () -> Unit = {},
-    onMatchingClick: () -> Unit = {}
+    onMatchingClick: () -> Unit = {},
+
+    // Performa terakhir (benar, dijawab). null = belum tersedia dari backend.
+    multipleChoiceScore: Pair<Int, Int>? = 7 to 10,
+    matchingScore: Pair<Int, Int>? = 4 to 4
 ) {
 
     // =========================================================
@@ -244,6 +248,8 @@ fun QuizScreen(
             )
 
             PerformanceCard(
+                multipleChoiceScore = multipleChoiceScore,
+                matchingScore = matchingScore,
                 surfaceColor = surfaceColor,
                 surfaceVariantColor = surfaceVariantColor,
                 textSecondary = textSecondary,
@@ -451,6 +457,8 @@ private fun InfoChip(
 
 @Composable
 private fun PerformanceCard(
+    multipleChoiceScore: Pair<Int, Int>?,
+    matchingScore: Pair<Int, Int>?,
     surfaceColor: Color,
     surfaceVariantColor: Color,
     textSecondary: Color,
@@ -472,8 +480,8 @@ private fun PerformanceCard(
         PerformanceItem(
             modifier = Modifier.weight(1f),
             title = "Pilihan Ganda",
-            score = "7/10",
-            progress = 0.7f,
+            score = multipleChoiceScore.asScoreText(),
+            progress = multipleChoiceScore.asProgress(),
             backgroundColor = surfaceVariantColor,
             textSecondary = textSecondary,
             progressBackground = progressBackground
@@ -482,8 +490,8 @@ private fun PerformanceCard(
         PerformanceItem(
             modifier = Modifier.weight(1f),
             title = "Matching",
-            score = "4/4",
-            progress = 1f,
+            score = matchingScore.asScoreText(),
+            progress = matchingScore.asProgress(),
             backgroundColor = surfaceVariantColor,
             textSecondary = textSecondary,
             progressBackground = progressBackground
@@ -567,3 +575,11 @@ private fun PerformanceItem(
         }
     }
 }
+
+private fun Pair<Int, Int>?.asScoreText(): String =
+    this?.let { (correct, total) -> "$correct/$total" } ?: "-"
+
+private fun Pair<Int, Int>?.asProgress(): Float =
+    this?.let { (correct, total) ->
+        if (total > 0) correct.toFloat() / total else 0f
+    } ?: 0f

@@ -51,6 +51,12 @@ private val White = Color.White
 
 @Composable
 fun ResultScreen(
+    // Data dari POST /recognize.
+    arabic: String = "كِتَابٌ",
+    transliteration: String = "Kitabun",
+    translation: String = "Buku",
+    confidence: Float = 0.92f,
+
     onBackClick: () -> Unit = {},
     onListenClick: () -> Unit = {},
     onSaveClick: () -> Unit = {},
@@ -118,7 +124,7 @@ fun ResultScreen(
                 // Arabic
                 Text(
                     fontFamily = BalooBhaijaan2,
-                    text = "كِتَابٌ",
+                    text = arabic,
                     color = White,
                     fontSize = 42.sp,
                     fontWeight = FontWeight.Bold
@@ -130,7 +136,7 @@ fun ResultScreen(
 
                 // Transliteration
                 Text(
-                    text = "Kitabun",
+                    text = transliteration,
                     color = White.copy(alpha = 0.80f),
                     fontSize = 13.sp
                 )
@@ -142,7 +148,7 @@ fun ResultScreen(
                 // Translation
                 Text(
                     fontFamily = Baloo2,
-                    text = "Buku",
+                    text = translation,
                     color = White,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
@@ -190,7 +196,7 @@ fun ResultScreen(
                         )
 
                         Text(
-                            text = "92%",
+                            text = "${(confidence * 100).toInt()}%",
                             color = Teal,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
@@ -202,7 +208,7 @@ fun ResultScreen(
                     )
 
                     LinearProgressIndicator(
-                        progress = { 0.92f },
+                        progress = { confidence.coerceIn(0f, 1f) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(5.dp)

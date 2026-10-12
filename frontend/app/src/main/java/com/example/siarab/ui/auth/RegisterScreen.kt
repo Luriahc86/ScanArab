@@ -76,7 +76,13 @@ fun RegisterScreen(
     darkTheme: Boolean,
 
     onBackClick: () -> Unit = {},
-    onRegisterClick: () -> Unit = {},
+    onRegisterClick: (
+        name: String,
+        email: String,
+        password: String,
+        confirmPassword: String
+    ) -> Unit = { _, _, _, _ -> },
+    isLoading: Boolean = false,
     onLoginClick: () -> Unit = {}
 ) {
 
@@ -536,7 +542,10 @@ fun RegisterScreen(
             // =================================================
 
             Button(
-                onClick = onRegisterClick,
+                onClick = {
+                    onRegisterClick(name, email, password, confirmPassword)
+                },
+                enabled = !isLoading,
 
                 modifier = Modifier
                     .fillMaxWidth()

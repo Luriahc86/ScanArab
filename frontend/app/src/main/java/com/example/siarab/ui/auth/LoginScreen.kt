@@ -79,7 +79,8 @@ private val DarkBorder = Color(0xFF3B366A)
 fun LoginScreen(
     darkTheme: Boolean,
 
-    onLoginClick: () -> Unit = {},
+    onLoginClick: (email: String, password: String) -> Unit = { _, _ -> },
+    isLoading: Boolean = false,
     onRegisterClick: () -> Unit = {},
     onForgotPasswordClick: () -> Unit = {}
 ) {
@@ -447,7 +448,10 @@ fun LoginScreen(
                     // =================================================
 
                     Button(
-                        onClick = onLoginClick,
+                        onClick = {
+                            onLoginClick(email, password)
+                        },
+                        enabled = !isLoading,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(54.dp),

@@ -74,6 +74,7 @@ fun ChangePasswordScreen(
 
     onBackClick: () -> Unit,
     onSaveClick: (String, String, String) -> Unit,
+    isLoading: Boolean = false,
 
     onHomeClick: () -> Unit,
     onHistoryClick: () -> Unit,
@@ -337,7 +338,7 @@ fun ChangePasswordScreen(
                     )
                 },
 
-                enabled = passwordValid,
+                enabled = passwordValid && !isLoading,
 
                 modifier = Modifier
                     .fillMaxWidth()

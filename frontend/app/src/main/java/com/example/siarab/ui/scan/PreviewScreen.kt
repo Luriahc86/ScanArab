@@ -1,5 +1,7 @@
 package com.example.siarab.ui.scan
 
+import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,14 +22,23 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.theme.Baloo2
+import com.example.siarab.util.ImageUtils
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val Background = Color(0xFFFFF6DF)
 private val Teal = Color(0xFF2F8FF0)
@@ -35,10 +46,23 @@ private val TextDark = Color(0xFF2B2560)
 
 @Composable
 fun PreviewScreen(
+    // Foto hasil kamera / galeri dari ScanScreen.
+    photoUri: Uri? = null,
     onBackClick: () -> Unit,
     onRetakeClick: () -> Unit,
     onUsePhotoClick: () -> Unit
 ) {
+
+    val context = LocalContext.current
+
+    val photo by produceState<ImageBitmap?>(initialValue = null, photoUri) {
+        value = photoUri?.let { uri ->
+            withContext(Dispatchers.IO) {
+                ImageUtils.loadBitmap(context, uri, 1600)?.asImageBitmap()
+            }
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -84,11 +108,22 @@ fun PreviewScreen(
                 .background(Color(0xFFF0E3C2)),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = "Foto teks Arab",
-                color = Color(0xFF6E6897),
-                fontSize = 14.sp
-            )
+            val bitmap = photo
+
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap,
+                    contentDescription = "Foto teks Arab",
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit
+                )
+            } else {
+                Text(
+                    text = "Foto teks Arab",
+                    color = Color(0xFF6E6897),
+                    fontSize = 14.sp
+                )
+            }
         }
 
         Row(
