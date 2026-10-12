@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -27,10 +27,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.siarab.ui.theme.Baloo2
 
-private val Background = Color(0xFFF7F5F1)
-private val Teal = Color(0xFF3A8F82)
-private val TextDark = Color(0xFF24312F)
+private val Background = Color(0xFFFFF6DF)
+private val Teal = Color(0xFF2F8FF0)
+private val TextDark = Color(0xFF2B2560)
 
 @Composable
 fun PreviewScreen(
@@ -59,13 +60,14 @@ fun PreviewScreen(
                 onClick = onBackClick
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = "Kembali",
                     tint = TextDark
                 )
             }
 
             Text(
+                fontFamily = Baloo2,
                 text = "Pratinjau Foto",
                 color = TextDark,
                 fontSize = 17.sp,
@@ -79,12 +81,12 @@ fun PreviewScreen(
                 .weight(1f)
                 .padding(horizontal = 20.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFFE7E3DC)),
+                .background(Color(0xFFF0E3C2)),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = "Foto teks Arab",
-                color = Color(0xFF8B8B86),
+                color = Color(0xFF6E6897),
                 fontSize = 14.sp
             )
         }
@@ -103,12 +105,12 @@ fun PreviewScreen(
                     .height(50.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFE4DFD6),
+                    containerColor = Color(0xFFF0E3C2),
                     contentColor = TextDark
                 )
             ) {
                 Icon(
-                    imageVector = Icons.Default.CameraAlt,
+                    imageVector = Icons.Rounded.CameraAlt,
                     contentDescription = null
                 )
 

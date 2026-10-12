@@ -15,8 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -26,34 +26,34 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.siarab.ui.theme.Baloo2
 
 // =============================================================
 // COLORS
 // =============================================================
 
-private val SiarabTeal = Color(0xFF3A8F82)
-private val SiarabDarkTeal = Color(0xFF2D796F)
+private val SiarabTeal = Color(0xFF2F8FF0)
+private val SiarabDarkTeal = Color(0xFF1F6FD0)
 
-private val LightBackground = Color(0xFFF7F5F1)
+private val LightBackground = Color(0xFFFFF6DF)
 private val LightSurface = Color.White
-private val LightText = Color(0xFF24312F)
-private val LightSecondaryText = Color(0xFF7A8582)
-private val LightInfoBackground = Color(0xFFEAF5F2)
-private val LightSuccessBackground = Color(0xFFE3F4ED)
-private val LightButtonBackground = Color(0xFFF7F4EE)
+private val LightText = Color(0xFF2B2560)
+private val LightSecondaryText = Color(0xFF6E6897)
+private val LightInfoBackground = Color(0xFFE4F0FD)
+private val LightSuccessBackground = Color(0xFFDDF4E8)
+private val LightButtonBackground = Color(0xFFFFF6DF)
 
-private val DarkBackground = Color(0xFF101C2B)
-private val DarkSurface = Color(0xFF1C2D40)
-private val DarkText = Color(0xFFF5F7F6)
-private val DarkSecondaryText = Color(0xFF9EACB8)
-private val DarkInfoBackground = Color(0xFF163B35)
-private val DarkSuccessBackground = Color(0xFF25473F)
-private val DarkButtonBackground = Color(0xFF28394D)
+private val DarkBackground = Color(0xFF17152E)
+private val DarkSurface = Color(0xFF221F42)
+private val DarkText = Color(0xFFF7F4FF)
+private val DarkSecondaryText = Color(0xFFABA5D3)
+private val DarkInfoBackground = Color(0xFF1D2F5E)
+private val DarkSuccessBackground = Color(0xFF1D2F5E)
+private val DarkButtonBackground = Color(0xFF2D2956)
 
 
 // =============================================================
@@ -142,14 +142,7 @@ fun ResetEmailSentScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(122.dp)
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            SiarabDarkTeal,
-                            SiarabTeal
-                        )
-                    )
-                )
+                .background(SiarabTeal)
         ) {
 
             Row(
@@ -169,7 +162,7 @@ fun ResetEmailSentScreen(
                 ) {
 
                     Icon(
-                        imageVector = Icons.Default.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = "Kembali",
                         tint = Color.White
                     )
@@ -182,6 +175,7 @@ fun ResetEmailSentScreen(
                 Column {
 
                     Text(
+                        fontFamily = Baloo2,
                         text = "Lupa Password?",
                         color = Color.White,
                         fontSize = 19.sp,
@@ -195,7 +189,7 @@ fun ResetEmailSentScreen(
                     Text(
                         text = "Kami akan kirimkan link reset",
                         color = Color.White.copy(alpha = 0.85f),
-                        fontSize = 11.sp
+                        fontSize = 13.sp
                     )
                 }
             }
@@ -236,7 +230,7 @@ fun ResetEmailSentScreen(
             ) {
 
                 Icon(
-                    imageVector = Icons.Default.Check,
+                    imageVector = Icons.Rounded.Check,
                     contentDescription = "Email terkirim",
                     tint = SiarabTeal,
                     modifier = Modifier.size(42.dp)
@@ -252,6 +246,7 @@ fun ResetEmailSentScreen(
             // =================================================
 
             Text(
+                fontFamily = Baloo2,
                 text = "Email Terkirim!",
                 color = primaryTextColor,
                 fontSize = 18.sp,
@@ -316,7 +311,7 @@ fun ResetEmailSentScreen(
                         ),
 
                     color = SiarabTeal,
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                     lineHeight = 16.sp
                 )
             }

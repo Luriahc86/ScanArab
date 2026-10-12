@@ -36,6 +36,7 @@ import com.example.siarab.ui.profile.AboutScreen
 import com.example.siarab.ui.profile.HelpScreen
 
 import com.example.siarab.ui.statistics.StatisticsScreen
+import com.example.siarab.ui.splash.SplashScreen
 
 
 // =============================================================
@@ -56,8 +57,31 @@ fun AppNavigation(
 
     NavHost(
         navController = navController,
-        startDestination = "login"
+        startDestination = "splash"
     ) {
+
+        // =====================================================
+        // SPLASH (animasi logo)
+        // =====================================================
+
+        composable("splash") {
+
+            SplashScreen(
+                darkTheme = darkTheme,
+
+                onFinished = {
+
+                    navController.navigate("login") {
+
+                        popUpTo("splash") {
+                            inclusive = true
+                        }
+
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
 
         // =====================================================
         // LOGIN
@@ -650,8 +674,10 @@ fun AppNavigation(
 
                     navController.navigate("login") {
 
+                        // Bersihkan seluruh back stack agar tombol
+                        // kembali tidak membuka layar setelah logout.
                         popUpTo(
-                            navController.graph.startDestinationId
+                            navController.graph.id
                         ) {
                             inclusive = true
                         }

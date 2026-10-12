@@ -1,92 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon splash screen ScanArab.
+     Dibuat dari satu sumber: palet & bentuk ScanArab Logo.pdf. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <group android:pivotX="50" android:pivotY="50" android:scaleX="0.64" android:scaleY="0.64" android:translateX="4" android:translateY="4">
+    <path android:fillColor="#E0A800" android:pathData="M30,12 L70,12 A22,22 0 0 1 92,34 L92,70 A22,22 0 0 1 70,92 L30,92 A22,22 0 0 1 8,70 L8,34 A22,22 0 0 1 30,12 Z" />
+    <path android:fillColor="#FFD23F" android:pathData="M30,8 L70,8 A22,22 0 0 1 92,30 L92,66 A22,22 0 0 1 70,88 L30,88 A22,22 0 0 1 8,66 L8,30 A22,22 0 0 1 30,8 Z" />
+    <group android:pivotX="50" android:pivotY="50" android:scaleX="1.0" android:scaleY="1.0" android:translateX="0.0" android:translateY="-2">
+        <path android:strokeColor="#FF5A5F" android:strokeWidth="6" android:strokeLineCap="butt" android:strokeLineJoin="round" android:pathData="M22,37 L22,28 Q22,22 28,22 L37,22" />
+        <path android:strokeColor="#2F8FF0" android:strokeWidth="6" android:strokeLineCap="butt" android:strokeLineJoin="round" android:pathData="M63,22 L72,22 Q78,22 78,28 L78,37" />
+        <path android:strokeColor="#1FAF6B" android:strokeWidth="6" android:strokeLineCap="butt" android:strokeLineJoin="round" android:pathData="M22,63 L22,72 Q22,78 28,78 L37,78" />
+        <path android:strokeColor="#7B5CE6" android:strokeWidth="6" android:strokeLineCap="butt" android:strokeLineJoin="round" android:pathData="M78,63 L78,72 Q78,78 72,78 L63,78" />
+        <path android:strokeColor="#2B2560" android:strokeWidth="8.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M60.5,31.5 C53,27 42,30.5 42.5,38.5 C43,44.5 48,47.5 55,47.5" />
+        <path android:strokeColor="#2B2560" android:strokeWidth="8.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M55,47.5 C44,47.5 37.5,53.5 38.5,60.5 C39.5,68.5 47.5,72.5 56.5,71.5 C60.5,71 63.5,69.5 65.5,67.5" />
+        <path android:fillColor="#FFFFFF" android:pathData="M30.5,45.5 L69.5,45.5 A4.5,4.5 0 0 1 69.5,54.5 L30.5,54.5 A4.5,4.5 0 0 1 30.5,45.5 Z" />
+        <path android:fillColor="#FF5A5F" android:pathData="M30.5,47.5 L69.5,47.5 A2.5,2.5 0 0 1 69.5,52.5 L30.5,52.5 A2.5,2.5 0 0 1 30.5,47.5 Z" />
+    </group>
 
-    <!-- Background logo -->
-    <path
-        android:fillColor="#3A8F82"
-        android:pathData="
-            M24,8
-            L84,8
-            Q100,8 100,24
-            L100,84
-            Q100,100 84,100
-            L24,100
-            Q8,100 8,84
-            L8,24
-            Q8,8 24,8
-            Z" />
-
-    <!-- Bentuk kapsul putih -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="
-            M30,42
-            Q30,32 40,32
-            L68,32
-            Q78,32 78,42
-            L78,66
-            Q78,76 68,76
-            L40,76
-            Q30,76 30,66
-            Z" />
-
-    <!-- Isi kapsul teal -->
-    <path
-        android:fillColor="#3A8F82"
-        android:pathData="
-            M34,43
-            Q34,36 41,36
-            L67,36
-            Q74,36 74,43
-            L74,65
-            Q74,72 67,72
-            L41,72
-            Q34,72 34,65
-            Z" />
-
-    <!-- Huruf Arab kiri -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="
-            M39,47
-            Q43,42 48,47
-            Q51,50 48,55
-            Q45,59 40,56
-            L40,61
-            Q45,64 50,60
-            Q54,57 54,51
-            Q54,44 48,42
-            Q42,40 39,47
-            Z" />
-
-    <!-- Garis tengah -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="
-            M54,42
-            L54,66
-            L57,66
-            L57,42
-            Z" />
-
-    <!-- Huruf Arab kanan -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="
-            M62,43
-            L62,61
-            Q62,65 66,65
-            Q70,65 70,61
-            L70,43
-            L67,43
-            L67,58
-            Q67,61 65,61
-            Q63,61 63,58
-            L63,43
-            Z" />
-
+    </group>
 </vector>

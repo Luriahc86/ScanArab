@@ -20,9 +20,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
+import com.example.siarab.ui.theme.Baloo2
+import com.example.siarab.ui.theme.BalooBhaijaan2
 
 @Composable
 fun PilihanGandaScreen(
@@ -102,56 +104,56 @@ fun PilihanGandaScreen(
 
     val background =
         if (darkTheme)
-            Color(0xFF101C2B)
+            Color(0xFF17152E)
         else
-            Color(0xFFF7F5F1)
+            Color(0xFFFFF6DF)
 
     val surface =
         if (darkTheme)
-            Color(0xFF1C2D40)
+            Color(0xFF221F42)
         else
             Color.White
 
     val cardSurface =
         if (darkTheme)
-            Color(0xFF203348)
+            Color(0xFF2D2956)
         else
             Color.White
 
     val primaryText =
         if (darkTheme)
-            Color(0xFFF5F7F6)
+            Color(0xFFF7F4FF)
         else
-            Color(0xFF24312F)
+            Color(0xFF2B2560)
 
     val secondaryText =
         if (darkTheme)
-            Color(0xFF9EACB8)
+            Color(0xFFABA5D3)
         else
-            Color(0xFF7A8582)
+            Color(0xFF6E6897)
 
     val border =
         if (darkTheme)
-            Color(0xFF34485B)
+            Color(0xFF3B366A)
         else
-            Color(0xFFE0DDD6)
+            Color(0xFFF0E3C2)
 
-    val green = Color(0xFF3A8F82)
+    val green = Color(0xFF2F8FF0)
 
     val correctBackground =
         if (darkTheme)
-            Color(0xFF163B35)
+            Color(0xFF1D2F5E)
         else
-            Color(0xFFE2F4EC)
+            Color(0xFFDDF4E8)
 
     val wrongBackground =
         if (darkTheme)
-            Color(0xFF42252A)
+            Color(0xFF45233A)
         else
-            Color(0xFFFFEEEE)
+            Color(0xFFFFE5E5)
 
-    val correctColor = Color(0xFF45B987)
-    val wrongColor = Color(0xFFE97878)
+    val correctColor = Color(0xFF1FAF6B)
+    val wrongColor = Color(0xFFFF5A5F)
 
     // =========================================================
     // MAIN
@@ -244,7 +246,7 @@ fun PilihanGandaScreen(
 
                             Icon(
                                 imageVector =
-                                    Icons.Default.ArrowBack,
+                                    Icons.AutoMirrored.Rounded.ArrowBack,
                                 contentDescription =
                                     "Kembali",
                                 tint = Color.White,
@@ -269,7 +271,7 @@ fun PilihanGandaScreen(
                             text =
                                 "${currentQuestion + 1}/${quizQuestions.size}",
                             color = Color.White,
-                            fontSize = 11.sp,
+                            fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -293,7 +295,7 @@ fun PilihanGandaScreen(
                             text =
                                 "Soal ${currentQuestion + 1} dari ${quizQuestions.size}",
                             color = secondaryText,
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         )
 
                         Spacer(
@@ -325,9 +327,9 @@ fun PilihanGandaScreen(
                                             )
                                                 green
                                             else if (darkTheme)
-                                                Color(0xFF1B2A3B)
+                                                Color(0xFF17152E)
                                             else
-                                                Color(0xFFEDEAE4)
+                                                Color(0xFFF0E3C2)
                                         )
                                 )
                             }
@@ -360,6 +362,7 @@ fun PilihanGandaScreen(
                     ) {
 
                         Text(
+                            fontFamily = BalooBhaijaan2,
                             text = question.arabic,
                             color = primaryText,
                             fontSize = 42.sp,
@@ -373,7 +376,7 @@ fun PilihanGandaScreen(
                         Text(
                             text = question.transliteration,
                             color = secondaryText,
-                            fontSize = 11.sp
+                            fontSize = 13.sp
                         )
 
                         Spacer(
@@ -383,7 +386,7 @@ fun PilihanGandaScreen(
                         Text(
                             text = "Apa arti kata di atas?",
                             color = secondaryText,
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         )
                     }
 
@@ -496,7 +499,7 @@ fun PilihanGandaScreen(
                                         else ->
                                             primaryText
                                     },
-                                fontSize = 11.sp,
+                                fontSize = 13.sp,
                                 fontWeight =
                                     if (isSelected)
                                         FontWeight.Medium
@@ -514,7 +517,7 @@ fun PilihanGandaScreen(
 
                                 Icon(
                                     imageVector =
-                                        Icons.Default.Check,
+                                        Icons.Rounded.Check,
                                     contentDescription =
                                         "Benar",
                                     tint = correctColor,
@@ -531,7 +534,7 @@ fun PilihanGandaScreen(
 
                                 Icon(
                                     imageVector =
-                                        Icons.Default.Close,
+                                        Icons.Rounded.Close,
                                     contentDescription =
                                         "Salah",
                                     tint = wrongColor,
@@ -590,7 +593,7 @@ fun PilihanGandaScreen(
                                         correctColor
                                     else
                                         wrongColor,
-                                fontSize = 11.sp,
+                                fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
                             )
 
@@ -606,7 +609,7 @@ fun PilihanGandaScreen(
                                         "Jawaban yang benar: " +
                                                 question.correctAnswer,
                                     color = secondaryText,
-                                    fontSize = 9.sp
+                                    fontSize = 12.sp
                                 )
                             }
                         }
@@ -659,7 +662,7 @@ fun PilihanGandaScreen(
                                     else
                                         "Lihat Hasil",
                                 color = Color.White,
-                                fontSize = 11.sp,
+                                fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -729,37 +732,37 @@ private fun QuizResultContent(
 
     val background =
         if (darkTheme)
-            Color(0xFF101C2B)
+            Color(0xFF17152E)
         else
-            Color(0xFFF7F5F1)
+            Color(0xFFFFF6DF)
 
     val surface =
         if (darkTheme)
-            Color(0xFF1C2D40)
+            Color(0xFF221F42)
         else
             Color.White
 
     val primaryText =
         if (darkTheme)
-            Color(0xFFF5F7F6)
+            Color(0xFFF7F4FF)
         else
-            Color(0xFF24312F)
+            Color(0xFF2B2560)
 
     val secondaryText =
         if (darkTheme)
-            Color(0xFF9EACB8)
+            Color(0xFFABA5D3)
         else
-            Color(0xFF7A8582)
+            Color(0xFF6E6897)
 
     val border =
         if (darkTheme)
-            Color(0xFF34485B)
+            Color(0xFF3B366A)
         else
-            Color(0xFFE0DDD6)
+            Color(0xFFF0E3C2)
 
-    val green = Color(0xFF3A8F82)
+    val green = Color(0xFF2F8FF0)
 
-    val wrongColor = Color(0xFFE97878)
+    val wrongColor = Color(0xFFFF5A5F)
 
     val wrongCount =
         totalQuestions - correctCount
@@ -816,7 +819,7 @@ private fun QuizResultContent(
                         color = Color.White.copy(
                             alpha = 0.9f
                         ),
-                        fontSize = 10.sp
+                        fontSize = 12.sp
                     )
 
                     Spacer(
@@ -824,6 +827,7 @@ private fun QuizResultContent(
                     )
 
                     Text(
+                        fontFamily = Baloo2,
                         text = "Quiz Selesai!",
                         color = Color.White,
                         fontSize = 18.sp,
@@ -865,6 +869,7 @@ private fun QuizResultContent(
                     ) {
 
                         Text(
+                            fontFamily = Baloo2,
                             text = "$score%",
                             color = green,
                             fontSize = 20.sp,
@@ -889,7 +894,7 @@ private fun QuizResultContent(
                                     "Terus Berlatih"
                             },
                         color = green,
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
 
@@ -903,7 +908,7 @@ private fun QuizResultContent(
                                     "$correctCount dari " +
                                     "$totalQuestions soal",
                         color = secondaryText,
-                        fontSize = 10.sp
+                        fontSize = 12.sp
                     )
                 }
 
@@ -931,10 +936,10 @@ private fun QuizResultContent(
                         label = "Benar",
                         background =
                             if (darkTheme)
-                                Color(0xFF163B35)
+                                Color(0xFF1D2F5E)
                             else
-                                Color(0xFFE2F4EC),
-                        valueColor = Color(0xFF45B987),
+                                Color(0xFFDDF4E8),
+                        valueColor = Color(0xFF1FAF6B),
                         labelColor = secondaryText
                     )
 
@@ -946,9 +951,9 @@ private fun QuizResultContent(
                         label = "Salah",
                         background =
                             if (darkTheme)
-                                Color(0xFF42252A)
+                                Color(0xFF45233A)
                             else
-                                Color(0xFFFFEEEE),
+                                Color(0xFFFFE5E5),
                         valueColor = wrongColor,
                         labelColor = secondaryText
                     )
@@ -961,10 +966,10 @@ private fun QuizResultContent(
                         label = "Total",
                         background =
                             if (darkTheme)
-                                Color(0xFF163B35)
+                                Color(0xFF1D2F5E)
                             else
-                                Color(0xFFE2F4EC),
-                        valueColor = Color(0xFF45B987),
+                                Color(0xFFDDF4E8),
+                        valueColor = Color(0xFF1FAF6B),
                         labelColor = secondaryText
                     )
                 }
@@ -991,7 +996,7 @@ private fun QuizResultContent(
                     Text(
                         text = "Distribusi Jawaban",
                         color = primaryText,
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
 
@@ -1017,7 +1022,7 @@ private fun QuizResultContent(
                                     )
                                     .fillMaxSize()
                                     .background(
-                                        Color(0xFF45B987)
+                                        Color(0xFF1FAF6B)
                                     )
                             )
                         }
@@ -1031,7 +1036,7 @@ private fun QuizResultContent(
                                     )
                                     .fillMaxSize()
                                     .background(
-                                        Color(0xFFEFA1A1)
+                                        Color(0xFFFF8A8E)
                                     )
                             )
                         }
@@ -1051,16 +1056,16 @@ private fun QuizResultContent(
                         Text(
                             text = "Benar $score%",
                             color =
-                                Color(0xFF45B987),
-                            fontSize = 8.sp
+                                Color(0xFF1FAF6B),
+                            fontSize = 11.sp
                         )
 
                         Text(
                             text =
                                 "Salah ${100 - score}%",
                             color =
-                                Color(0xFFEFA1A1),
-                            fontSize = 8.sp
+                                Color(0xFFFF8A8E),
+                            fontSize = 11.sp
                         )
                     }
                 }
@@ -1092,7 +1097,7 @@ private fun QuizResultContent(
                     Text(
                         text = "Ulangi Quiz",
                         color = Color.White,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -1128,7 +1133,7 @@ private fun QuizResultContent(
                     Text(
                         text = "Kembali ke Pilihan Quiz",
                         color = secondaryText,
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -1170,6 +1175,7 @@ private fun ResultStatCard(
     ) {
 
         Text(
+            fontFamily = Baloo2,
             text = value,
             color = valueColor,
             fontSize = 21.sp,
@@ -1183,7 +1189,7 @@ private fun ResultStatCard(
         Text(
             text = label,
             color = labelColor,
-            fontSize = 8.sp
+            fontSize = 11.sp
         )
     }
 }
