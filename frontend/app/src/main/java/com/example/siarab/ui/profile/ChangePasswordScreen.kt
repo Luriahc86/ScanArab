@@ -39,6 +39,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.siarab.ui.components.ButtonLoading
+import com.example.siarab.ui.components.ErrorMessage
 import com.example.siarab.ui.components.SiARABBottomBar
 import androidx.compose.foundation.layout.width
 import com.example.siarab.ui.theme.Baloo2
@@ -74,6 +76,9 @@ fun ChangePasswordScreen(
 
     onBackClick: () -> Unit,
     onSaveClick: (String, String, String) -> Unit,
+
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
 
     onHomeClick: () -> Unit,
     onHistoryClick: () -> Unit,
@@ -328,6 +333,11 @@ fun ChangePasswordScreen(
             // SIMPAN
             // =================================================
 
+            ErrorMessage(
+                message = errorMessage,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+
             Button(
                 onClick = {
                     onSaveClick(
@@ -337,7 +347,7 @@ fun ChangePasswordScreen(
                     )
                 },
 
-                enabled = passwordValid,
+                enabled = passwordValid && !isLoading,
 
                 modifier = Modifier
                     .fillMaxWidth()
@@ -366,10 +376,9 @@ fun ChangePasswordScreen(
                 )
             ) {
 
-                Text(
-                    text = "Simpan",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
+                ButtonLoading(
+                    isLoading = isLoading,
+                    text = "Simpan"
                 )
             }
         }

@@ -1,10 +1,10 @@
 # Model ORM tabel password_reset_tokens. Yang disimpan hanya hash token, bukan tokennya,
 # sehingga isi database yang bocor tidak bisa dipakai untuk mengambil alih akun.
 
-from datetime import datetime
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from app.core.database import Base
+from app.utils.clock import utc_now
 
 class PasswordResetToken(Base):
     __tablename__ = 'password_reset_tokens'
@@ -14,6 +14,6 @@ class PasswordResetToken(Base):
     token_hash = Column(String(64), unique=True, nullable=False, index=True)
     expires_at = Column(DateTime, nullable=False)
     used_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
 
     user = relationship('User', back_populates='reset_tokens')

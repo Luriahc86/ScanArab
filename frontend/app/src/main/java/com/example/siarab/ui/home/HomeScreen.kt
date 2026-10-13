@@ -43,6 +43,10 @@ import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.BrandConfetti
 import com.example.siarab.ui.components.ScanArabMark
 import com.example.siarab.ui.components.SiARABBottomBar
+import com.example.siarab.ui.model.DailyQuizTarget
+import com.example.siarab.ui.model.DayCount
+import com.example.siarab.ui.model.LearningSummary
+import com.example.siarab.ui.model.chartMax
 import com.example.siarab.ui.theme.Baloo2
 import com.example.siarab.ui.theme.DarkScanArabColors
 import com.example.siarab.ui.theme.LightScanArabColors
@@ -54,7 +58,9 @@ import com.example.siarab.ui.theme.SunnyYellow
 @Composable
 fun HomeScreen(
     darkTheme: Boolean,
-    userName: String = "Ahmad Fauzi",
+    userName: String = "",
+    // Data dari GET /stats/me + /quiz/summary; dimuat oleh AppNavigation.
+    summary: LearningSummary = LearningSummary.Empty,
     onScanClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
     onQuizClick: () -> Unit = {},
@@ -189,7 +195,10 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            LearningSummaryCard(colors = colors)
+            LearningSummaryCard(
+                summary = summary,
+                colors = colors
+            )
         }
 
         // =====================================================
@@ -443,8 +452,12 @@ private fun FeatureShortcut(
 
 @Composable
 private fun LearningSummaryCard(
+    summary: LearningSummary,
     colors: ScanArabColors
 ) {
+
+    val quizToday = summary.quizToday
+    val remaining = (DailyQuizTarget - quizToday).coerceAtLeast(0)
 
     Column(
         modifier = Modifier
@@ -462,7 +475,7 @@ private fun LearningSummaryCard(
 
             SummaryItem(
                 modifier = Modifier.weight(1f),
-                value = "24",
+                value = summary.uniqueWords.toString(),
                 label = "Kosa kata dipelajari",
                 accent = colors.leaf,
                 background = colors.leafSoft,
@@ -471,8 +484,8 @@ private fun LearningSummaryCard(
 
             SummaryItem(
                 modifier = Modifier.weight(1f),
-                value = "3",
-                label = "Quiz diselesaikan",
+                value = summary.quizAnswered.toString(),
+                label = "Soal quiz dijawab",
                 accent = colors.coral,
                 background = colors.coralSoft,
                 colors = colors
@@ -491,7 +504,7 @@ private fun LearningSummaryCard(
         ) {
 
             Text(
-                text = "Target quiz minggu ini",
+                text = "Target quiz hari ini",
                 color = colors.textPrimary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
@@ -499,7 +512,7 @@ private fun LearningSummaryCard(
             )
 
             Text(
-                text = "3 / 10",
+                text = "$quizToday / $DailyQuizTarget",
                 color = colors.primary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold
@@ -509,7 +522,7 @@ private fun LearningSummaryCard(
         Spacer(modifier = Modifier.height(8.dp))
 
         LinearProgressIndicator(
-            progress = { 0.3f },
+            progress = { (quizToday.toFloat() / DailyQuizTarget).coerceIn(0f, 1f) },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(10.dp),
@@ -523,7 +536,11 @@ private fun LearningSummaryCard(
         Spacer(modifier = Modifier.height(6.dp))
 
         Text(
-            text = "7 quiz lagi untuk mencapai target",
+            text = if (remaining == 0) {
+                "Target hari ini tercapai!"
+            } else {
+                "$remaining soal lagi untuk mencapai target"
+            },
             color = colors.textSecondary,
             fontSize = 12.sp
         )
@@ -548,7 +565,7 @@ private fun LearningSummaryCard(
             )
 
             Text(
-                text = "kata / hari",
+                text = "scan / hari",
                 color = colors.textSecondary,
                 fontSize = 12.sp
             )
@@ -556,7 +573,10 @@ private fun LearningSummaryCard(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        WeeklyActivityChart(colors = colors)
+        WeeklyActivityChart(
+            days = summary.week,
+            colors = colors
+        )
     }
 }
 
@@ -608,13 +628,15 @@ private fun SummaryItem(
 
 @Composable
 private fun WeeklyActivityChart(
+    days: List<DayCount>,
     colors: ScanArabColors
 ) {
 
-    val values = listOf(4, 7, 2, 9, 12, 1, 3)
-    val labels = listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
-    val max = values.max()
-    val todayIndex = 4
+    val values = days.map { it.count }
+    val labels = days.map { it.label }
+    // Minimal 1 supaya minggu tanpa scan tidak membagi dengan nol (NaN -> crash).
+    val max = days.chartMax()
+    val todayIndex = days.indexOfFirst { it.isToday }
 
     // Batang memakai weight sehingga lebarnya mengikuti kartu,
     // tetap proporsional dari HP kecil sampai tablet.

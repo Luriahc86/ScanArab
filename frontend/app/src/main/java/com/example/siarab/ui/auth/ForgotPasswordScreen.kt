@@ -39,6 +39,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.siarab.ui.components.ButtonLoading
+import com.example.siarab.ui.components.ErrorMessage
 import com.example.siarab.ui.theme.Baloo2
 
 // =============================================================
@@ -76,7 +78,9 @@ fun ForgotPasswordScreen(
     darkTheme: Boolean,
 
     onBackClick: () -> Unit = {},
-    onSendResetClick: () -> Unit = {},
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    onSendResetClick: (email: String) -> Unit = {},
     onLoginClick: () -> Unit = {}
 ) {
 
@@ -373,8 +377,17 @@ fun ForgotPasswordScreen(
             // RESET BUTTON
             // =================================================
 
+            ErrorMessage(
+                message = errorMessage,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+
             Button(
-                onClick = onSendResetClick,
+                onClick = {
+                    onSendResetClick(email.trim())
+                },
+
+                enabled = !isLoading && email.contains("@"),
 
                 modifier = Modifier
                     .fillMaxWidth()
@@ -388,10 +401,9 @@ fun ForgotPasswordScreen(
                 )
             ) {
 
-                Text(
-                    text = "Kirim Link Reset",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold
+                ButtonLoading(
+                    isLoading = isLoading,
+                    text = "Kirim Link Reset"
                 )
             }
 

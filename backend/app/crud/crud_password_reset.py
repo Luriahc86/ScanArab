@@ -1,7 +1,7 @@
 # Operasi database untuk tabel password_reset_tokens: menerbitkan token sekali pakai,
 # mencari token yang masih berlaku, menandainya terpakai, dan membatalkan token lama.
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Optional
 
 from sqlalchemy.orm import Session as DBSession
@@ -9,10 +9,11 @@ from sqlalchemy.orm import Session as DBSession
 from app.core.config import settings
 from app.core.security import hash_reset_token
 from app.models.password_reset import PasswordResetToken
+from app.utils.clock import utc_now
 
 
 def invalidate_for_user(db: DBSession, user_id: int) -> int:
-    now = datetime.utcnow()
+    now = utc_now()
     affected = (
         db.query(PasswordResetToken)
         .filter(
@@ -32,7 +33,7 @@ def create_token(db: DBSession, user_id: int, raw_token: str) -> PasswordResetTo
     reset_token = PasswordResetToken(
         user_id=user_id,
         token_hash=hash_reset_token(raw_token),
-        expires_at=datetime.utcnow() + timedelta(minutes=settings.RESET_TOKEN_EXPIRE_MINUTES)
+        expires_at=utc_now() + timedelta(minutes=settings.RESET_TOKEN_EXPIRE_MINUTES)
     )
     db.add(reset_token)
     db.flush()
@@ -52,14 +53,14 @@ def get_valid_token(db: DBSession, raw_token: str) -> Optional[PasswordResetToke
     if reset_token.used_at is not None:
         return None
 
-    if reset_token.expires_at < datetime.utcnow():
+    if reset_token.expires_at < utc_now():
         return None
 
     return reset_token
 
 
 def mark_used(db: DBSession, reset_token: PasswordResetToken) -> PasswordResetToken:
-    reset_token.used_at = datetime.utcnow()
+    reset_token.used_at = utc_now()
     db.flush()
     return reset_token
 
@@ -67,7 +68,7 @@ def mark_used(db: DBSession, reset_token: PasswordResetToken) -> PasswordResetTo
 def purge_expired(db: DBSession) -> int:
     removed = (
         db.query(PasswordResetToken)
-        .filter(PasswordResetToken.expires_at < datetime.utcnow())
+        .filter(PasswordResetToken.expires_at < utc_now())
         .delete(synchronize_session=False)
     )
     db.flush()

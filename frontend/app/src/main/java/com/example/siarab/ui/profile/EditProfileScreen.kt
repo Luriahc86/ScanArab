@@ -38,6 +38,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.siarab.ui.components.ButtonLoading
+import com.example.siarab.ui.components.ErrorMessage
 import com.example.siarab.ui.components.SiARABBottomBar
 import com.example.siarab.ui.theme.Baloo2
 
@@ -72,6 +74,11 @@ fun EditProfileScreen(
 
     onBackClick: () -> Unit,
     onSaveClick: (String, String) -> Unit,
+
+    initialName: String = "",
+    initialEmail: String = "",
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
     onChangePhotoClick: () -> Unit = {},
 
     onHomeClick: () -> Unit,
@@ -82,11 +89,11 @@ fun EditProfileScreen(
 ) {
 
     var name by remember {
-        mutableStateOf("Ahmad Fauzi")
+        mutableStateOf(initialName)
     }
 
     var email by remember {
-        mutableStateOf("ahmad.fauzi@university.ac.id")
+        mutableStateOf(initialEmail)
     }
 
     // =========================================================
@@ -231,7 +238,7 @@ fun EditProfileScreen(
 
                     Text(
                         fontFamily = Baloo2,
-                        text = "A",
+                        text = name.trim().firstOrNull()?.uppercase() ?: "?",
                         color = Color.White,
                         fontSize = 30.sp,
                         fontWeight = FontWeight.Bold
@@ -377,11 +384,15 @@ fun EditProfileScreen(
                     modifier = Modifier.height(7.dp)
                 )
 
+                // Backend belum menyediakan ganti email, jadi hanya ditampilkan.
                 OutlinedTextField(
                     value = email,
                     onValueChange = {
                         email = it
                     },
+
+                    readOnly = true,
+                    enabled = false,
 
                     modifier = Modifier
                         .fillMaxWidth()
@@ -426,6 +437,11 @@ fun EditProfileScreen(
             // SIMPAN
             // =================================================
 
+            ErrorMessage(
+                message = errorMessage,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+
             Button(
                 onClick = {
                     onSaveClick(
@@ -433,6 +449,8 @@ fun EditProfileScreen(
                         email
                     )
                 },
+
+                enabled = !isLoading && name.isNotBlank(),
 
                 modifier = Modifier
                     .fillMaxWidth()
@@ -446,10 +464,9 @@ fun EditProfileScreen(
                 )
             ) {
 
-                Text(
-                    text = "Simpan Perubahan",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
+                ButtonLoading(
+                    isLoading = isLoading,
+                    text = "Simpan Perubahan"
                 )
             }
         }

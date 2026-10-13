@@ -1,8 +1,8 @@
-from datetime import datetime
 from sqlalchemy import Column, Integer, Float, DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from app.core.database import Base
+from app.utils.clock import utc_now
 
 class ScanHistory(Base):
     __tablename__ = 'scan_history'
@@ -12,7 +12,7 @@ class ScanHistory(Base):
     word_id = Column(Integer, ForeignKey('vocab_cache.word_id', ondelete='SET NULL'), nullable=True, index=True)
     confidence = Column(Float, default=0.0, nullable=False)
     latency_ms = Column(Integer, default=0, nullable=False)
-    scanned_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    scanned_at = Column(DateTime, default=utc_now, nullable=False)
 
     session = relationship('Session', back_populates='scan_histories')
     vocab = relationship('VocabCache', back_populates='scan_histories')

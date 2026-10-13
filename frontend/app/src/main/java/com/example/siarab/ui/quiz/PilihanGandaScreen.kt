@@ -26,11 +26,14 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +41,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.siarab.data.ApiResult
+import com.example.siarab.ui.components.LoadingOrError
 import com.example.siarab.ui.components.SiARABBottomBar
 import com.example.siarab.ui.theme.Baloo2
 import com.example.siarab.ui.theme.BalooBhaijaan2
@@ -50,24 +55,63 @@ fun PilihanGandaScreen(
     onHistoryClick: () -> Unit,
     onTakePhotoClick: () -> Unit,
     onQuizClick: () -> Unit,
-    onProfileClick: () -> Unit
+    onProfileClick: () -> Unit,
+
+    // Sumber soal. Bawaan: bank soal lokal; AppNavigation mengisinya
+    // dengan GET /quiz/vocab.
+    loadQuestions: suspend () -> ApiResult<List<PilihanGandaQuestion>> = {
+        ApiResult.Success(pilihanGandaBank.shuffled().take(10))
+    },
+    // Dipanggil sekali saat soal terakhir selesai, berisi (soal, jawaban dipilih).
+    onQuizFinished: (List<Pair<PilihanGandaQuestion, String>>) -> Unit = {}
 ) {
 
     // =========================================================
-    // BANK SOAL RANDOM
+    // SOAL
     // =========================================================
 
     var quizQuestions by remember {
-        mutableStateOf(
-            pilihanGandaBank
-                .shuffled()
-                .take(10)
-                .map { question ->
-                    question.copy(
-                        options = question.options.shuffled()
-                    )
+        mutableStateOf<List<PilihanGandaQuestion>>(emptyList())
+    }
+
+    var loadAttempt by remember {
+        mutableIntStateOf(0)
+    }
+
+    var isLoading by remember {
+        mutableStateOf(true)
+    }
+
+    var loadError by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    val answers = remember {
+        mutableStateListOf<Pair<PilihanGandaQuestion, String>>()
+    }
+
+    val currentLoadQuestions by rememberUpdatedState(loadQuestions)
+
+    LaunchedEffect(loadAttempt) {
+        isLoading = true
+        loadError = null
+
+        when (val result = currentLoadQuestions()) {
+            is ApiResult.Success -> {
+                quizQuestions = result.data.map { question ->
+                    question.copy(options = question.options.shuffled())
                 }
-        )
+                if (quizQuestions.isEmpty()) {
+                    loadError = "Belum ada soal kuis. Scan beberapa kata dulu."
+                }
+            }
+
+            is ApiResult.Failure -> {
+                loadError = result.message
+            }
+        }
+
+        isLoading = false
     }
 
     var currentQuestion by remember {
@@ -94,7 +138,12 @@ fun PilihanGandaScreen(
     // LOCK BACK SELAMA QUIZ
     // =========================================================
 
-    BackHandler(enabled = !finished) {
+    // Saat soal masih dimuat / gagal dimuat, tombol kembali tetap berfungsi
+    // supaya user tidak terkunci di layar ini.
+    val quizInProgress =
+        !finished && !isLoading && loadError == null
+
+    BackHandler(enabled = quizInProgress) {
         // Tidak melakukan apa-apa.
     }
 
@@ -171,7 +220,18 @@ fun PilihanGandaScreen(
                 .fillMaxWidth()
         ) {
 
-            if (finished) {
+            if (isLoading || loadError != null) {
+
+                LoadingOrError(
+                    isLoading = isLoading,
+                    errorMessage = loadError,
+                    textColor = primaryText,
+                    onRetry = {
+                        loadAttempt++
+                    }
+                )
+
+            } else if (finished) {
 
                 QuizResultContent(
                     darkTheme = darkTheme,
@@ -179,23 +239,14 @@ fun PilihanGandaScreen(
                     totalQuestions = quizQuestions.size,
                     onRetry = {
 
-                        // Ambil 10 soal baru
-                        quizQuestions =
-                            pilihanGandaBank
-                                .shuffled()
-                                .take(10)
-                                .map { question ->
-                                    question.copy(
-                                        options =
-                                            question.options.shuffled()
-                                    )
-                                }
-
+                        // Ambil soal baru
                         currentQuestion = 0
                         selectedAnswer = null
                         correctCount = 0
                         wrongCount = 0
+                        answers.clear()
                         finished = false
+                        loadAttempt++
                     },
                     onBackToQuiz = onBackClick
                 )
@@ -468,6 +519,8 @@ fun PilihanGandaScreen(
                                     selectedAnswer =
                                         answer
 
+                                    answers.add(question to answer)
+
                                     if (
                                         answer ==
                                         question.correctAnswer
@@ -646,6 +699,7 @@ fun PilihanGandaScreen(
                                     } else {
 
                                         finished = true
+                                        onQuizFinished(answers.toList())
                                     }
                                 },
                             contentAlignment =
@@ -684,31 +738,31 @@ fun PilihanGandaScreen(
             darkTheme = darkTheme,
 
             onHomeClick = {
-                if (finished) {
+                if (!quizInProgress) {
                     onHomeClick()
                 }
             },
 
             onHistoryClick = {
-                if (finished) {
+                if (!quizInProgress) {
                     onHistoryClick()
                 }
             },
 
             onTakePhotoClick = {
-                if (finished) {
+                if (!quizInProgress) {
                     onTakePhotoClick()
                 }
             },
 
             onQuizClick = {
-                if (finished) {
+                if (!quizInProgress) {
                     onQuizClick()
                 }
             },
 
             onProfileClick = {
-                if (finished) {
+                if (!quizInProgress) {
                     onProfileClick()
                 }
             }

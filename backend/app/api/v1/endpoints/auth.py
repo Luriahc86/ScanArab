@@ -160,7 +160,9 @@ def update_profile(
     current_user: User = Depends(get_current_user)
 ):
     if payload.username and payload.username != current_user.username:
-        if crud_user.get_by_username(db, payload.username):
+        existing = crud_user.get_by_username(db, payload.username)
+        # Mengganti huruf besar/kecil username sendiri ("budi" -> "Budi") tetap boleh.
+        if existing is not None and existing.id != current_user.id:
             raise AppError("USERNAME_TAKEN")
 
     user = crud_user.update_profile(

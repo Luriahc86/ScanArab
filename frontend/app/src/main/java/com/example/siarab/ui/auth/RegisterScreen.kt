@@ -44,6 +44,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.width
+import com.example.siarab.ui.components.ButtonLoading
+import com.example.siarab.ui.components.ErrorMessage
 import com.example.siarab.ui.theme.Baloo2
 
 // =============================================================
@@ -76,7 +78,9 @@ fun RegisterScreen(
     darkTheme: Boolean,
 
     onBackClick: () -> Unit = {},
-    onRegisterClick: () -> Unit = {},
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    onRegisterClick: (name: String, email: String, password: String) -> Unit = { _, _, _ -> },
     onLoginClick: () -> Unit = {}
 ) {
 
@@ -535,8 +539,30 @@ fun RegisterScreen(
             // REGISTER BUTTON
             // =================================================
 
+            // Cek ringan di HP dulu; aturan lengkap tetap divalidasi backend.
+            val localError = when {
+                password.isNotEmpty() && password.length < 8 ->
+                    "Kata sandi minimal 8 karakter."
+                confirmPassword.isNotEmpty() && confirmPassword != password ->
+                    "Konfirmasi kata sandi belum sama."
+                else -> null
+            }
+
+            ErrorMessage(
+                message = localError ?: errorMessage,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+
             Button(
-                onClick = onRegisterClick,
+                onClick = {
+                    onRegisterClick(name, email, password)
+                },
+
+                enabled = !isLoading &&
+                        localError == null &&
+                        email.isNotBlank() &&
+                        password.isNotBlank() &&
+                        confirmPassword.isNotBlank(),
 
                 modifier = Modifier
                     .fillMaxWidth()
@@ -550,10 +576,9 @@ fun RegisterScreen(
                 )
             ) {
 
-                Text(
-                    text = "Daftar Sekarang",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
+                ButtonLoading(
+                    isLoading = isLoading,
+                    text = "Daftar Sekarang"
                 )
             }
 

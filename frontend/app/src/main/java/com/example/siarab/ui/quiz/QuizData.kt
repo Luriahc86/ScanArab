@@ -5,7 +5,10 @@ data class PilihanGandaQuestion(
     val arabic: String,
     val transliteration: String,
     val correctAnswer: String,
-    val options: List<String>
+    val options: List<String>,
+    // Diisi kalau soal berasal dari GET /quiz/vocab; dipakai saat submit.
+    val wordId: Int? = null,
+    val questionType: String = "arabic_to_indonesian"
 )
 
 data class MatchingItem(

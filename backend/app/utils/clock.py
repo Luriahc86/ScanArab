@@ -2,9 +2,17 @@
 # (TIMEZONE_OFFSET_HOURS, bawaan WIB) agar "hari ini" dan "minggu ini" di statistik
 # mengikuti jam Indonesia, bukan jam server.
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from app.core.config import settings
+
+
+def utc_now() -> datetime:
+    """Waktu UTC tanpa info zona, sama seperti kolom DateTime di database.
+
+    Pengganti datetime.utcnow() yang sudah usang sejak Python 3.12.
+    """
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 def _offset() -> timedelta:
@@ -12,7 +20,7 @@ def _offset() -> timedelta:
 
 
 def local_now() -> datetime:
-    return datetime.utcnow() + _offset()
+    return utc_now() + _offset()
 
 
 def to_local(utc_dt: datetime) -> datetime:

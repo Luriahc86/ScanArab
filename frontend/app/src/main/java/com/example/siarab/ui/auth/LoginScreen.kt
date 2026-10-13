@@ -45,6 +45,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.BrandConfetti
+import com.example.siarab.ui.components.ButtonLoading
+import com.example.siarab.ui.components.ErrorMessage
 import com.example.siarab.ui.components.ScanArabMark
 import com.example.siarab.ui.components.ScanArabTagline
 import com.example.siarab.ui.components.ScanArabWordmark
@@ -79,7 +81,10 @@ private val DarkBorder = Color(0xFF3B366A)
 fun LoginScreen(
     darkTheme: Boolean,
 
-    onLoginClick: () -> Unit = {},
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+
+    onLoginClick: (identifier: String, password: String) -> Unit = { _, _ -> },
     onRegisterClick: () -> Unit = {},
     onForgotPasswordClick: () -> Unit = {}
 ) {
@@ -446,8 +451,18 @@ fun LoginScreen(
                     // LOGIN BUTTON
                     // =================================================
 
+                    ErrorMessage(
+                        message = errorMessage,
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
+
                     Button(
-                        onClick = onLoginClick,
+                        onClick = {
+                            onLoginClick(email, password)
+                        },
+                        enabled = !isLoading &&
+                                email.isNotBlank() &&
+                                password.isNotBlank(),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(54.dp),
@@ -458,10 +473,9 @@ fun LoginScreen(
                         )
                     ) {
 
-                        Text(
-                            text = "Masuk",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
+                        ButtonLoading(
+                            isLoading = isLoading,
+                            text = "Masuk"
                         )
                     }
 

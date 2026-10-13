@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.siarab.ui.components.LoadingOrError
 import com.example.siarab.ui.components.SiARABBottomBar
 import com.example.siarab.ui.theme.Baloo2
 import com.example.siarab.ui.theme.BalooBhaijaan2
@@ -69,53 +70,6 @@ data class HistoryItem(
 )
 
 // ============================================================
-// SAMPLE DATA
-// ============================================================
-
-private val sampleHistory = listOf(
-    HistoryItem(
-        id = 1,
-        arabicText = "كِتَاب",
-        translation = "Buku",
-        transliteration = "Kitāb",
-        date = "16 Sep 2026",
-        imageUri = null
-    ),
-    HistoryItem(
-        id = 2,
-        arabicText = "قَلَم",
-        translation = "Pena",
-        transliteration = "Qalam",
-        date = "15 Sep 2026",
-        imageUri = null
-    ),
-    HistoryItem(
-        id = 3,
-        arabicText = "بَيْت",
-        translation = "Rumah",
-        transliteration = "Bayt",
-        date = "14 Sep 2026",
-        imageUri = null
-    ),
-    HistoryItem(
-        id = 4,
-        arabicText = "مَاء",
-        translation = "Air",
-        transliteration = "Mā'",
-        date = "13 Sep 2026",
-        imageUri = null
-    ),
-    HistoryItem(
-        id = 5,
-        arabicText = "مَدْرَسَة",
-        translation = "Sekolah",
-        transliteration = "Madrasah",
-        date = "12 Sep 2026",
-        imageUri = null
-    )
-)
-
-// ============================================================
 // MAIN SCREEN
 // ============================================================
 
@@ -123,24 +77,30 @@ private val sampleHistory = listOf(
 fun HistoryScreen(
     darkTheme: Boolean,
     onTakePhotoClick: () -> Unit,
-    onHistoryItemClick: () -> Unit,
+    onHistoryItemClick: (HistoryItem) -> Unit,
     onHomeClick: () -> Unit,
     onHistoryClick: () -> Unit,
     onQuizClick: () -> Unit,
     onProfileClick: () -> Unit,
     onBackClick: () -> Unit = {},
-    onPlayClick: () -> Unit = {}
+    onPlayClick: () -> Unit = {},
+
+    // Data dari GET /history; dimuat oleh AppNavigation.
+    items: List<HistoryItem> = emptyList(),
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    onRetry: () -> Unit = {}
 ) {
 
     var searchQuery by remember {
         mutableStateOf("")
     }
 
-    val filteredHistory = remember(searchQuery) {
+    val filteredHistory = remember(searchQuery, items) {
         if (searchQuery.isBlank()) {
-            sampleHistory
+            items
         } else {
-            sampleHistory.filter { item ->
+            items.filter { item ->
                 item.arabicText.contains(
                     searchQuery,
                     ignoreCase = true
@@ -245,7 +205,16 @@ fun HistoryScreen(
                 .fillMaxWidth()
         ) {
 
-            if (filteredHistory.isEmpty()) {
+            if (isLoading || errorMessage != null) {
+
+                LoadingOrError(
+                    isLoading = isLoading,
+                    errorMessage = errorMessage,
+                    textColor = primaryTextColor,
+                    onRetry = onRetry
+                )
+
+            } else if (filteredHistory.isEmpty()) {
 
                 EmptyHistoryState(
                     primaryTextColor = primaryTextColor,
@@ -282,7 +251,7 @@ fun HistoryScreen(
                             buttonBackground = surfaceVariantColor,
                             arrowColor = tealColor,
                             onClick = {
-                                onHistoryItemClick()
+                                onHistoryItemClick(item)
                             }
                         )
                     }
