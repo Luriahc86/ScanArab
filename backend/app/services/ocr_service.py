@@ -7,9 +7,9 @@
 # [ML] Service ML wajib menyediakan 2 endpoint berikut.
 #
 #  1) POST {ML_SERVICE_URL}/predict
-#     Request : multipart/form-data, field "image" = file foto asli dari HP (JPG/PNG,
-#               maks MAX_UPLOAD_MB). Backend TIDAK melakukan preprocessing; resize,
-#               grayscale, dsb. dilakukan di sisi ML agar sama persis dengan saat training.
+#     Request : multipart/form-data, field "image" = file citra JPEG hasil preprocessing
+#               backend (orientasi EXIF ternormalisasi, resize rasio aspek terawat maks
+#               IMAGE_MAX_DIMENSION px, teroptimasi). Service ML menerima input siap pakai.
 #     Header  : "X-API-Key: <ML_API_KEY>" bila ML_API_KEY diisi (wajib dicek kalau service
 #               ML bisa diakses dari internet, misal VPS GPU terpisah).
 #     Respons 200 (JSON):
