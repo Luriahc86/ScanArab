@@ -25,6 +25,7 @@ import kotlinx.coroutines.withContext
 import com.example.siarab.data.ApiResult
 import com.example.siarab.data.QuizAnswerBody
 import com.example.siarab.data.ServiceLocator
+import com.example.siarab.data.StoredUser
 import com.example.siarab.data.loadImageForUpload
 import com.example.siarab.data.map
 import com.example.siarab.data.saveScanThumbnail
@@ -101,6 +102,23 @@ private fun NavController.navigateClearingStack(route: String) {
         launchSingleTop = true
     }
 }
+
+
+// =============================================================
+// MODE DEV: LEWATI LOGIN
+// =============================================================
+// TODO: kembalikan ke false sebelum rilis. Saat true, aplikasi
+// langsung masuk Home tanpa login dan tidak dilempar balik ke
+// Login saat server menolak token (fitur yang butuh backend
+// akan menampilkan error-nya saja).
+private const val DEV_SKIP_LOGIN = true
+
+private val DEV_GUEST_USER = StoredUser(
+    id = 0,
+    email = "guest@dev.local",
+    username = "guest",
+    fullName = "Guest (Dev)"
+)
 
 
 // =============================================================
@@ -195,6 +213,10 @@ fun AppNavigation(
     // Token ditolak server (kedaluwarsa / password diganti di HP lain).
     LaunchedEffect(Unit) {
         repository.sessionExpired.collect {
+            if (DEV_SKIP_LOGIN) {
+                toast("[DEV] Server menolak token, login dilewati.")
+                return@collect
+            }
             currentUser = null
             toast("Sesi login sudah berakhir. Silakan login kembali.")
             navController.navigateClearingStack("login")
@@ -226,7 +248,10 @@ fun AppNavigation(
                 darkTheme = darkTheme,
 
                 onFinished = {
-                    if (repository.isLoggedIn) {
+                    if (DEV_SKIP_LOGIN && !repository.isLoggedIn) {
+                        currentUser = DEV_GUEST_USER
+                        navController.navigateClearingStack("home")
+                    } else if (repository.isLoggedIn) {
                         navController.navigateClearingStack("home")
 
                         // Perbarui profil di belakang layar. Kalau token sudah

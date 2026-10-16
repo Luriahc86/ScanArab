@@ -23,13 +23,15 @@ object ApiClient {
         // tidak perlu membuat ulang klien.
         val authInterceptor = Interceptor { chain ->
             val token = storage.accessToken
-            val request = if (token != null) {
-                chain.request().newBuilder()
-                    .header("Authorization", "Bearer $token")
-                    .build()
-            } else {
-                chain.request()
-            }
+            val request = chain.request().newBuilder()
+                // ngrok versi gratis bisa menyisipkan halaman peringatan HTML untuk
+                // pengunjung baru; header ini membuat request API selalu diteruskan.
+                // Tidak berpengaruh apa pun kalau backend tidak lewat ngrok.
+                .header("ngrok-skip-browser-warning", "true")
+                .apply {
+                    if (token != null) header("Authorization", "Bearer $token")
+                }
+                .build()
             chain.proceed(request)
         }
 
