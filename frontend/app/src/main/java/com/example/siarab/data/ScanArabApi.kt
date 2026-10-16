@@ -1,0 +1,76 @@
+package com.example.siarab.data
+
+import okhttp3.MultipartBody
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.Multipart
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Part
+import retrofit2.http.Path
+import retrofit2.http.Query
+
+// =============================================================
+// ENDPOINT BACKEND /api/v1
+// =============================================================
+// Header Authorization dipasang otomatis oleh interceptor di ApiClient,
+// jadi tidak perlu ditulis di setiap fungsi.
+
+interface ScanArabApi {
+
+    @POST("auth/register")
+    suspend fun register(@Body body: RegisterBody): Response<ApiEnvelope<AuthData>>
+
+    @POST("auth/login")
+    suspend fun login(@Body body: LoginBody): Response<ApiEnvelope<AuthData>>
+
+    @POST("auth/logout")
+    suspend fun logout(@Body body: LogoutBody): Response<ApiEnvelope<Any>>
+
+    @GET("auth/me")
+    suspend fun me(): Response<ApiEnvelope<UserDto>>
+
+    @PUT("auth/profile")
+    suspend fun updateProfile(@Body body: UpdateProfileBody): Response<ApiEnvelope<UserDto>>
+
+    @POST("auth/change-password")
+    suspend fun changePassword(@Body body: ChangePasswordBody): Response<ApiEnvelope<AuthData>>
+
+    @POST("auth/forgot-password")
+    suspend fun forgotPassword(@Body body: ForgotPasswordBody): Response<ApiEnvelope<Any>>
+
+    @Multipart
+    @POST("recognize")
+    suspend fun recognize(@Part image: MultipartBody.Part): Response<ApiEnvelope<RecognizeData>>
+
+    @GET("history")
+    suspend fun history(
+        @Query("page") page: Int,
+        @Query("limit") limit: Int,
+        @Query("search") search: String?
+    ): Response<ApiEnvelope<PageDto<HistoryItemDto>>>
+
+    @GET("history/{id}")
+    suspend fun historyDetail(@Path("id") id: Int): Response<ApiEnvelope<HistoryItemDto>>
+
+    @DELETE("history/{id}")
+    suspend fun deleteHistory(@Path("id") id: Int): Response<ApiEnvelope<Any>>
+
+    @GET("quiz/vocab")
+    suspend fun quizVocab(
+        @Query("limit") limit: Int,
+        @Query("question_type") questionType: String,
+        @Query("source") source: String
+    ): Response<ApiEnvelope<QuizDto>>
+
+    @POST("quiz/submit")
+    suspend fun submitQuiz(@Body body: QuizSubmitBody): Response<ApiEnvelope<QuizSubmitDto>>
+
+    @GET("quiz/summary")
+    suspend fun quizSummary(): Response<ApiEnvelope<QuizSummaryDto>>
+
+    @GET("stats/me")
+    suspend fun stats(@Query("week_offset") weekOffset: Int = 0): Response<ApiEnvelope<StatsDto>>
+}

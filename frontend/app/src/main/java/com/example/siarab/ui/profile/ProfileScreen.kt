@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
+import com.example.siarab.ui.model.LearningSummary
 import com.example.siarab.ui.theme.Baloo2
 
 // =============================================================
@@ -75,6 +76,11 @@ private val LogoutText = Color(0xFFFF5A5F)
 fun ProfileScreen(
     darkTheme: Boolean,
     onDarkThemeChange: (Boolean) -> Unit,
+
+    userName: String = "",
+    email: String = "",
+    summary: LearningSummary = LearningSummary.Empty,
+    isLoggingOut: Boolean = false,
 
     onHomeClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
@@ -129,7 +135,11 @@ fun ProfileScreen(
         // HEADER
         // =====================================================
 
-        ProfileHeader()
+        ProfileHeader(
+            userName = userName,
+            email = email,
+            summary = summary
+        )
 
         // =====================================================
         // CONTENT
@@ -331,7 +341,7 @@ fun ProfileScreen(
                         RoundedCornerShape(11.dp)
                     )
                     .background(logoutBackgroundColor)
-                    .clickable {
+                    .clickable(enabled = !isLoggingOut) {
                         onLogoutClick()
                     },
 
@@ -351,7 +361,7 @@ fun ProfileScreen(
                 )
 
                 Text(
-                    text = "Keluar dari Akun",
+                    text = if (isLoggingOut) "Sedang keluar..." else "Keluar dari Akun",
                     color = LogoutText,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold
@@ -403,7 +413,20 @@ fun ProfileScreen(
 // =============================================================
 
 @Composable
-private fun ProfileHeader() {
+private fun ProfileHeader(
+    userName: String,
+    email: String,
+    summary: LearningSummary
+) {
+
+    // Inisial dari dua kata pertama nama, misal "Ahmad Fauzi" -> "AF".
+    val initials = userName
+        .split(" ")
+        .filter { it.isNotBlank() }
+        .take(2)
+        .joinToString("") { it.first().uppercase() }
+        .ifBlank { "?" }
+
 
     Box(
         modifier = Modifier
@@ -439,7 +462,7 @@ private fun ProfileHeader() {
 
                 Text(
                     fontFamily = Baloo2,
-                    text = "AF",
+                    text = initials,
                     color = ProfileGreen,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold
@@ -452,7 +475,7 @@ private fun ProfileHeader() {
 
             Text(
                 fontFamily = Baloo2,
-                text = "Ahmad Fauzi",
+                text = userName,
                 color = Color.White,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
@@ -463,7 +486,7 @@ private fun ProfileHeader() {
             )
 
             Text(
-                text = "ahmad.fauzi@university.ac.id",
+                text = email,
                 color = Color.White.copy(alpha = 0.82f),
                 fontSize = 12.sp
             )
@@ -491,7 +514,7 @@ private fun ProfileHeader() {
 
                 ProfileStat(
                     modifier = Modifier.weight(1f),
-                    value = "36",
+                    value = summary.uniqueWords.toString(),
                     label = "Kosa Kata"
                 )
 
@@ -506,8 +529,8 @@ private fun ProfileHeader() {
 
                 ProfileStat(
                     modifier = Modifier.weight(1f),
-                    value = "8",
-                    label = "Quiz Selesai"
+                    value = summary.quizAnswered.toString(),
+                    label = "Soal Quiz"
                 )
             }
         }

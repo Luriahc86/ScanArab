@@ -75,7 +75,11 @@ fun QuizScreen(
     onProfileClick: () -> Unit = {},
 
     onMultipleChoiceClick: () -> Unit = {},
-    onMatchingClick: () -> Unit = {}
+    onMatchingClick: () -> Unit = {},
+
+    // Dari GET /quiz/summary: 10 jawaban terakhir.
+    recentCorrect: Int = 0,
+    recentAnswered: Int = 0
 ) {
 
     // =========================================================
@@ -244,6 +248,8 @@ fun QuizScreen(
             )
 
             PerformanceCard(
+                recentCorrect = recentCorrect,
+                recentAnswered = recentAnswered,
                 surfaceColor = surfaceColor,
                 surfaceVariantColor = surfaceVariantColor,
                 textSecondary = textSecondary,
@@ -451,6 +457,8 @@ private fun InfoChip(
 
 @Composable
 private fun PerformanceCard(
+    recentCorrect: Int,
+    recentAnswered: Int,
     surfaceColor: Color,
     surfaceVariantColor: Color,
     textSecondary: Color,
@@ -472,8 +480,8 @@ private fun PerformanceCard(
         PerformanceItem(
             modifier = Modifier.weight(1f),
             title = "Pilihan Ganda",
-            score = "7/10",
-            progress = 0.7f,
+            score = if (recentAnswered > 0) "$recentCorrect/$recentAnswered" else "—",
+            progress = if (recentAnswered > 0) recentCorrect.toFloat() / recentAnswered else 0f,
             backgroundColor = surfaceVariantColor,
             textSecondary = textSecondary,
             progressBackground = progressBackground
@@ -482,8 +490,9 @@ private fun PerformanceCard(
         PerformanceItem(
             modifier = Modifier.weight(1f),
             title = "Matching",
-            score = "4/4",
-            progress = 1f,
+            // Kuis matching belum dinilai/disimpan backend, jadi skornya belum ada.
+            score = "—",
+            progress = 0f,
             backgroundColor = surfaceVariantColor,
             textSecondary = textSecondary,
             progressBackground = progressBackground

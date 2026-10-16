@@ -2,12 +2,12 @@
 # memakai format status/code/message/data/meta yang sudah dipakai sejak awal, dan respons
 # gagal memakai bentuk yang sama ditambah error_code dan errors (lihat app/core/errors.py).
 
-from datetime import datetime
 from typing import Any, Optional
+from app.utils.clock import utc_now
 
 
 def _timestamp() -> str:
-    return datetime.utcnow().isoformat() + "Z"
+    return utc_now().isoformat() + "Z"
 
 
 def success_response(

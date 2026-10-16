@@ -28,7 +28,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.siarab.ui.components.LoadingOrError
 import com.example.siarab.ui.components.SiARABBottomBar
+import com.example.siarab.ui.model.LearningSummary
+import com.example.siarab.ui.model.chartMax
 import com.example.siarab.ui.theme.Baloo2
 
 // =============================================================
@@ -72,7 +75,13 @@ fun StatisticsScreen(
     onHistoryClick: () -> Unit,
     onTakePhotoClick: () -> Unit,
     onQuizClick: () -> Unit,
-    onProfileClick: () -> Unit
+    onProfileClick: () -> Unit,
+
+    // Data dari GET /stats/me; dimuat oleh AppNavigation.
+    summary: LearningSummary = LearningSummary.Empty,
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    onRetry: () -> Unit = {}
 ) {
 
     // =========================================================
@@ -177,7 +186,7 @@ fun StatisticsScreen(
                     )
 
                     Text(
-                        text = "Minggu ini · Sep 2026",
+                        text = "Minggu ini",
                         color = Color.White.copy(alpha = 0.78f),
                         fontSize = 13.sp
                     )
@@ -201,6 +210,16 @@ fun StatisticsScreen(
             verticalArrangement = Arrangement.Top
         ) {
 
+            if (isLoading || errorMessage != null) {
+                LoadingOrError(
+                    isLoading = isLoading,
+                    errorMessage = errorMessage,
+                    textColor = textPrimary,
+                    onRetry = onRetry
+                )
+                return@Column
+            }
+
             // =================================================
             // ROW 1
             // =================================================
@@ -212,7 +231,7 @@ fun StatisticsScreen(
 
                 StatisticCard(
                     modifier = Modifier.weight(1f),
-                    number = "36",
+                    number = summary.uniqueWords.toString(),
                     title = "Kosa Kata",
                     subtitle = "dipelajari",
                     numberColor = Teal,
@@ -229,7 +248,7 @@ fun StatisticsScreen(
 
                 StatisticCard(
                     modifier = Modifier.weight(1f),
-                    number = "52",
+                    number = summary.totalScans.toString(),
                     title = "Total Scan",
                     subtitle = "dilakukan",
                     numberColor = BlueNumber,
@@ -260,9 +279,9 @@ fun StatisticsScreen(
 
                 StatisticCard(
                     modifier = Modifier.weight(1f),
-                    number = "8",
-                    title = "Quiz",
-                    subtitle = "diselesaikan",
+                    number = summary.quizAnswered.toString(),
+                    title = "Soal Quiz",
+                    subtitle = "dijawab",
                     numberColor = RedNumber,
                     badgeBackground = if (darkTheme) {
                         Color(0xFF45233A)
@@ -277,9 +296,9 @@ fun StatisticsScreen(
 
                 StatisticCard(
                     modifier = Modifier.weight(1f),
-                    number = "76%",
-                    title = "Rata-rata",
-                    subtitle = "skor quiz",
+                    number = "${summary.quizAccuracy}%",
+                    title = "Jawaban",
+                    subtitle = "benar",
                     numberColor = YellowNumber,
                     badgeBackground = if (darkTheme) {
                         Color(0xFF463A1E)
@@ -302,6 +321,7 @@ fun StatisticsScreen(
             // =================================================
 
             WeeklyActivityCard(
+                summary = summary,
                 surfaceColor = surfaceColor,
                 textPrimary = textPrimary,
                 textSecondary = textSecondary,
@@ -424,6 +444,7 @@ private fun StatisticCard(
 
 @Composable
 private fun WeeklyActivityCard(
+    summary: LearningSummary,
     surfaceColor: Color,
     textPrimary: Color,
     textSecondary: Color,
@@ -432,17 +453,10 @@ private fun WeeklyActivityCard(
     darkTheme: Boolean
 ) {
 
-    val days = listOf(
-        "Sen" to 4,
-        "Sel" to 7,
-        "Rab" to 3,
-        "Kam" to 9,
-        "Jum" to 5,
-        "Sab" to 2,
-        "Min" to 6
-    )
+    val days = summary.week.map { it.label to it.count }
 
-    val maxValue = 9
+    // Minimal 1 supaya minggu tanpa scan tidak membagi dengan nol.
+    val maxValue = summary.week.chartMax()
     val maxBarHeight = 50.dp
 
     Column(
@@ -643,7 +657,7 @@ private fun WeeklyActivityCard(
             )
 
             Text(
-                text = "36 kata",
+                text = "${summary.weekTotalScans} scan · ${summary.weekUniqueWords} kata",
                 color = Teal,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold

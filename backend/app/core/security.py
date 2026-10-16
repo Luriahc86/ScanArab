@@ -10,6 +10,7 @@ import bcrypt
 import jwt
 
 from app.core.config import settings
+from app.utils.clock import utc_now
 
 BCRYPT_MAX_BYTES = 72
 TOKEN_TYPE_ACCESS = "access"
@@ -47,7 +48,7 @@ def create_access_token(
 ) -> str:
     # "sid" mengikat token ke satu sesi perangkat, sehingga logout (mengakhiri sesi)
     # langsung mematikan token itu tanpa perlu menunggu kedaluwarsa.
-    now = datetime.utcnow()
+    now = utc_now()
     payload = {
         "sub": str(user_id),
         "sid": session_id,

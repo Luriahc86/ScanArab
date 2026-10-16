@@ -1,7 +1,6 @@
 # Operasi database untuk tabel vocab_cache: kamus hasil OCR yang dipakai bersama
 # semua pengguna, sehingga kata yang pernah dikenali tidak perlu diterjemahkan ulang.
 
-from datetime import datetime
 from typing import Optional
 
 from sqlalchemy import or_
@@ -9,6 +8,7 @@ from sqlalchemy.orm import Session as DBSession
 
 from app.models.scan_history import ScanHistory
 from app.models.vocab_cache import VocabCache
+from app.utils.clock import utc_now
 
 
 def get_by_word(db: DBSession, word: str) -> Optional[VocabCache]:
@@ -17,7 +17,7 @@ def get_by_word(db: DBSession, word: str) -> Optional[VocabCache]:
 
 def register_hit(db: DBSession, vocab: VocabCache) -> VocabCache:
     vocab.hit_count += 1
-    vocab.last_used_at = datetime.utcnow()
+    vocab.last_used_at = utc_now()
     db.flush()
     return vocab
 

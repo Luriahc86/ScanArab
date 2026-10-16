@@ -51,6 +51,14 @@ private val White = Color.White
 
 @Composable
 fun ResultScreen(
+    arabic: String = "",
+    transliteration: String = "",
+    translation: String = "",
+    // 0 - 100
+    confidencePercent: Int = 0,
+    // POST /recognize otomatis menyimpan ke riwayat kalau user login.
+    savedToHistory: Boolean = false,
+
     onBackClick: () -> Unit = {},
     onListenClick: () -> Unit = {},
     onSaveClick: () -> Unit = {},
@@ -118,7 +126,7 @@ fun ResultScreen(
                 // Arabic
                 Text(
                     fontFamily = BalooBhaijaan2,
-                    text = "كِتَابٌ",
+                    text = arabic,
                     color = White,
                     fontSize = 42.sp,
                     fontWeight = FontWeight.Bold
@@ -130,7 +138,7 @@ fun ResultScreen(
 
                 // Transliteration
                 Text(
-                    text = "Kitabun",
+                    text = transliteration,
                     color = White.copy(alpha = 0.80f),
                     fontSize = 13.sp
                 )
@@ -142,7 +150,7 @@ fun ResultScreen(
                 // Translation
                 Text(
                     fontFamily = Baloo2,
-                    text = "Buku",
+                    text = translation,
                     color = White,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
@@ -190,7 +198,7 @@ fun ResultScreen(
                         )
 
                         Text(
-                            text = "92%",
+                            text = "$confidencePercent%",
                             color = Teal,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
@@ -202,7 +210,7 @@ fun ResultScreen(
                     )
 
                     LinearProgressIndicator(
-                        progress = { 0.92f },
+                        progress = { confidencePercent / 100f },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(5.dp)
@@ -216,7 +224,11 @@ fun ResultScreen(
                     )
 
                     Text(
-                        text = "Pengenalan berhasil dengan baik",
+                        text = when {
+                            confidencePercent >= 80 -> "Pengenalan berhasil dengan baik"
+                            confidencePercent >= 50 -> "Hasil cukup yakin, cek kembali tulisannya"
+                            else -> "Kurang yakin, coba foto lebih dekat dan terang"
+                        },
                         color = TextMuted,
                         fontSize = 11.sp
                     )
@@ -279,7 +291,7 @@ fun ResultScreen(
                     .height(43.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(SiarabSaveBackground())
-                    .clickable {
+                    .clickable(enabled = savedToHistory) {
                         onSaveClick()
                     },
                 contentAlignment = Alignment.Center
@@ -300,7 +312,11 @@ fun ResultScreen(
                     )
 
                     Text(
-                        text = "Simpan",
+                        text = if (savedToHistory) {
+                            "Tersimpan · Lihat di Riwayat"
+                        } else {
+                            "Tidak tersimpan ke riwayat"
+                        },
                         color = Gold,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold

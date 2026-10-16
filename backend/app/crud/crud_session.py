@@ -3,7 +3,7 @@
 # siapa" yang dipakai riwayat, kuis, dan statistik.
 
 import uuid
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Optional
 
 from sqlalchemy import select
@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session as DBSession
 
 from app.core.config import settings
 from app.models.session import Session as DeviceSession
+from app.utils.clock import utc_now
 
 
 def create_session(
@@ -21,7 +22,7 @@ def create_session(
     device_session = DeviceSession(
         user_id=user_id,
         device_info=device_info,
-        expired_at=datetime.utcnow() + timedelta(days=settings.SESSION_EXPIRE_DAYS)
+        expired_at=utc_now() + timedelta(days=settings.SESSION_EXPIRE_DAYS)
     )
     db.add(device_session)
     db.flush()
@@ -43,14 +44,14 @@ def get_active_session(db: DBSession, session_id: str) -> Optional[DeviceSession
     if device_session is None:
         return None
 
-    if device_session.expired_at is not None and device_session.expired_at < datetime.utcnow():
+    if device_session.expired_at is not None and device_session.expired_at < utc_now():
         return None
 
     return device_session
 
 
 def revoke_user_sessions(db: DBSession, user_id: int) -> int:
-    now = datetime.utcnow()
+    now = utc_now()
     affected = (
         db.query(DeviceSession)
         .filter(
@@ -64,7 +65,7 @@ def revoke_user_sessions(db: DBSession, user_id: int) -> int:
 
 
 def revoke_session(db: DBSession, device_session: DeviceSession) -> DeviceSession:
-    device_session.expired_at = datetime.utcnow()
+    device_session.expired_at = utc_now()
     db.flush()
     return device_session
 

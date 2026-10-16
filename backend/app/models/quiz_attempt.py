@@ -1,8 +1,8 @@
-from datetime import datetime
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from app.core.database import Base
+from app.utils.clock import utc_now
 
 class QuizAttempt(Base):
     __tablename__ = 'quiz_attempt'
@@ -14,7 +14,7 @@ class QuizAttempt(Base):
     selected_answer = Column(String(255), nullable=False)
     correct_answer = Column(String(255), nullable=False)
     is_correct = Column(Boolean, nullable=False)
-    answered_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    answered_at = Column(DateTime, default=utc_now, nullable=False)
 
     session = relationship('Session', back_populates='quiz_attempts')
     scan_history = relationship('ScanHistory', back_populates='quiz_attempts')

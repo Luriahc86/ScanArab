@@ -42,14 +42,15 @@ def _session_out(device_session: DeviceSession) -> dict:
     responses=error_responses(),
 )
 def create_device_session(
-    payload: SessionCreateRequest,
+    payload: SessionCreateRequest | None = None,
     db: DBSession = Depends(get_db),
     current_user: User | None = Depends(get_optional_user)
 ):
+    # Body boleh kosong; device_info hanya pelengkap.
     device_session = crud_session.create_session(
         db,
         user_id=current_user.id if current_user else None,
-        device_info=payload.device_info
+        device_info=payload.device_info if payload else None
     )
     db.commit()
     db.refresh(device_session)

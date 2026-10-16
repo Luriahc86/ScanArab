@@ -4,7 +4,7 @@
 import os
 import secrets
 
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 MISSING_DATABASE_URL = (
     "DATABASE_URL belum diisi. Salin backend/.env.example menjadi backend/.env, "
@@ -58,10 +58,11 @@ class Settings(BaseSettings):
     # CORS
     BACKEND_CORS_ORIGINS: list[str] = ["*"]
 
-    class Config:
-        case_sensitive = True
-        env_file = ".env"
-        extra = "ignore"
+    model_config = SettingsConfigDict(
+        case_sensitive=True,
+        env_file=".env",
+        extra="ignore",
+    )
 
 settings = Settings()
 
