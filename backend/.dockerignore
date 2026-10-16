@@ -12,3 +12,10 @@ venv/
 .vscode
 models/*.gguf
 
+
+# Rahasia dan berkas lokal tidak boleh ikut masuk image
+.env
+.env.*
+!.env.example
+logs/
+.pytest_cache/
