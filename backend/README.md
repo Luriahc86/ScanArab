@@ -3,8 +3,10 @@ title: ScanArab Backend
 emoji: 📖
 colorFrom: green
 colorTo: blue
-sdk: docker
-app_port: 8000
+sdk: gradio
+sdk_version: 5.9.1
+python_version: "3.11"
+app_file: hf_space.py
 pinned: false
 ---
 
