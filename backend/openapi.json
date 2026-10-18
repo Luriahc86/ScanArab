@@ -4380,7 +4380,6 @@
             ]
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4429,7 +4428,6 @@
             ]
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4478,7 +4476,6 @@
             ]
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4527,7 +4524,6 @@
             ]
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4570,7 +4566,6 @@
             "title": "Data"
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4619,7 +4614,6 @@
             ]
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4668,7 +4662,6 @@
             ]
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4717,7 +4710,6 @@
             ]
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4766,7 +4758,6 @@
             ]
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4815,7 +4806,6 @@
             ]
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4864,7 +4854,6 @@
             ]
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4913,7 +4902,6 @@
             ]
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4962,7 +4950,6 @@
             ]
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -5011,7 +4998,6 @@
             ]
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -5060,7 +5046,6 @@
             ]
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -5109,7 +5094,6 @@
             ]
           },
           "meta": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -5845,11 +5829,19 @@
             "$ref": "#/components/schemas/QuizStats"
           },
           "recent": {
-            "$ref": "#/components/schemas/QuizStats",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuizStats"
+              }
+            ],
             "description": "Performa dari 10 jawaban terakhir"
           },
           "today": {
-            "$ref": "#/components/schemas/QuizStats",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuizStats"
+              }
+            ],
             "description": "Jawaban hari ini (zona waktu WIB)"
           }
         },
