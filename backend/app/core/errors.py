@@ -166,6 +166,7 @@ async def _validation_handler(request: Request, exc: RequestValidationError):
 
 
 async def _rate_limit_handler(request: Request, exc: RateLimitExceeded):
+    logger.warning(f"Rate limit exceeded pada {request.method} {request.url.path}: {exc.detail}")
     status_code, message = ERROR_CATALOG["RATE_LIMITED"]
     return _json(request, status_code, "RATE_LIMITED", message)
 

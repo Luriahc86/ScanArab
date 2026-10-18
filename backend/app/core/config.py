@@ -3,6 +3,7 @@
 
 import os
 import secrets
+import sys
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -20,6 +21,11 @@ class Settings(BaseSettings):
     ML_API_KEY: str = os.getenv("ML_API_KEY", "")
     ML_TIMEOUT_SECONDS: float = float(os.getenv("ML_TIMEOUT_SECONDS", "30"))
     MAX_UPLOAD_MB: int = int(os.getenv("MAX_UPLOAD_MB", "5"))
+
+    # Image Preprocessing Sisi Server
+    IMAGE_MAX_DIMENSION: int = int(os.getenv("IMAGE_MAX_DIMENSION", "1280"))
+    IMAGE_JPEG_QUALITY: int = int(os.getenv("IMAGE_JPEG_QUALITY", "85"))
+    IMAGE_ENHANCE_CONTRAST: bool = os.getenv("IMAGE_ENHANCE_CONTRAST", "false").lower() == "true"
 
     # Zona waktu untuk pengelompokan statistik harian/mingguan (WIB = 7).
     TIMEZONE_OFFSET_HOURS: int = int(os.getenv("TIMEZONE_OFFSET_HOURS", "7"))
@@ -67,7 +73,10 @@ class Settings(BaseSettings):
 settings = Settings()
 
 if not settings.DATABASE_URL:
-    raise RuntimeError(MISSING_DATABASE_URL)
+    if "pytest" in sys.modules or os.getenv("TESTING", "").lower() == "true":
+        settings.DATABASE_URL = "sqlite:///:memory:"
+    else:
+        raise RuntimeError(MISSING_DATABASE_URL)
 
 if not settings.SECRET_KEY:
     settings.SECRET_KEY = secrets.token_urlsafe(48)

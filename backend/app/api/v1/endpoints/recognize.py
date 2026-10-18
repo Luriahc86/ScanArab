@@ -32,7 +32,7 @@ from app.core.limiter import limiter
 from app.crud import crud_history, crud_stats, crud_vocabulary
 from app.schemas.common import ApiResponse, error_responses
 from app.schemas.recognize import RecognizeResponseData
-from app.services.image_service import is_valid_image
+from app.services.image_service import is_valid_image, preprocess_image_for_ocr
 from app.services.ocr_service import ocr_service
 from app.services.translation_service import (
     TRANSLATION_UNAVAILABLE,
@@ -77,8 +77,16 @@ async def recognize_arabic_image(
         logger.warning(f"File {len(image_bytes)} byte tidak bisa dibaca sebagai gambar")
         raise AppError("INVALID_IMAGE")
 
+    # Image Preprocessing pada Sisi Server (Pillow & OpenCV)
+    processed_image_bytes, img_meta = preprocess_image_for_ocr(
+        image_bytes,
+        max_dim=settings.IMAGE_MAX_DIMENSION,
+        jpeg_quality=settings.IMAGE_JPEG_QUALITY,
+        enhance_contrast=settings.IMAGE_ENHANCE_CONTRAST,
+    )
+
     ocr_result = await ocr_service.extract_text(
-        image_bytes, image.filename or "scan.jpg", image.content_type
+        processed_image_bytes, image.filename or "scan.jpg", img_meta["content_type"]
     )
 
     harakat = ocr_result["harakat"]
@@ -160,5 +168,7 @@ async def recognize_arabic_image(
             "latency_ms": latency_ms,
             "saved": scan_id is not None,
             "ocr_mode": "mock" if ocr_service.is_mock else "ml",
+            "image_dimensions": list(img_meta["processed_dimensions"]),
+            "image_bytes_saved": img_meta["bytes_saved"],
         }
     )
