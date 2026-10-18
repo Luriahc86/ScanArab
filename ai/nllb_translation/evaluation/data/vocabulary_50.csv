@@ -1,0 +1,51 @@
+id,arabic,arabic_diacritized,reference_indonesian,category,reference_status,reference_notes
+1,كتاب,كِتَابٌ,buku,school,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+2,قلم,قَلَمٌ,pena,school,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+3,مدرسة,مَدْرَسَةٌ,sekolah,school,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+4,بيت,بَيْتٌ,rumah,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+5,سيارة,سَيَّارَةٌ,mobil,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+6,طالب,طَالِبٌ,siswa|murid,school,reviewed_internal,Multiple common Indonesian equivalents are allowed.
+7,معلم,مُعَلِّمٌ,guru,school,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+8,جامعة,جَامِعَةٌ,universitas,school,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+9,ماء,مَاءٌ,air,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+10,طعام,طَعَامٌ,makanan,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+11,باب,بَابٌ,pintu,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+12,كرسي,كُرْسِيٌّ,kursi,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+13,طاولة,طَاوِلَةٌ,meja,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+14,نافذة,نَافِذَةٌ,jendela,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+15,دفتر,دَفْتَرٌ,buku tulis,school,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+16,حقيبة,حَقِيبَةٌ,tas,school,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+17,سبورة,سَبُّورَةٌ,papan tulis,school,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+18,مكتبة,مَكْتَبَةٌ,perpustakaan|toko buku,ambiguous,needs_review,Meaning depends on context; both references are allowed.
+19,فصل,فَصْلٌ,kelas|musim|bab,ambiguous,needs_review,Polysemous noun; manual semantic review is required.
+20,مفتاح,مِفْتَاحٌ,kunci,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+21,كتب,كَتَبَ,menulis,verb,reviewed_internal,Past-tense verb; reference is Indonesian lemma.
+22,قرأ,قَرَأَ,membaca,verb,reviewed_internal,Past-tense verb; reference is Indonesian lemma.
+23,ذهب,ذَهَبَ,pergi,verb,reviewed_internal,Past-tense verb; reference is Indonesian lemma.
+24,جلس,جَلَسَ,duduk,verb,reviewed_internal,Past-tense verb; reference is Indonesian lemma.
+25,أكل,أَكَلَ,makan,verb,reviewed_internal,Past-tense verb; reference is Indonesian lemma.
+26,شرب,شَرِبَ,minum,verb,reviewed_internal,Past-tense verb; reference is Indonesian lemma.
+27,فتح,فَتَحَ,membuka,verb,reviewed_internal,Past-tense verb; reference is Indonesian lemma.
+28,أغلق,أَغْلَقَ,menutup,verb,reviewed_internal,Past-tense verb; reference is Indonesian lemma.
+29,درس,دَرَسَ,belajar,verb,reviewed_internal,Can also mean lesson depending on vocalization; review if needed.
+30,لعب,لَعِبَ,bermain,verb,reviewed_internal,Past-tense verb; reference is Indonesian lemma.
+31,هاتف,هَاتِفٌ,telepon,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+32,حاسوب,حَاسُوبٌ,komputer,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+33,ساعة,سَاعَةٌ,jam,ambiguous,needs_review,Can denote time or a clock/watch; reference is intentionally broad.
+34,قميص,قَمِيصٌ,kemeja,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+35,حذاء,حِذَاءٌ,sepatu,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+36,خبز,خُبْزٌ,roti,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+37,حليب,حَلِيبٌ,susu,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+38,شمس,شَمْسٌ,matahari,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+39,قمر,قَمَرٌ,bulan,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+40,شارع,شَارِعٌ,jalan,everyday,reviewed_internal,Common MSA noun; requires qualified Arabic-speaker review.
+41,هذا بيت,هَذَا بَيْتٌ,ini rumah,short_phrase,reviewed_internal,Diagnostic short phrase.
+42,هذا قلم,هَذَا قَلَمٌ,ini pena,short_phrase,reviewed_internal,Diagnostic short phrase.
+43,كتاب جديد,كِتَابٌ جَدِيدٌ,buku baru,short_phrase,reviewed_internal,Common adjective phrase.
+44,مدرسة كبيرة,مَدْرَسَةٌ كَبِيرَةٌ,sekolah besar,short_phrase,reviewed_internal,Common adjective phrase.
+45,ماء بارد,مَاءٌ بَارِدٌ,air dingin,short_phrase,reviewed_internal,Common adjective phrase.
+46,طعام جيد,طَعَامٌ جَيِّدٌ,makanan enak|makanan baik,short_phrase,needs_review,Indonesian choice depends on intended sense of جيد.
+47,طالب جديد,طَالِبٌ جَدِيدٌ,siswa baru,short_phrase,reviewed_internal,Common adjective phrase.
+48,باب مفتوح,بَابٌ مَفْتُوحٌ,pintu terbuka,short_phrase,reviewed_internal,Common adjective phrase.
+49,بيت كبير,بَيْتٌ كَبِيرٌ,rumah besar,short_phrase,reviewed_internal,Common adjective phrase.
+50,مكتبة المدرسة,مَكْتَبَةُ الْمَدْرَسَةِ,perpustakaan sekolah,short_phrase,reviewed_internal,Possessive phrase.

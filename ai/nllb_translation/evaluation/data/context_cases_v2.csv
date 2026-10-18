@@ -1,0 +1,8 @@
+case_id,source_id,category,standalone_plain,standalone_diacritized,standalone_references,context_plain,context_diacritized,context_references,notes
+1,4,ambiguous_noun,بيت,بَيْتٌ,rumah,هذا بيت,هَذَا بَيْتٌ,ini rumah,Context is diagnostic only and must not be prepended in production.
+2,2,ambiguous_output,قلم,قَلَمٌ,pena,هذا قلم,هَذَا قَلَمٌ,ini pena,Tests whether context avoids the observed English output.
+3,18,polysemy,مكتبة,مَكْتَبَةٌ,perpustakaan|toko buku,هذه مكتبة المدرسة,هَذِهِ مَكْتَبَةُ الْمَدْرَسَةِ,perpustakaan sekolah,Context resolves library versus bookstore.
+4,19,polysemy,فصل,فَصْلٌ,kelas|musim|bab,هذا فصل من الكتاب,هَذَا فَصْلٌ مِنَ الْكِتَابِ,ini bab dari buku,Context resolves chapter sense.
+5,33,polysemy,ساعة,سَاعَةٌ,jam,هذه ساعة يد,هَذِهِ سَاعَةُ يَدٍ,ini jam tangan,Context resolves time/watch sense.
+6,29,part_of_speech,درس,دَرَسَ,belajar,هذا درس جديد,هَذَا دَرْسٌ جَدِيدٌ,ini pelajaran baru,Context intentionally uses the noun sense with a different Indonesian reference.
+7,21,part_of_speech,كتب,كَتَبَ,menulis,كتب الطالب الدرس,كَتَبَ الطَّالِبُ الدَّرْسَ, siswa menulis pelajaran,Context disambiguates verb from the unvocalized books reading.

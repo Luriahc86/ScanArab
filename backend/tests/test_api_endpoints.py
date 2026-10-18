@@ -3,6 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from app.api.v1.endpoints import recognize as recognize_endpoint
 from app.db.init_db import init_db
 from app.db.seed import seed_if_empty
 from app.main import app
@@ -19,7 +20,21 @@ def test_root_endpoint():
     assert "MufradatAR" in res.json()["message"]
 
 
-def test_recognize_with_valid_image():
+def test_recognize_with_valid_image(monkeypatch):
+    async def fake_extract_text(*_args, **_kwargs):
+        """Keep this endpoint test independent from a running QARI service."""
+        return {
+            "word_raw": "اختبار",
+            "harakat": "اختبار",
+            "confidence": 0.95,
+            "phonetic": "ikhtibar",
+            "part_of_speech": "noun",
+            "http_latency_sec": None,
+            "inference_latency_sec": None,
+        }
+
+    monkeypatch.setattr(recognize_endpoint.ocr_service, "extract_text", fake_extract_text)
+
     # Buat dummy citra JPEG berukuran 1600x1200
     img = Image.new("RGB", (1600, 1200), color=(240, 240, 240))
     buf = io.BytesIO()
