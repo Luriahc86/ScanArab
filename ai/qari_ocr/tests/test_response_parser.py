@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from config import Settings
-from qari_service import InvalidInferenceResponse, QariService, extract_json_output
+from qari_service import InvalidInferenceResponse, QariService, extract_json_output, normalize_ocr_fields
 
 
 def test_extract_json_output_uses_last_valid_ocr_object() -> None:
@@ -13,6 +13,18 @@ def test_extract_json_output_uses_last_valid_ocr_object() -> None:
 
 def test_extract_json_output_returns_none_for_invalid_json() -> None:
     assert extract_json_output('{"word": "كتاب", "harakat": }') is None
+
+
+def test_normalize_ocr_fields_keeps_raw_unvocalized_and_harakat_vocalized() -> None:
+    assert normalize_ocr_fields("كِتَابٌ", "كِتَابٌ") == ("كتاب", "كِتَابٌ", "vocalized")
+
+
+def test_normalize_ocr_fields_falls_back_when_base_text_differs() -> None:
+    assert normalize_ocr_fields("كِتَابٌ", "قَلَمٌ") == ("كتاب", "كتاب", "fallback_unvocalized")
+
+
+def test_normalize_ocr_fields_labels_unvocalized_output() -> None:
+    assert normalize_ocr_fields("كتاب", "كتاب") == ("كتاب", "كتاب", "no_diacritics")
 
 
 def test_invalid_confidence_is_not_silently_invented(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

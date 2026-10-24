@@ -42,7 +42,7 @@ from loguru import logger
 
 from app.core.config import settings
 from app.core.errors import AppError
-from app.utils.arabic_text import strip_harakat
+from app.utils.arabic_text import contains_harakat, strip_harakat
 
 MOCK_WARNING = (
     "MODE TIRUAN AKTIF: ML_SERVICE_URL kosong, setiap scan mengembalikan kata acak dari "
@@ -99,9 +99,34 @@ class OcrService:
 
     @staticmethod
     def _normalize(raw: Dict[str, Any]) -> Dict[str, Any]:
+     def _normalize_qari(raw: Dict[str, Any], http_latency_sec: float) -> Dict[str, Any]:
+        word = strip_harakat(str(raw["word"]).strip())
+        harakat = str(raw.get("harakat") or "").strip()
+        confidence = float(raw["confidence"])
+        inferred_status = "vocalized" if contains_harakat(harakat) else "no_diacritics"
+        harakat_status = raw.get("harakat_status") or inferred_status
+        if harakat_status not in {"vocalized", "no_diacritics", "fallback_unvocalized"}:
+            harakat_status = inferred_status
+        if not 0.0 <= confidence <= 1.0:
+            raise ValueError("confidence must be between 0 and 1")
+        return {
+            "harakat": harakat,
+            "harakat_status": harakat_status,
+            "word_raw": word,
+            "phonetic": "",
+            "part_of_speech": "",
+            "confidence": confidence,
+            "http_latency_sec": http_latency_sec,
+            "inference_latency_sec": float(raw["latency_sec"]),
+        }
+
+    @staticmethod
+    def _normalize_legacy(raw: Dict[str, Any]) -> Dict[str, Any]:
+
         harakat = str(raw["harakat"]).strip()
         return {
             "harakat": harakat,
+            "harakat_status": "vocalized" if contains_harakat(harakat) else "no_diacritics",
             "word_raw": str(raw.get("word_raw") or strip_harakat(harakat)).strip(),
             "phonetic": raw.get("phonetic") or "",
             "part_of_speech": raw.get("part_of_speech") or "",

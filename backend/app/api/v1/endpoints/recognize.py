@@ -83,6 +83,9 @@ async def recognize_arabic_image(
 
     harakat = ocr_result["harakat"]
     if not harakat:
+    harakat_status = ocr_result.get("harakat_status", "no_diacritics")
+    word_raw = ocr_result["word_raw"]
+    if not word_raw and not harakat:
         logger.info("OCR tidak menemukan teks Arab pada citra yang dikirim")
         raise AppError("NO_ARABIC_TEXT")
 
@@ -97,6 +100,18 @@ async def recognize_arabic_image(
 
     if source_cached:
         translation = cached_vocab.meaning
+
+    translation_status = "disabled" if not enable_translation else "translated"
+    translation_input_variant = "disabled" if not enable_translation else "word_raw"
+    translation_error_code = None
+    translation_http_latency_sec = None
+    translation_inference_latency_sec = None
+
+    if source_cached:
+        translation = cached_vocab.meaning
+        translation_status = "translated"
+        translation_input_variant = "vocabulary_cache"
+
         phonetic = phonetic or (cached_vocab.phonetic or "")
         part_of_speech = cached_vocab.part_of_speech or part_of_speech
         crud_vocabulary.register_hit(db, cached_vocab)
@@ -145,6 +160,7 @@ async def recognize_arabic_image(
     data = RecognizeResponseData(
         word_raw=word_raw,
         harakat=harakat,
+        harakat_status=harakat_status,
         translation=translation,
         part_of_speech=part_of_speech,
         phonetic_transliteration=phonetic,
@@ -160,5 +176,9 @@ async def recognize_arabic_image(
             "latency_ms": latency_ms,
             "saved": scan_id is not None,
             "ocr_mode": "mock" if ocr_service.is_mock else "ml",
+
+            "translation_input_variant": translation_input_variant,
+            "image_dimensions": list(img_meta["processed_dimensions"]),
+            "image_bytes_saved": img_meta["bytes_saved"],
         }
     )
