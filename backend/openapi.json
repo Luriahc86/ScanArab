@@ -1480,11 +1480,18 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SessionCreateRequest"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SessionCreateRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "201": {
@@ -4380,6 +4387,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4428,6 +4436,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4476,6 +4485,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4524,6 +4534,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4566,6 +4577,7 @@
             "title": "Data"
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4614,6 +4626,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4662,6 +4675,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4710,6 +4724,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4758,6 +4773,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4806,6 +4822,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4854,6 +4871,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4902,6 +4920,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4950,6 +4969,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4998,6 +5018,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -5046,6 +5067,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -5094,6 +5116,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -5829,19 +5852,11 @@
             "$ref": "#/components/schemas/QuizStats"
           },
           "recent": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/QuizStats"
-              }
-            ],
+            "$ref": "#/components/schemas/QuizStats",
             "description": "Performa dari 10 jawaban terakhir"
           },
           "today": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/QuizStats"
-              }
-            ],
+            "$ref": "#/components/schemas/QuizStats",
             "description": "Jawaban hari ini (zona waktu WIB)"
           }
         },
