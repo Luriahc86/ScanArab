@@ -52,6 +52,11 @@ ERROR_CATALOG: dict[str, tuple[int, str]] = {
     "PASSWORD_UNCHANGED": (400, "Password baru harus berbeda dari password lama."),
     "INVALID_RESET_TOKEN": (400, "Token reset tidak valid, sudah dipakai, atau sudah kedaluwarsa."),
 
+    # Dashboard admin
+    "ADMIN_REQUIRED": (403, "Halaman ini khusus admin."),
+    "USER_NOT_FOUND": (404, "Akun tidak ditemukan."),
+    "ADMIN_ACCOUNT_LOCKED": (403, "Akun admin tidak bisa diubah atau dinonaktifkan dari dashboard."),
+
     # Sesi perangkat
     "SESSION_NOT_FOUND": (404, "Session tidak ditemukan atau sudah kedaluwarsa."),
     "SESSION_INVALID": (400, "Session tidak ditemukan atau sudah kedaluwarsa."),

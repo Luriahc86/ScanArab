@@ -1,9 +1,10 @@
 # Operasi database untuk tabel users: pencarian akun, pembuatan akun baru,
-# pembaruan password beserta penanda waktunya, dan pembaruan data profil.
+# pembaruan password beserta penanda waktunya, pembaruan data profil, serta daftar akun
+# berhalaman untuk dashboard admin.
 
 from typing import Optional
 
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session as DBSession
 
 from app.core.security import hash_password
@@ -70,3 +71,33 @@ def update_profile(
         user.username = username
     db.flush()
     return user
+
+
+def list_users(
+    db: DBSession,
+    search: Optional[str],
+    is_active: Optional[bool],
+    page: int,
+    limit: int
+) -> tuple[list[User], int]:
+    query = db.query(User)
+
+    if search:
+        pattern = f"%{search}%"
+        query = query.filter(or_(
+            User.email.ilike(pattern),
+            User.username.ilike(pattern),
+            User.full_name.ilike(pattern),
+        ))
+
+    if is_active is not None:
+        query = query.filter(User.is_active.is_(is_active))
+
+    total = query.count()
+    items = (
+        query.order_by(User.created_at.desc(), User.id.desc())
+        .offset((page - 1) * limit)
+        .limit(limit)
+        .all()
+    )
+    return items, total

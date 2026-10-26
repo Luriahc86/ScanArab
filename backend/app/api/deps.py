@@ -117,6 +117,17 @@ def get_current_user(auth: AuthContext = Depends(get_current_auth)) -> User:
     return auth.user
 
 
+def get_current_admin(current_user: User = Depends(get_current_user)) -> User:
+    # Penjaga semua endpoint /admin. Menyembunyikan menu di FE saja tidak cukup, karena
+    # endpoint tetap bisa dipanggil langsung (misal lewat Postman) dengan token user biasa.
+    if current_user.role != "admin":
+        raise AppError("ADMIN_REQUIRED")
+    return current_user
+
+
+ADMIN_ERRORS = ("AUTH_REQUIRED", "TOKEN_INVALID", "ACCOUNT_INACTIVE", "ADMIN_REQUIRED")
+
+
 def resolve_scope(
     db: DBSession,
     credentials: Optional[HTTPAuthorizationCredentials],

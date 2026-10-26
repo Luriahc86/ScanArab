@@ -1,5 +1,6 @@
 # Model ORM tabel users. Kolom password_changed_at dipakai untuk mematikan token akses
-# lama secara otomatis setiap kali password berubah.
+# lama secara otomatis setiap kali password berubah. Kolom role membedakan user biasa dan
+# admin; nilainya hanya bisa diubah lewat script app.db.make_admin, bukan lewat API.
 
 from sqlalchemy import Column, Integer, String, Boolean, DateTime
 from sqlalchemy.orm import relationship
@@ -15,6 +16,7 @@ class User(Base):
     hashed_password = Column(String(255), nullable=False)
     full_name = Column(String(100), nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
+    role = Column(String(20), default='user', server_default='user', nullable=False)
     password_changed_at = Column(DateTime, default=utc_now, nullable=True)
     created_at = Column(DateTime, default=utc_now, nullable=False)
     updated_at = Column(DateTime, default=utc_now, onupdate=utc_now, nullable=False)

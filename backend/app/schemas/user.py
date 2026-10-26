@@ -56,6 +56,8 @@ class UserOut(BaseModel):
     username: str
     full_name: Optional[str] = None
     is_active: bool
+    # [FE] "admin" -> tampilkan dashboard admin setelah login, "user" -> halaman biasa.
+    role: str
     created_at: datetime
 
 

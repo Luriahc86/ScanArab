@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.api.v1.endpoints import (
+    admin_users,
     auth,
     health,
     history,
@@ -25,4 +26,5 @@ api_router.include_router(history.router, tags=["History"])
 api_router.include_router(vocabulary.router, tags=["Vocabulary"])
 api_router.include_router(quiz.router, tags=["Quiz"])
 api_router.include_router(stats.router, tags=["Statistics"])
+api_router.include_router(admin_users.router, tags=["Admin"])
 # [NEXT] bookmark.router didaftarkan di sini setelah fiturnya diputuskan (lihat endpoints/bookmark.py).
