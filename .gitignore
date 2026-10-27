@@ -40,6 +40,7 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
+*.db
 .env
 .venv
 venv/

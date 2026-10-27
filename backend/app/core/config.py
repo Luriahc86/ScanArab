@@ -16,7 +16,13 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "MufradatAR Backend"
     API_V1_STR: str = "/api/v1"
 
-    # Service ML (OCR). Kosong = mode tiruan (mock), lihat app/services/ocr_service.py.
+    # QARI-OCR berjalan sebagai service terpisah. Bila kosong, pengaturan ML_SERVICE_URL
+    # lama masih didukung agar deployment yang belum dimigrasikan tidak langsung putus.
+    QARI_OCR_URL: str = os.getenv("QARI_OCR_URL", "").rstrip("/")
+    QARI_OCR_TIMEOUT_SEC: float = float(os.getenv("QARI_OCR_TIMEOUT_SEC", "30"))
+
+    # Kontrak ML lama. Dipertahankan sementara untuk kompatibilitas deployment sebelumnya.
+    # Service QARI baru memakai QARI_OCR_URL dan endpoint /recognize.
     ML_SERVICE_URL: str = os.getenv("ML_SERVICE_URL", "").rstrip("/")
     ML_API_KEY: str = os.getenv("ML_API_KEY", "")
     ML_TIMEOUT_SECONDS: float = float(os.getenv("ML_TIMEOUT_SECONDS", "30"))
@@ -30,7 +36,12 @@ class Settings(BaseSettings):
     # Zona waktu untuk pengelompokan statistik harian/mingguan (WIB = 7).
     TIMEZONE_OFFSET_HOURS: int = int(os.getenv("TIMEZONE_OFFSET_HOURS", "7"))
 
-    # Translation
+    # NLLB-200 lokal berjalan sebagai service terpisah. Bila URL ini diisi, backend tidak
+    # meneruskan request ke Hugging Face.
+    NLLB_TRANSLATION_URL: str = os.getenv("NLLB_TRANSLATION_URL", "").rstrip("/")
+    NLLB_TIMEOUT_SEC: float = float(os.getenv("NLLB_TIMEOUT_SEC", "15"))
+
+    # Translation legacy / fallback
     HF_API_TOKEN: str = os.getenv("HF_API_TOKEN", "")
     NLLB_API_URL: str = "https://api-inference.huggingface.co/models/facebook/nllb-200-distilled-600M"
 

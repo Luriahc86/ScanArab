@@ -2,11 +2,11 @@
 
 Service FastAPI ini menerima satu gambar Arab, menerapkan preprocessing QARI yang tervalidasi, lalu mengirimkannya ke `llama-server` yang sudah persistent. Google Colab hanya dipakai untuk eksperimen/benchmark sebelumnya; bukan dependency runtime.
 
-> Anggota AI/ML baru dapat mengikuti panduan cepat Windows/GPU di [TEAM_SETUP.md](TEAM_SETUP.md).
-> Status implementasi dibandingkan playbook dan hasil benchmark lokal ada di [PROGRESS.md](PROGRESS.md).
+> Anggota AI/ML baru dapat mengikuti panduan cepat Windows/GPU di [docs/TEAM_SETUP.md](docs/TEAM_SETUP.md).
+> Status implementasi dibandingkan playbook dan hasil benchmark lokal ada di [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ```
-Android -> existing backend -> QARI service (:8001 locally) -> llama-server (:8081) -> QARI-OCR model
+Android -> backend (:8001 locally) -> QARI service (:8000 locally) -> llama-server (:8081) -> QARI-OCR model
 ```
 
 `llama-server` memuat Qwen3-VL satu kali saat startup. FastAPI tidak pernah memuat model, membuat subprocess, atau menjalankan instance model per request.
@@ -19,6 +19,7 @@ qari_ocr/
 ├── qari_service.py         # preprocessing, inference, parsing
 ├── config.py               # environment configuration
 ├── schemas.py              # response models
+├── docs/                   # setup anggota tim dan status proyek
 ├── models/                 # manually copied GGUF files; ignored by Git
 ├── scripts/                # Windows and Linux startup scripts
 ├── evaluation/             # CER/WER code, tests, and ignored artifacts/
@@ -81,9 +82,9 @@ Check model readiness with `curl http://127.0.0.1:8081/v1/models`. The API is in
 ./scripts/start_api.sh
 ```
 
-The example configuration uses port `8000`. On this repository's local setup, use
-`API_PORT=8001` because the existing backend uses `8000`; Swagger is then at
-`http://127.0.0.1:8001/docs`.
+The example configuration uses port `8000`. The verified full-stack local layout keeps QARI
+on `8000` and runs the backend on `8001`. If a deployment must keep backend on `8000`, set
+`API_PORT=8001` for QARI and update `QARI_OCR_URL` in the backend configuration.
 
 ## API
 
@@ -108,11 +109,16 @@ curl -F "image=@arabic.jpg" http://127.0.0.1:8001/recognize
 
 Uploads are validated for size, media type, non-empty content, and decodability. Invalid files return 400/415, model-server absence 503, inference timeout 504, and malformed model output 502. Internal paths and tracebacks are never returned to clients.
 
-## Existing backend hand-off
+## Backend integration
 
-No file in `backend/` was changed. Its current OCR client calls `POST {ML_SERVICE_URL}/predict`, while the QARI public contract required by this service is `/recognize`. To permit a later configuration-only hand-off, this service includes a hidden `/predict` adapter returning the existing backend fields `harakat`, `confidence`, and `word_raw`.
+The ScanArab backend calls QARI's public `POST /recognize` endpoint over HTTP and uses its
+`word`, `harakat`, `confidence`, and `latency_sec` fields. The hidden `/predict` adapter is
+kept only for older callers and is not required by the current backend integration.
 
-When the team is ready, set the existing backend's `ML_SERVICE_URL` to this service's base URL. On one laptop, the backend already uses `:8000`; set this service's `API_PORT=8001` in its own `.env`, run it on `:8001`, then set backend `ML_SERVICE_URL=http://127.0.0.1:8001`. This is documentation only, not an integration change.
+For the verified local mapping, run QARI on `:8000`, NLLB on `:8002`, and backend on `:8001`.
+Set `QARI_OCR_URL=http://127.0.0.1:8000` and `NLLB_TRANSLATION_URL=http://127.0.0.1:8002`
+in `backend/.env`. See [../README.md](../README.md) for the AI service map and
+[../../backend/README.md](../../backend/README.md) for the end-to-end request contract.
 
 ## Hardware configuration
 

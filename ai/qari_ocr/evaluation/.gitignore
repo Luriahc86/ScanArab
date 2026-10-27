@@ -1,3 +1,8 @@
 __pycache__/
 .pytest_cache/
+.pytest-tmp-*/
 artifacts/
+data/*
+!data/.gitkeep
+results/*
+!results/.gitkeep

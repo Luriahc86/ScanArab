@@ -71,6 +71,8 @@ ERROR_CATALOG: dict[str, tuple[int, str]] = {
 
     # Terjemahan
     "TRANSLATION_UNAVAILABLE": (503, "Terjemahan untuk teks ini belum tersedia."),
+    "TRANSLATION_TIMEOUT": (504, "Layanan terjemahan terlalu lama merespons. Coba lagi."),
+    "TRANSLATION_INVALID_RESPONSE": (502, "Respons layanan terjemahan tidak valid."),
 
     # Data belajar
     "HISTORY_NOT_FOUND": (404, "Riwayat scan tidak ditemukan."),
