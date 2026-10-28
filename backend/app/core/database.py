@@ -8,9 +8,21 @@ class DatabaseManager:
     def __new__(cls):
         if cls._instance is None:
             cls._instance = super(DatabaseManager, cls).__new__(cls)
+            connect_args = {}
+            if settings.DATABASE_URL.startswith("sqlite"):
+                connect_args["check_same_thread"] = False
+
+            engine_kwargs = {
+                "pool_pre_ping": True,
+                "connect_args": connect_args
+            }
+            if settings.DATABASE_URL.startswith("sqlite") and ":memory:" in settings.DATABASE_URL:
+                from sqlalchemy.pool import StaticPool
+                engine_kwargs["poolclass"] = StaticPool
+
             cls._instance.engine = create_engine(
                 settings.DATABASE_URL,
-                pool_pre_ping=True
+                **engine_kwargs
             )
             cls._instance.SessionLocal = sessionmaker(
                 autocommit=False,

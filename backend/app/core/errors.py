@@ -52,6 +52,11 @@ ERROR_CATALOG: dict[str, tuple[int, str]] = {
     "PASSWORD_UNCHANGED": (400, "Password baru harus berbeda dari password lama."),
     "INVALID_RESET_TOKEN": (400, "Token reset tidak valid, sudah dipakai, atau sudah kedaluwarsa."),
 
+    # Dashboard admin
+    "ADMIN_REQUIRED": (403, "Halaman ini khusus admin."),
+    "USER_NOT_FOUND": (404, "Akun tidak ditemukan."),
+    "ADMIN_ACCOUNT_LOCKED": (403, "Akun admin tidak bisa diubah atau dinonaktifkan dari dashboard."),
+
     # Sesi perangkat
     "SESSION_NOT_FOUND": (404, "Session tidak ditemukan atau sudah kedaluwarsa."),
     "SESSION_INVALID": (400, "Session tidak ditemukan atau sudah kedaluwarsa."),
@@ -166,6 +171,7 @@ async def _validation_handler(request: Request, exc: RequestValidationError):
 
 
 async def _rate_limit_handler(request: Request, exc: RateLimitExceeded):
+    logger.warning(f"Rate limit exceeded pada {request.method} {request.url.path}: {exc.detail}")
     status_code, message = ERROR_CATALOG["RATE_LIMITED"]
     return _json(request, status_code, "RATE_LIMITED", message)
 
