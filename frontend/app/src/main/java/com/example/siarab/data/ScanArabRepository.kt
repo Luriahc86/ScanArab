@@ -20,7 +20,6 @@ class ScanArabRepository(
     private val storage: SessionStorage,
     private val deviceInfo: String? = null
 ) {
-
     private val _sessionExpired = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     // Dipancarkan saat token ditolak server; navigasi mengarahkan ke Login.
@@ -61,6 +60,9 @@ class ScanArabRepository(
         }
         return lastResult!!
     }
+
+    suspend fun resetPassword(token: String, password: String): ApiResult<Unit> =
+        apiCall { api.resetPassword(ResetPasswordBody(token.trim(), password)) }.ignoreData()
 
     suspend fun forgotPassword(email: String): ApiResult<Unit> =
         apiCall { api.forgotPassword(ForgotPasswordBody(email.trim())) }.ignoreData()
@@ -142,7 +144,7 @@ class ScanArabRepository(
     private suspend fun <T> authed(block: suspend () -> ApiResult<T>): ApiResult<T> {
         val result = block()
         if (result is ApiResult.Failure &&
-            (result.errorCode == ErrorCodes.TOKEN_INVALID || result.errorCode == ErrorCodes.AUTH_REQUIRED)
+            (result.errorCode == ErrorCodes.TOKEN_INVALID || result.errorCode == ErrorCodes.AUTH_REQUIRED || result.errorCode == "ACCOUNT_INACTIVE")
         ) {
             storage.clear()
             _sessionExpired.tryEmit(Unit)
@@ -168,7 +170,22 @@ class ScanArabRepository(
         }
     }
 
-    private fun UserDto.toStored() = StoredUser(id, email, username, fullName)
+    private fun UserDto.toStored() = StoredUser(id, email, username, fullName, isAdmin)
+
+
+    suspend fun matchingQuestions() = authed { apiCall { api.matchingQuestions() }.requireData() }
+    suspend fun adminQuestions() = authed { apiCall { api.adminQuestions() }.requireData() }
+    suspend fun adminAccounts() = authed { apiCall { api.adminAccounts() }.requireData() }
+    suspend fun saveQuestion(id: Int?, body: QuestionBody) = authed {
+        apiCall { if (id == null) api.createQuestion(body) else api.updateQuestion(id, body) }.requireData()
+    }
+    suspend fun deleteQuestion(id: Int) = authed { apiCall { api.deleteQuestion(id) }.ignoreData() }
+    suspend fun deleteAccount(id: Int) = authed { apiCall { api.deleteAccount(id) }.ignoreData() }
+    suspend fun deleteQuestionImage(id: Int) = authed { apiCall { api.deleteQuestionImage(id) }.requireData() }
+    suspend fun uploadQuestionImage(id: Int, bytes: ByteArray) = authed {
+        val part = MultipartBody.Part.createFormData("image", "question.jpg", bytes.toRequestBody("image/jpeg".toMediaTypeOrNull()))
+        apiCall { api.uploadQuestionImage(id, part) }.requireData()
+    }
 
     companion object {
         internal fun usernameFromEmail(email: String): String {

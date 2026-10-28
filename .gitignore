@@ -41,6 +41,7 @@ share/python-wheels/
 *.egg
 MANIFEST
 .env
+*.local.db
 .venv
 venv/
 ENV/
@@ -60,3 +61,5 @@ logs/
 .cxx
 local.properties
 Thumbs.db
+.pytest_cache/
+.kotlin/

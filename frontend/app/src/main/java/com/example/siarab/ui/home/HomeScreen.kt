@@ -25,7 +25,6 @@ import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -43,7 +41,6 @@ import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.BrandConfetti
 import com.example.siarab.ui.components.ScanArabMark
 import com.example.siarab.ui.components.SiARABBottomBar
-import com.example.siarab.ui.model.DailyQuizTarget
 import com.example.siarab.ui.model.DayCount
 import com.example.siarab.ui.model.LearningSummary
 import com.example.siarab.ui.model.chartMax
@@ -298,11 +295,6 @@ private fun ScanHeroCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
             .background(SkyBlue)
-            .clickable(
-                role = Role.Button,
-                onClickLabel = "Buka kamera scan",
-                onClick = onScanClick
-            )
     ) {
 
         BrandConfetti(
@@ -343,6 +335,11 @@ private fun ScanHeroCard(
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(SunnyYellow)
+                        .clickable(
+                            role = Role.Button,
+                            onClickLabel = "Buka kamera scan",
+                            onClick = onScanClick
+                        )
                         .padding(
                             start = 14.dp,
                             end = 16.dp,
@@ -456,8 +453,7 @@ private fun LearningSummaryCard(
     colors: ScanArabColors
 ) {
 
-    val quizToday = summary.quizToday
-    val remaining = (DailyQuizTarget - quizToday).coerceAtLeast(0)
+    val scansToday = summary.scansToday
 
     Column(
         modifier = Modifier
@@ -468,34 +464,19 @@ private fun LearningSummaryCard(
             .padding(16.dp)
     ) {
 
-        Row(
+        SummaryItem(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-
-            SummaryItem(
-                modifier = Modifier.weight(1f),
-                value = summary.uniqueWords.toString(),
-                label = "Kosa kata dipelajari",
-                accent = colors.leaf,
-                background = colors.leafSoft,
-                colors = colors
-            )
-
-            SummaryItem(
-                modifier = Modifier.weight(1f),
-                value = summary.quizAnswered.toString(),
-                label = "Soal quiz dijawab",
-                accent = colors.coral,
-                background = colors.coralSoft,
-                colors = colors
-            )
-        }
+            value = summary.uniqueWords.toString(),
+            label = "Kosa kata dipelajari",
+            accent = colors.leaf,
+            background = colors.leafSoft,
+            colors = colors
+        )
 
         Spacer(modifier = Modifier.height(20.dp))
 
         // =================================================
-        // PROGRESS QUIZ
+        // SCAN HARI INI
         // =================================================
 
         Row(
@@ -504,7 +485,7 @@ private fun LearningSummaryCard(
         ) {
 
             Text(
-                text = "Target quiz hari ini",
+                text = "Scan hari ini",
                 color = colors.textPrimary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
@@ -512,38 +493,12 @@ private fun LearningSummaryCard(
             )
 
             Text(
-                text = "$quizToday / $DailyQuizTarget",
+                text = "$scansToday scan",
                 color = colors.primary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold
             )
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        LinearProgressIndicator(
-            progress = { (quizToday.toFloat() / DailyQuizTarget).coerceIn(0f, 1f) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(10.dp),
-            color = colors.primary,
-            trackColor = colors.primarySoft,
-            strokeCap = StrokeCap.Round,
-            gapSize = 0.dp,
-            drawStopIndicator = {}
-        )
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        Text(
-            text = if (remaining == 0) {
-                "Target hari ini tercapai!"
-            } else {
-                "$remaining soal lagi untuk mencapai target"
-            },
-            color = colors.textSecondary,
-            fontSize = 12.sp
-        )
 
         Spacer(modifier = Modifier.height(20.dp))
 

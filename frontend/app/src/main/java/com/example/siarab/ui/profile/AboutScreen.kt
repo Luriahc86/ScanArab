@@ -30,7 +30,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
-import com.example.siarab.ui.theme.Baloo2
 import com.example.siarab.ui.components.ScanArabMark
 import com.example.siarab.ui.components.ScanArabWordmark
 import androidx.compose.material.icons.automirrored.rounded.MenuBook

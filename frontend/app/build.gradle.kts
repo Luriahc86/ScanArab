@@ -16,14 +16,13 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
         // Alamat backend. Bawaan 10.0.2.2 = komputer host dari dalam emulator.
         // Untuk HP fisik, tambahkan di gradle.properties / local.properties:
         //   SCANARAB_API_URL=http://<ip-laptop>:8000/api/v1/
         val apiBaseUrl = (project.findProperty("SCANARAB_API_URL") as String?)
             ?: "http://10.0.2.2:8000/api/v1/"
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+
     }
 
     buildTypes {
@@ -36,16 +35,6 @@ android {
             optimization {
                 enable = false
             }
-        }
-    }
-    testOptions {
-        unitTests.all {
-            // Test integrasi ke backend sungguhan hanya jalan kalau alamatnya diberikan:
-            //   gradlew testDebugUnitTest -PSCANARAB_TEST_API_URL=http://localhost:8000/api/v1/
-            it.systemProperty(
-                "scanarab.testApiUrl",
-                (project.findProperty("SCANARAB_TEST_API_URL") as String?) ?: ""
-            )
         }
     }
     compileOptions {
@@ -68,12 +57,6 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    testImplementation(libs.junit)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
     val cameraxVersion = "1.3.1"
     implementation("androidx.camera:camera-core:$cameraxVersion")
@@ -87,5 +70,4 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
-    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 }

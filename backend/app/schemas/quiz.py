@@ -5,10 +5,8 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
-QuestionType = Literal["arabic_to_indonesian", "indonesian_to_arabic"]
-# [NEXT] "matching_image" (layar Matching Kata-Gambar) belum didukung karena kamus belum
-#        punya gambar per kata. Butuh keputusan tim: gambar diambil dari mana (aset di
-#        app Android, atau kolom image_url baru di vocab_cache).
+QuestionType = Literal["arabic_to_indonesian", "indonesian_to_arabic", "matching_image"]
+# Kuis gambar mengambil bank yang sama lewat /quiz/matching.
 
 
 class QuizQuestionOut(BaseModel):
@@ -23,6 +21,7 @@ class QuizQuestionOut(BaseModel):
     phonetic_transliteration: Optional[str] = Field(default=None, examples=["Kitābun"])
     options: list[str] = Field(examples=[["Buku", "Pena", "Rumah", "Pintu"]])
     correct_answer: str = Field(examples=["Buku"])
+    image_url: Optional[str] = None
 
 
 class QuizOut(BaseModel):

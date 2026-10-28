@@ -38,6 +38,9 @@ interface ScanArabApi {
     @POST("auth/change-password")
     suspend fun changePassword(@Body body: ChangePasswordBody): Response<ApiEnvelope<AuthData>>
 
+    @POST("auth/reset-password")
+    suspend fun resetPassword(@Body body: ResetPasswordBody): Response<ApiEnvelope<Unit>>
+
     @POST("auth/forgot-password")
     suspend fun forgotPassword(@Body body: ForgotPasswordBody): Response<ApiEnvelope<Any>>
 
@@ -73,4 +76,25 @@ interface ScanArabApi {
 
     @GET("stats/me")
     suspend fun stats(@Query("week_offset") weekOffset: Int = 0): Response<ApiEnvelope<StatsDto>>
+
+    @GET("quiz/matching")
+    suspend fun matchingQuestions(): Response<ApiEnvelope<List<QuestionDto>>>
+
+    @GET("admin/questions")
+    suspend fun adminQuestions(): Response<ApiEnvelope<List<QuestionDto>>>
+    @POST("admin/questions")
+    suspend fun createQuestion(@Body body: QuestionBody): Response<ApiEnvelope<QuestionDto>>
+    @PUT("admin/questions/{id}")
+    suspend fun updateQuestion(@Path("id") id: Int, @Body body: QuestionBody): Response<ApiEnvelope<QuestionDto>>
+    @DELETE("admin/questions/{id}")
+    suspend fun deleteQuestion(@Path("id") id: Int): Response<ApiEnvelope<Any>>
+    @Multipart
+    @POST("admin/questions/{id}/image")
+    suspend fun uploadQuestionImage(@Path("id") id: Int, @Part image: MultipartBody.Part): Response<ApiEnvelope<QuestionDto>>
+    @DELETE("admin/questions/{id}/image")
+    suspend fun deleteQuestionImage(@Path("id") id: Int): Response<ApiEnvelope<QuestionDto>>
+    @GET("admin/accounts")
+    suspend fun adminAccounts(): Response<ApiEnvelope<List<UserDto>>>
+    @DELETE("admin/accounts/{id}")
+    suspend fun deleteAccount(@Path("id") id: Int): Response<ApiEnvelope<Any>>
 }

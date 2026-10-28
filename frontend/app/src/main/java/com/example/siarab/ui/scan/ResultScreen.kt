@@ -12,15 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.CameraAlt
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Icon
@@ -36,16 +30,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
+import com.example.siarab.ui.theme.ScanArabTheme
 import com.example.siarab.ui.theme.Baloo2
 import com.example.siarab.ui.theme.BalooBhaijaan2
 
-private val Background = Color(0xFFFFF6DF)
+private val Background: Color
+    @Composable get() = ScanArabTheme.colors.background
 private val Teal = Color(0xFF2F8FF0)
 private val DarkTeal = Color(0xFF1F6FD0)
-private val TextDark = Color(0xFF2B2560)
-private val TextMuted = Color(0xFF6E6897)
-private val Border = Color(0xFFF0E3C2)
-private val SoftGold = Color(0xFFFFF0BF)
+private val TextDark: Color
+    @Composable get() = ScanArabTheme.colors.textPrimary
+private val TextMuted: Color
+    @Composable get() = ScanArabTheme.colors.textSecondary
+private val Border: Color
+    @Composable get() = ScanArabTheme.colors.border
+private val SoftGold: Color
+    @Composable get() = ScanArabTheme.colors.yellowSoft
 private val Gold = Color(0xFFA07A00)
 private val White = Color.White
 
@@ -58,6 +58,7 @@ fun ResultScreen(
     confidencePercent: Int = 0,
     // POST /recognize otomatis menyimpan ke riwayat kalau user login.
     savedToHistory: Boolean = false,
+    isMock: Boolean = false,
 
     onBackClick: () -> Unit = {},
     onListenClick: () -> Unit = {},
@@ -107,7 +108,7 @@ fun ResultScreen(
             }
 
             Text(
-                text = "Hasil Scan",
+                text = if (isMock) "Hasil Contoh (OCR belum terhubung)" else "Hasil Scan",
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = 39.dp),
@@ -177,7 +178,7 @@ fun ResultScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(15.dp))
-                    .background(White)
+                    .background(ScanArabTheme.colors.surface)
                     .padding(
                         horizontal = 14.dp,
                         vertical = 12.dp
@@ -247,7 +248,7 @@ fun ResultScreen(
                     .fillMaxWidth()
                     .height(43.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(White)
+                    .background(ScanArabTheme.colors.surface)
                     .clickable {
                         onListenClick()
                     }
@@ -360,6 +361,7 @@ fun ResultScreen(
         // =========================================================
         SiARABBottomBar(
             selectedItem = "",
+            darkTheme = ScanArabTheme.colors.isDark,
             onHomeClick = onHomeClick,
             onHistoryClick = onHistoryClick,
             onTakePhotoClick = onScanAgainClick,

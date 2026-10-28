@@ -36,7 +36,7 @@ from app.schemas.user import (
     UserOut,
 )
 from app.schemas.common import ApiResponse, error_responses
-from app.services.notification_service import deliver_password_reset
+from app.services.notification_service import deliver_password_reset, ensure_email_available
 from app.utils.response import success_response
 
 router = APIRouter()
@@ -215,7 +215,7 @@ def change_password(
     "/auth/forgot-password",
     response_model=ApiResponse[ForgotPasswordData],
     summary="Minta token reset password",
-    responses=error_responses("RATE_LIMITED"),
+    responses=error_responses("RATE_LIMITED", "EMAIL_UNAVAILABLE"),
 )
 @limiter.limit(settings.RATE_LIMIT_FORGOT_PASSWORD)
 def forgot_password(
@@ -225,8 +225,7 @@ def forgot_password(
 ):
     # [FE] Respons selalu sukses walau email tidak terdaftar (supaya orang lain tidak bisa
     #      mengecek email siapa saja yang terdaftar). Tampilkan layar "cek email kamu".
-    # [NEXT] notification_service belum benar-benar mengirim email; token baru dicetak di
-    #        log server. Perlu SMTP / layanan email sebelum rilis.
+    ensure_email_available()
     user = crud_user.get_by_email(db, payload.email)
     data = {"email": payload.email}
 

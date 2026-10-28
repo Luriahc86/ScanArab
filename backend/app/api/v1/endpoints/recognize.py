@@ -151,6 +151,7 @@ async def recognize_arabic_image(
     )
 
     data = RecognizeResponseData(
+        ocr_mode="mock" if ocr_service.is_mock else "ml",
         word_raw=word_raw,
         harakat=harakat,
         translation=translation,

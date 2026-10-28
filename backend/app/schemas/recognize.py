@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 
 class RecognizeResponseData(BaseModel):
+    ocr_mode: str = "ml"
     word_raw: str = Field(description="Tulisan Arab tanpa harakat", examples=["كتاب"])
     harakat: str = Field(description="Tulisan Arab lengkap dengan harakat", examples=["كِتَابٌ"])
     translation: str = Field(description="Arti dalam bahasa Indonesia; \"\" kalau gagal", examples=["Buku"])

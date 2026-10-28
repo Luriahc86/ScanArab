@@ -1,51 +1,33 @@
-# 📱 MufradatAR Frontend (Android Native Kotlin)
+# ScanArab Android
 
-Aplikasi Android Augmented Reality untuk pengenalan kosakata bahasa Arab dengan **CameraX**, **ARCore**, dan **Jetpack Compose**.
+Kotlin, Jetpack Compose, CameraX, Retrofit, dan OkHttp. Min SDK 24; target dan
+compile SDK 37. Gunakan Android Studio yang mendukung AGP dan SDK proyek, serta JDK lengkap.
 
----
+## Run
 
-## ⚠️ PENTING: Cara Membuka di Android Studio
+1. Buka folder `frontend` di Android Studio dan tunggu Gradle Sync.
+2. Jalankan backend, pilih emulator, lalu Run.
+3. Login: akun admin membuka panel admin, akun user membuka Beranda.
 
-Karena repositori ini menggunakan struktur monorepo (`frontend/` dan `backend/`), saat membuka proyek di **Android Studio**:
+Sesi tersimpan diperiksa kembali melalui `/auth/me` ketika aplikasi dibuka.
+Jika token tidak berlaku, aplikasi mengarahkan pengguna kembali ke login.
 
-1. Buka Android Studio.
-2. Pilih menu **File** $\rightarrow$ **Open...**
-3. **PILIH FOLDER `frontend`** (bukan root folder MufradatAR).
-4. Klik **OK** dan tunggu Gradle Sync selesai.
+## Alamat API
 
----
+Emulator memakai `http://10.0.2.2:8000/api/v1/` secara bawaan.
+Untuk HP pada Wi-Fi yang sama, tambahkan ke `frontend/gradle.properties`:
 
-## 🛠️ Stack & Prasyarat
-
-- **Min SDK:** 26 (Android 8.0 Oreo)
-- **Target SDK:** 34+
-- **Bahasa:** Kotlin (Jetpack Compose, Material 3)
-- **Kamera:** CameraX
-- **AR:** Google Play Services for AR (ARCore) + SceneView
-- **Network:** Retrofit2 + OkHttp3
-- **Local DB:** Room Persistence Library
-
----
-
-## 🔌 Menyambungkan ke Backend
-
-Semua panggilan API lewat `data/ScanArabRepository.kt`. Alamat server diatur saat build:
-
-| Menjalankan di | Alamat |
-|---|---|
-| Emulator (bawaan) | `http://10.0.2.2:8000/api/v1/` (otomatis, tidak perlu diubah) |
-| HP fisik (satu Wi-Fi dengan laptop) | tambahkan `SCANARAB_API_URL=http://<ip-laptop>:8000/api/v1/` ke `gradle.properties` |
-
-Backend dijalankan dengan `uvicorn app.main:app --host 0.0.0.0 --port 8000` (lihat `backend/README.md`).
-Build debug mengizinkan HTTP biasa; build release hanya HTTPS.
-
-### Menjalankan test
-
-```bash
-# Unit test (tidak butuh server)
-./gradlew testDebugUnitTest
-
-# Ditambah test integrasi ke backend sungguhan (backend harus jalan, RATE_LIMIT_ENABLED=false)
-./gradlew testDebugUnitTest -PSCANARAB_TEST_API_URL=http://localhost:8000/api/v1/
+```properties
+SCANARAB_API_URL=http://<ip-laptop>:8000/api/v1/
 ```
 
+Build release membutuhkan HTTPS dan signing. Atur URL menggunakan properti Gradle
+yang sama, atau `-PSCANARAB_API_URL=https://<server>/api/v1/` saat build.
+
+## Struktur kode
+
+- `data/`: model API, Retrofit, repository, serta penyimpanan sesi dan gambar lokal.
+- `navigation/`: perpindahan layar dan penghubung UI dengan repository.
+- `ui/`: layar fitur, komponen bersama, dan tema.
+
+Panduan [backend](../backend/README.md) dan [admin](../backend/ADMIN.md).

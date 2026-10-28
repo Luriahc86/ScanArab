@@ -2,7 +2,6 @@ package com.example.siarab.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +13,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -63,75 +66,83 @@ fun SiARABBottomBar(
         topEnd = 26.dp
     )
 
+    val navigationInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(96.dp)
+            .height(96.dp + navigationInset)
     ) {
 
         // =====================================================
         // BAR
         // =====================================================
 
-        Row(
+        // One continuous surface includes the system gesture area; no bottom border.
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(74.dp)
                 .align(Alignment.BottomCenter)
                 .clip(barShape)
                 .background(colors.surface)
-                .border(1.dp, colors.border, barShape)
-                .padding(horizontal = 8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
+                .navigationBarsPadding()
         ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(74.dp)
+                    .padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
 
-            BottomNavItem(
-                modifier = Modifier.weight(1f),
-                icon = Icons.Rounded.Home,
-                label = "Beranda",
-                selected = selectedItem == "home",
-                selectedColor = colors.primary,
-                selectedBackground = colors.primarySoft,
-                mutedColor = colors.textSecondary,
-                onClick = onHomeClick
-            )
+                BottomNavItem(
+                    modifier = Modifier.weight(1f),
+                    icon = Icons.Rounded.Home,
+                    label = "Beranda",
+                    selected = selectedItem == "home",
+                    selectedColor = colors.primary,
+                    selectedBackground = colors.primarySoft,
+                    mutedColor = colors.textSecondary,
+                    onClick = onHomeClick
+                )
 
-            BottomNavItem(
-                modifier = Modifier.weight(1f),
-                icon = Icons.Rounded.History,
-                label = "Riwayat",
-                selected = selectedItem == "history",
-                selectedColor = colors.primary,
-                selectedBackground = colors.primarySoft,
-                mutedColor = colors.textSecondary,
-                onClick = onHistoryClick
-            )
+                BottomNavItem(
+                    modifier = Modifier.weight(1f),
+                    icon = Icons.Rounded.History,
+                    label = "Riwayat",
+                    selected = selectedItem == "history",
+                    selectedColor = colors.primary,
+                    selectedBackground = colors.primarySoft,
+                    mutedColor = colors.textSecondary,
+                    onClick = onHistoryClick
+                )
 
-            // ruang untuk tombol scan
-            Spacer(modifier = Modifier.width(76.dp))
+                // ruang untuk tombol scan
+                Spacer(modifier = Modifier.width(76.dp))
 
-            BottomNavItem(
-                modifier = Modifier.weight(1f),
-                icon = Icons.Rounded.Quiz,
-                label = "Quiz",
-                selected = selectedItem == "quiz",
-                selectedColor = colors.primary,
-                selectedBackground = colors.primarySoft,
-                mutedColor = colors.textSecondary,
-                onClick = onQuizClick
-            )
+                BottomNavItem(
+                    modifier = Modifier.weight(1f),
+                    icon = Icons.Rounded.Quiz,
+                    label = "Quiz",
+                    selected = selectedItem == "quiz",
+                    selectedColor = colors.primary,
+                    selectedBackground = colors.primarySoft,
+                    mutedColor = colors.textSecondary,
+                    onClick = onQuizClick
+                )
 
-            BottomNavItem(
-                modifier = Modifier.weight(1f),
-                icon = Icons.Rounded.Person,
-                label = "Profil",
-                selected = selectedItem == "profile",
-                selectedColor = colors.primary,
-                selectedBackground = colors.primarySoft,
-                mutedColor = colors.textSecondary,
-                onClick = onProfileClick
-            )
+                BottomNavItem(
+                    modifier = Modifier.weight(1f),
+                    icon = Icons.Rounded.Person,
+                    label = "Profil",
+                    selected = selectedItem == "profile",
+                    selectedColor = colors.primary,
+                    selectedBackground = colors.primarySoft,
+                    mutedColor = colors.textSecondary,
+                    onClick = onProfileClick
+                )
+            }
         }
 
         // =====================================================

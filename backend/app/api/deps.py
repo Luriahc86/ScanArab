@@ -78,6 +78,9 @@ def _resolve_auth(
     device_session = crud_session.get_active_session(db, payload["sid"])
     if device_session is None or device_session.user_id != user.id:
         return None
+    # Sesi lama dari akses tanpa login tidak berlaku lagi.
+    if (device_session.device_info or "").startswith("temporary-access:"):
+        return None
 
     return AuthContext(user=user, session=device_session)
 

@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
     hashed_password VARCHAR(255) NOT NULL,
     full_name VARCHAR(100),
     is_active BOOLEAN DEFAULT TRUE NOT NULL,
+    is_admin BOOLEAN DEFAULT FALSE NOT NULL,
     password_changed_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
@@ -46,6 +47,16 @@ CREATE TABLE IF NOT EXISTS vocab_cache (
     first_cached_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     last_used_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     hit_count INTEGER DEFAULT 1 NOT NULL
+);
+
+-- Bank soal yang dikelola admin, terpisah dari cache OCR.
+CREATE TABLE IF NOT EXISTS questions (
+    word_id SERIAL PRIMARY KEY,
+    harakat_text VARCHAR(150) NOT NULL,
+    meaning VARCHAR(255) NOT NULL,
+    phonetic VARCHAR(150),
+    quiz_type VARCHAR(30) NOT NULL DEFAULT 'multiple_choice',
+    image BYTEA
 );
 
 -- 5. Riwayat Scan Pengguna

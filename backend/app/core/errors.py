@@ -32,6 +32,9 @@ from app.utils.response import error_response
 
 # kode -> (HTTP status, pesan bawaan untuk user)
 ERROR_CATALOG: dict[str, tuple[int, str]] = {
+    "EMAIL_UNAVAILABLE": (503, "Layanan email reset password belum tersedia. Coba lagi nanti."),
+    "ADMIN_REQUIRED": (403, "Akses khusus admin."),
+    "ADMIN_PROTECTED": (403, "Akun admin dilindungi."),
     # Umum
     "VALIDATION_ERROR": (422, "Data yang dikirim tidak valid."),
     "BAD_REQUEST": (400, "Permintaan tidak valid."),

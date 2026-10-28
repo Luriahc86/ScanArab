@@ -59,9 +59,7 @@ fun PilihanGandaScreen(
 
     // Sumber soal. Bawaan: bank soal lokal; AppNavigation mengisinya
     // dengan GET /quiz/vocab.
-    loadQuestions: suspend () -> ApiResult<List<PilihanGandaQuestion>> = {
-        ApiResult.Success(pilihanGandaBank.shuffled().take(10))
-    },
+    loadQuestions: suspend () -> ApiResult<List<PilihanGandaQuestion>>,
     // Dipanggil sekali saat soal terakhir selesai, berisi (soal, jawaban dipilih).
     onQuizFinished: (List<Pair<PilihanGandaQuestion, String>>) -> Unit = {}
 ) {
@@ -412,6 +410,7 @@ fun PilihanGandaScreen(
                             Alignment.CenterHorizontally
                     ) {
 
+                        question.imageUrl?.let { com.example.siarab.ui.components.ServerImage(it, "Gambar soal") }
                         Text(
                             fontFamily = BalooBhaijaan2,
                             text = question.arabic,

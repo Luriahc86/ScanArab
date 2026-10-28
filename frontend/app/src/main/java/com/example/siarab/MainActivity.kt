@@ -7,6 +7,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,10 +48,10 @@ class MainActivity : ComponentActivity() {
         // SYSTEM BARS
         // =====================================================
 
-        // System bar tetap dikelola Android.
+        // Draw behind system bars; Compose owns the safe insets.
         WindowCompat.setDecorFitsSystemWindows(
             window,
-            true
+            false
         )
 
         setContent {
@@ -72,7 +76,18 @@ class MainActivity : ComponentActivity() {
                 // SYSTEM BAR APPEARANCE
                 // =================================================
 
-                LaunchedEffect(darkTheme) {
+                var hasBottomBar by androidx.compose.runtime.remember { mutableStateOf(false) }
+                val navigationBarColor = if (hasBottomBar) ScanArabTheme.colors.surface else ScanArabTheme.colors.background
+                LaunchedEffect(darkTheme, navigationBarColor) {
+                    @Suppress("DEPRECATION")
+                    window.navigationBarColor = navigationBarColor.toArgb()
+                    if (android.os.Build.VERSION.SDK_INT >= 28) {
+                        @Suppress("DEPRECATION")
+                        window.navigationBarDividerColor = android.graphics.Color.TRANSPARENT
+                    }
+                    if (android.os.Build.VERSION.SDK_INT >= 29) {
+                        window.isNavigationBarContrastEnforced = false
+                    }
 
                     WindowInsetsControllerCompat(
                         window,
@@ -100,9 +115,13 @@ class MainActivity : ComponentActivity() {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .background(navigationBarColor)
+                        .then(
+                            if (hasBottomBar) Modifier
+                            else Modifier.navigationBarsPadding().consumeWindowInsets(WindowInsets.navigationBars)
+                        )
                         .background(ScanArabTheme.colors.background)
                         .statusBarsPadding()
-                        .navigationBarsPadding()
                         .imePadding(),
                     contentAlignment = Alignment.TopCenter
                 ) {
@@ -117,6 +136,7 @@ class MainActivity : ComponentActivity() {
 
                         AppNavigation(
                             darkTheme = darkTheme,
+                            onBottomBarVisibilityChange = { hasBottomBar = it },
 
                             onDarkThemeChange = { isDark ->
                                 darkTheme = isDark

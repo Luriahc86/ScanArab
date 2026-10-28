@@ -46,6 +46,7 @@ data class LoginBody(
     @SerializedName("device_info") val deviceInfo: String?
 )
 
+
 data class LogoutBody(
     @SerializedName("all_devices") val allDevices: Boolean = false
 )
@@ -61,6 +62,8 @@ data class ChangePasswordBody(
     @SerializedName("device_info") val deviceInfo: String?
 )
 
+data class ResetPasswordBody(val token: String, @SerializedName("new_password") val newPassword: String)
+
 data class ForgotPasswordBody(
     val email: String
 )
@@ -71,6 +74,7 @@ data class UserDto(
     val username: String,
     @SerializedName("full_name") val fullName: String? = null,
     @SerializedName("is_active") val isActive: Boolean = true,
+    @SerializedName("is_admin") val isAdmin: Boolean = false,
     @SerializedName("created_at") val createdAt: String? = null
 )
 
@@ -85,6 +89,7 @@ data class AuthData(
 // ---------------- RECOGNIZE ----------------
 
 data class RecognizeData(
+    @SerializedName("ocr_mode") val ocrMode: String? = null,
     @SerializedName("word_raw") val wordRaw: String,
     val harakat: String,
     val translation: String,
@@ -135,7 +140,8 @@ data class QuizQuestionDto(
     val prompt: String,
     @SerializedName("phonetic_transliteration") val phonetic: String? = null,
     val options: List<String>,
-    @SerializedName("correct_answer") val correctAnswer: String
+    @SerializedName("correct_answer") val correctAnswer: String,
+    @SerializedName("image_url") val imageUrl: String? = null
 )
 
 data class QuizDto(

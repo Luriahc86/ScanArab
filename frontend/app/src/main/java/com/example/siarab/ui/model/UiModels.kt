@@ -32,6 +32,8 @@ data class LearningSummary(
     val quizAccuracy: Int,
     val quizToday: Int
 ) {
+    val scansToday: Int get() = week.filter { it.isToday }.sumOf { it.count }
+
     companion object {
         val Empty = LearningSummary(
             totalScans = 0,
@@ -53,11 +55,9 @@ data class ScanResult(
     val translation: String,
     // 0 - 100
     val confidencePercent: Int,
+    val isMock: Boolean = false,
     val savedToHistory: Boolean
 )
-
-// Target harian di kartu Home. Backend belum menyimpan target per user.
-const val DailyQuizTarget = 10
 
 // Grafik batang membagi dengan nilai terbesar; minimal 1 supaya
 // minggu tanpa aktivitas tidak menghasilkan NaN (dan crash).
@@ -84,6 +84,7 @@ fun RecognizeData.toScanResult() = ScanResult(
     transliteration = phonetic.orEmpty(),
     translation = translation.ifBlank { "Terjemahan belum tersedia" },
     confidencePercent = (confidence * 100).roundToInt().coerceIn(0, 100),
+    isMock = ocrMode == "mock",
     savedToHistory = scanId != null
 )
 
@@ -103,7 +104,8 @@ fun QuizQuestionDto.toPilihanGanda() = PilihanGandaQuestion(
     correctAnswer = correctAnswer,
     options = options,
     wordId = wordId,
-    questionType = questionType
+    questionType = questionType,
+    imageUrl = imageUrl
 )
 
 // ---------------------------------------------------------

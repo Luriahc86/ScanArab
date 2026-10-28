@@ -5,14 +5,14 @@ import android.content.Context
 // =============================================================
 // PENYIMPANAN SESI LOGIN
 // =============================================================
-// Dipisah lewat interface supaya repository bisa diuji di JVM
-// (unit test) tanpa butuh Android.
+// Repository memakai interface; implementasi Android menyimpan sesi di preferences.
 
 data class StoredUser(
     val id: Int,
     val email: String,
     val username: String,
-    val fullName: String?
+    val fullName: String?,
+    val isAdmin: Boolean = false
 ) {
     // Nama yang ditampilkan di Home/Profil.
     val displayName: String
@@ -27,31 +27,6 @@ interface SessionStorage {
     fun save(accessToken: String, sessionId: String, user: StoredUser)
     fun updateUser(user: StoredUser)
     fun clear()
-}
-
-class InMemorySessionStorage : SessionStorage {
-    override var accessToken: String? = null
-        private set
-    override var sessionId: String? = null
-        private set
-    override var user: StoredUser? = null
-        private set
-
-    override fun save(accessToken: String, sessionId: String, user: StoredUser) {
-        this.accessToken = accessToken
-        this.sessionId = sessionId
-        this.user = user
-    }
-
-    override fun updateUser(user: StoredUser) {
-        this.user = user
-    }
-
-    override fun clear() {
-        accessToken = null
-        sessionId = null
-        user = null
-    }
 }
 
 class PrefsSessionStorage(context: Context) : SessionStorage {
@@ -71,7 +46,7 @@ class PrefsSessionStorage(context: Context) : SessionStorage {
             val email = prefs.getString(KEY_EMAIL, null)
             val username = prefs.getString(KEY_USERNAME, null)
             if (id < 0 || email == null || username == null) return null
-            return StoredUser(id, email, username, prefs.getString(KEY_FULL_NAME, null))
+            return StoredUser(id, email, username, prefs.getString(KEY_FULL_NAME, null), prefs.getBoolean("is_admin", false))
         }
 
     override fun save(accessToken: String, sessionId: String, user: StoredUser) {
@@ -84,6 +59,7 @@ class PrefsSessionStorage(context: Context) : SessionStorage {
 
     override fun updateUser(user: StoredUser) {
         prefs.edit()
+            .putBoolean("is_admin", user.isAdmin)
             .putInt(KEY_USER_ID, user.id)
             .putString(KEY_EMAIL, user.email)
             .putString(KEY_USERNAME, user.username)

@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -49,6 +48,8 @@ import com.example.siarab.ui.theme.BalooBhaijaan2
 @Composable
 fun MatchingKataGambarScreen(
     darkTheme: Boolean,
+    bank: List<MatchingItem>,
+    onFinished: (Map<Int, Int>) -> Unit,
     onBackClick: () -> Unit,
     onHomeClick: () -> Unit,
     onHistoryClick: () -> Unit,
@@ -63,7 +64,7 @@ fun MatchingKataGambarScreen(
 
     var currentItems by remember {
         mutableStateOf(
-            matchingBank
+            bank
                 .shuffled()
                 .take(4)
         )
@@ -116,6 +117,8 @@ fun MatchingKataGambarScreen(
     // SELESAI
     // =========================================================
 
+    var submittedAnswers by remember { mutableStateOf<Map<Int, Int>>(emptyMap()) }
+
     var finished by remember {
         mutableStateOf(false)
     }
@@ -146,6 +149,7 @@ fun MatchingKataGambarScreen(
             delay(400)
 
             finished = true
+            onFinished(submittedAnswers)
         }
     }
 
@@ -248,10 +252,11 @@ fun MatchingKataGambarScreen(
                     onRetry = {
 
                         val newItems =
-                            matchingBank
+                            bank
                                 .shuffled()
                                 .take(4)
 
+                        submittedAnswers = emptyMap()
                         currentItems =
                             newItems
 
@@ -709,6 +714,8 @@ fun MatchingKataGambarScreen(
                                         selectedImageId =
                                             imageItem.id
 
+                                        submittedAnswers = submittedAnswers + (selectedId to imageItem.id)
+
                                         // =================================
                                         // BENAR
                                         // =================================
@@ -761,32 +768,8 @@ fun MatchingKataGambarScreen(
                                 // PLACEHOLDER
                                 // =================================================
 
-                                Icon(
-                                    imageVector =
-                                        Icons.Rounded.Image,
-                                    contentDescription =
-                                        imageItem.translation,
-                                    tint =
-                                        when {
-
-                                            imageMatched ->
-                                                green
-
-                                            imageWrong ->
-                                                wrongColor
-
-                                            darkTheme ->
-                                                Color(
-                                                    0xFFABA5D3
-                                                )
-
-                                            else ->
-                                                Color(
-                                                    0xFF6E6897
-                                                )
-                                        },
-                                    modifier =
-                                        Modifier.size(42.dp)
+                                com.example.siarab.ui.components.ServerImage(
+                                    imageItem.imageUrl, "Pilihan gambar", Modifier.size(90.dp)
                                 )
 
                                 if (imageMatched) {

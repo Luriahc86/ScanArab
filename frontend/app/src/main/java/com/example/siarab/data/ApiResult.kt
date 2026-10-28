@@ -51,6 +51,8 @@ private val gson = Gson()
 internal suspend fun <T> apiCall(call: suspend () -> Response<ApiEnvelope<T>>): ApiResult<T?> {
     val response = try {
         call()
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
     } catch (e: SocketTimeoutException) {
         return ApiResult.Failure(
             ErrorCodes.TIMEOUT,

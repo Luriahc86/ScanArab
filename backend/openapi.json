@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MufradatAR Backend",
-    "description": "\nKontrak API backend SiARAB / MufradatAR. Semua endpoint berada di bawah `/api/v1`.\n\n### Bentuk respons\n**Sukses**\n```json\n{\"status\": \"success\", \"code\": 200, \"message\": \"...\", \"data\": { ... }, \"meta\": {\"timestamp\": \"...\"}}\n```\n**Gagal** (semua error, termasuk validasi, rate limit, dan server error)\n```json\n{\"status\": \"error\", \"code\": 401, \"error_code\": \"TOKEN_INVALID\", \"message\": \"...\",\n \"errors\": null, \"meta\": {\"timestamp\": \"...\", \"request_id\": \"ab12cd34\"}}\n```\n- Pakai `error_code` untuk logika di aplikasi; `message` boleh langsung ditampilkan ke user.\n- `errors` hanya terisi pada `VALIDATION_ERROR`: daftar `{field, message}` per field yang salah.\n- Waktu (`scanned_at`, `created_at`, dll.) selalu UTC; ubah ke waktu lokal di HP.\n\n### Identitas pengguna\n- **Login**: kirim header `Authorization: Bearer <access_token>` (klik tombol **Authorize** di kanan atas untuk mencoba di halaman ini).\n- **Tamu**: buat sesi lewat `POST /session`, lalu kirim `session_id` (query untuk GET, form field untuk `/recognize`).\n- Token dari register/login sudah terikat ke satu sesi, jadi user yang login **tidak perlu** `POST /session`.\n\n### Wajib untuk FE\nSetiap pemanggilan API harus menangani respons gagal dan timeout jaringan,\nsupaya layar loading tidak berputar selamanya. Minimal: tampilkan `message`, dan untuk\n`TOKEN_INVALID` hapus token lalu kembali ke layar login.\n\n### Daftar kode error\n| error_code | HTTP | Pesan bawaan |\n|---|---|---|\n| `VALIDATION_ERROR` | 422 | Data yang dikirim tidak valid. |\n| `BAD_REQUEST` | 400 | Permintaan tidak valid. |\n| `NOT_FOUND` | 404 | Endpoint tidak ditemukan. |\n| `METHOD_NOT_ALLOWED` | 405 | Metode HTTP tidak didukung untuk endpoint ini. |\n| `RATE_LIMITED` | 429 | Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi. |\n| `INTERNAL_ERROR` | 500 | Terjadi kesalahan di server. Coba lagi nanti. |\n| `DATABASE_UNAVAILABLE` | 503 | Server sedang tidak bisa mengakses database. Coba lagi nanti. |\n| `AUTH_REQUIRED` | 401 | Silakan login terlebih dahulu. |\n| `TOKEN_INVALID` | 401 | Sesi login sudah berakhir. Silakan login kembali. |\n| `INVALID_CREDENTIALS` | 401 | Email/username atau password salah. |\n| `ACCOUNT_INACTIVE` | 403 | Akun sedang tidak aktif. |\n| `EMAIL_TAKEN` | 409 | Email sudah terdaftar. |\n| `USERNAME_TAKEN` | 409 | Username sudah dipakai. |\n| `WRONG_CURRENT_PASSWORD` | 400 | Password lama tidak cocok. |\n| `PASSWORD_UNCHANGED` | 400 | Password baru harus berbeda dari password lama. |\n| `INVALID_RESET_TOKEN` | 400 | Token reset tidak valid, sudah dipakai, atau sudah kedaluwarsa. |\n| `SESSION_NOT_FOUND` | 404 | Session tidak ditemukan atau sudah kedaluwarsa. |\n| `SESSION_INVALID` | 400 | Session tidak ditemukan atau sudah kedaluwarsa. |\n| `SESSION_FORBIDDEN` | 403 | Session ini milik akun lain. Silakan login dengan akun pemiliknya. |\n| `INVALID_IMAGE` | 400 | File yang dikirim harus berupa gambar (JPG/PNG). |\n| `IMAGE_TOO_LARGE` | 413 | Ukuran gambar terlalu besar. |\n| `NO_ARABIC_TEXT` | 422 | Tidak ada teks Arab yang terbaca. Coba foto lebih dekat dan terang. |\n| `OCR_UNAVAILABLE` | 503 | Layanan pengenalan teks sedang tidak tersedia. Coba lagi nanti. |\n| `OCR_TIMEOUT` | 504 | Pengenalan teks terlalu lama. Coba lagi. |\n| `TRANSLATION_UNAVAILABLE` | 503 | Terjemahan untuk teks ini belum tersedia. |\n| `HISTORY_NOT_FOUND` | 404 | Riwayat scan tidak ditemukan. |\n| `VOCAB_NOT_FOUND` | 404 | Kosakata tidak ditemukan. |\n| `QUIZ_NOT_ENOUGH_VOCAB` | 409 | Kosakata di server belum cukup untuk membuat kuis (minimal 4 kata). |\n| `QUIZ_NO_HISTORY` | 409 | Belum ada riwayat scan untuk dijadikan soal. Scan beberapa kata dulu. |\n",
+    "description": "\nKontrak API backend SiARAB / MufradatAR. Semua endpoint berada di bawah `/api/v1`.\n\n### Bentuk respons\n**Sukses**\n```json\n{\"status\": \"success\", \"code\": 200, \"message\": \"...\", \"data\": { ... }, \"meta\": {\"timestamp\": \"...\"}}\n```\n**Gagal** (semua error, termasuk validasi, rate limit, dan server error)\n```json\n{\"status\": \"error\", \"code\": 401, \"error_code\": \"TOKEN_INVALID\", \"message\": \"...\",\n \"errors\": null, \"meta\": {\"timestamp\": \"...\", \"request_id\": \"ab12cd34\"}}\n```\n- Pakai `error_code` untuk logika di aplikasi; `message` boleh langsung ditampilkan ke user.\n- `errors` hanya terisi pada `VALIDATION_ERROR`: daftar `{field, message}` per field yang salah.\n- Waktu (`scanned_at`, `created_at`, dll.) selalu UTC; ubah ke waktu lokal di HP.\n\n### Identitas pengguna\n- **Login**: kirim header `Authorization: Bearer <access_token>` (klik tombol **Authorize** di kanan atas untuk mencoba di halaman ini).\n- **Tamu**: buat sesi lewat `POST /session`, lalu kirim `session_id` (query untuk GET, form field untuk `/recognize`).\n- Token dari register/login sudah terikat ke satu sesi, jadi user yang login **tidak perlu** `POST /session`.\n\n### Wajib untuk FE\nSetiap pemanggilan API harus menangani respons gagal dan timeout jaringan,\nsupaya layar loading tidak berputar selamanya. Minimal: tampilkan `message`, dan untuk\n`TOKEN_INVALID` hapus token lalu kembali ke layar login.\n\n### Daftar kode error\n| error_code | HTTP | Pesan bawaan |\n|---|---|---|\n| `EMAIL_UNAVAILABLE` | 503 | Layanan email reset password belum tersedia. Coba lagi nanti. |\n| `ADMIN_REQUIRED` | 403 | Akses khusus admin. |\n| `ADMIN_PROTECTED` | 403 | Akun admin dilindungi. |\n| `VALIDATION_ERROR` | 422 | Data yang dikirim tidak valid. |\n| `BAD_REQUEST` | 400 | Permintaan tidak valid. |\n| `NOT_FOUND` | 404 | Endpoint tidak ditemukan. |\n| `METHOD_NOT_ALLOWED` | 405 | Metode HTTP tidak didukung untuk endpoint ini. |\n| `RATE_LIMITED` | 429 | Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi. |\n| `INTERNAL_ERROR` | 500 | Terjadi kesalahan di server. Coba lagi nanti. |\n| `DATABASE_UNAVAILABLE` | 503 | Server sedang tidak bisa mengakses database. Coba lagi nanti. |\n| `AUTH_REQUIRED` | 401 | Silakan login terlebih dahulu. |\n| `TOKEN_INVALID` | 401 | Sesi login sudah berakhir. Silakan login kembali. |\n| `INVALID_CREDENTIALS` | 401 | Email/username atau password salah. |\n| `ACCOUNT_INACTIVE` | 403 | Akun sedang tidak aktif. |\n| `EMAIL_TAKEN` | 409 | Email sudah terdaftar. |\n| `USERNAME_TAKEN` | 409 | Username sudah dipakai. |\n| `WRONG_CURRENT_PASSWORD` | 400 | Password lama tidak cocok. |\n| `PASSWORD_UNCHANGED` | 400 | Password baru harus berbeda dari password lama. |\n| `INVALID_RESET_TOKEN` | 400 | Token reset tidak valid, sudah dipakai, atau sudah kedaluwarsa. |\n| `SESSION_NOT_FOUND` | 404 | Session tidak ditemukan atau sudah kedaluwarsa. |\n| `SESSION_INVALID` | 400 | Session tidak ditemukan atau sudah kedaluwarsa. |\n| `SESSION_FORBIDDEN` | 403 | Session ini milik akun lain. Silakan login dengan akun pemiliknya. |\n| `INVALID_IMAGE` | 400 | File yang dikirim harus berupa gambar (JPG/PNG). |\n| `IMAGE_TOO_LARGE` | 413 | Ukuran gambar terlalu besar. |\n| `NO_ARABIC_TEXT` | 422 | Tidak ada teks Arab yang terbaca. Coba foto lebih dekat dan terang. |\n| `OCR_UNAVAILABLE` | 503 | Layanan pengenalan teks sedang tidak tersedia. Coba lagi nanti. |\n| `OCR_TIMEOUT` | 504 | Pengenalan teks terlalu lama. Coba lagi. |\n| `TRANSLATION_UNAVAILABLE` | 503 | Terjemahan untuk teks ini belum tersedia. |\n| `HISTORY_NOT_FOUND` | 404 | Riwayat scan tidak ditemukan. |\n| `VOCAB_NOT_FOUND` | 404 | Kosakata tidak ditemukan. |\n| `QUIZ_NOT_ENOUGH_VOCAB` | 409 | Kosakata di server belum cukup untuk membuat kuis (minimal 4 kata). |\n| `QUIZ_NO_HISTORY` | 409 | Belum ada riwayat scan untuk dijadikan soal. Scan beberapa kata dulu. |\n",
     "version": "1.0.0"
   },
   "paths": {
@@ -1223,6 +1223,44 @@
               }
             }
           },
+          "503": {
+            "description": "EMAIL_UNAVAILABLE, DATABASE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "EMAIL_UNAVAILABLE": {
+                    "summary": "Layanan email reset password belum tersedia. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 503,
+                      "error_code": "EMAIL_UNAVAILABLE",
+                      "message": "Layanan email reset password belum tersedia. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 503,
+                      "error_code": "DATABASE_UNAVAILABLE",
+                      "message": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "VALIDATION_ERROR",
             "content": {
@@ -1269,31 +1307,6 @@
                       "code": 500,
                       "error_code": "INTERNAL_ERROR",
                       "message": "Terjadi kesalahan di server. Coba lagi nanti.",
-                      "meta": {
-                        "timestamp": "2026-10-04T08:00:00Z",
-                        "request_id": "ab12cd34"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "DATABASE_UNAVAILABLE",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "DATABASE_UNAVAILABLE": {
-                    "summary": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
-                    "value": {
-                      "status": "error",
-                      "code": 503,
-                      "error_code": "DATABASE_UNAVAILABLE",
-                      "message": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
                       "meta": {
                         "timestamp": "2026-10-04T08:00:00Z",
                         "request_id": "ab12cd34"
@@ -1480,11 +1493,18 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SessionCreateRequest"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SessionCreateRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "201": {
@@ -4086,6 +4106,60 @@
         }
       }
     },
+    "/api/v1/quiz/matching": {
+      "get": {
+        "tags": [
+          "Quiz"
+        ],
+        "summary": "Get Matching",
+        "operationId": "get_matching_api_v1_quiz_matching_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Khusus mode tamu (tanpa login): session_id dari POST /session. Diabaikan bila header Authorization dikirim.",
+              "title": "Session Id"
+            },
+            "description": "Khusus mode tamu (tanpa login): session_id dari POST /session. Diabaikan bila header Authorization dikirim."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/stats/me": {
       "get": {
         "tags": [
@@ -4328,6 +4402,463 @@
         }
       }
     },
+    "/api/v1/admin/questions": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "List Questions",
+        "operationId": "list_questions_api_v1_admin_questions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Create Question",
+        "operationId": "create_question_api_v1_admin_questions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/questions/{question_id}": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Get Question",
+        "operationId": "get_question_api_v1_admin_questions__question_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Update Question",
+        "operationId": "update_question_api_v1_admin_questions__question_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Delete Question",
+        "operationId": "delete_question_api_v1_admin_questions__question_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/questions/{question_id}/image": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Upload Image",
+        "operationId": "upload_image_api_v1_admin_questions__question_id__image_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_image_api_v1_admin_questions__question_id__image_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Delete Image",
+        "operationId": "delete_image_api_v1_admin_questions__question_id__image_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/accounts": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "List Accounts",
+        "operationId": "list_accounts_api_v1_admin_accounts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/accounts/{user_id}": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Get Account",
+        "operationId": "get_account_api_v1_admin_accounts__user_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Delete Account",
+        "operationId": "delete_account_api_v1_admin_accounts__user_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin-images/{question_id}": {
+      "get": {
+        "tags": [
+          "Quiz images"
+        ],
+        "summary": "Get Image",
+        "operationId": "get_image_api_v1_admin_images__question_id__get",
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/": {
       "get": {
         "summary": "Root",
@@ -4380,6 +4911,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4428,6 +4960,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4476,6 +5009,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4524,6 +5058,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4566,6 +5101,7 @@
             "title": "Data"
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4614,6 +5150,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4662,6 +5199,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4710,6 +5248,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4758,6 +5297,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4806,6 +5346,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4854,6 +5395,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4902,6 +5444,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4950,6 +5493,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -4998,6 +5542,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -5046,6 +5591,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -5094,6 +5640,7 @@
             ]
           },
           "meta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Meta",
             "examples": [
@@ -5172,6 +5719,20 @@
           "image"
         ],
         "title": "Body_recognize_arabic_image_api_v1_recognize_post"
+      },
+      "Body_upload_image_api_v1_admin_questions__question_id__image_post": {
+        "properties": {
+          "image": {
+            "type": "string",
+            "format": "binary",
+            "title": "Image"
+          }
+        },
+        "type": "object",
+        "required": [
+          "image"
+        ],
+        "title": "Body_upload_image_api_v1_admin_questions__question_id__image_post"
       },
       "ChangePasswordRequest": {
         "properties": {
@@ -5392,6 +5953,19 @@
         ],
         "title": "ForgotPasswordRequest"
       },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
       "HealthOut": {
         "properties": {
           "status": {
@@ -5591,6 +6165,49 @@
         ],
         "title": "Pagination"
       },
+      "QuestionInput": {
+        "properties": {
+          "harakat_text": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Harakat Text"
+          },
+          "meaning": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Meaning",
+            "default": ""
+          },
+          "phonetic": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 150
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phonetic"
+          },
+          "quiz_type": {
+            "type": "string",
+            "enum": [
+              "multiple_choice",
+              "matching_image"
+            ],
+            "title": "Quiz Type",
+            "default": "multiple_choice"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "harakat_text"
+        ],
+        "title": "QuestionInput"
+      },
       "QuizAnswerIn": {
         "properties": {
           "word_id": {
@@ -5601,7 +6218,8 @@
             "type": "string",
             "enum": [
               "arabic_to_indonesian",
-              "indonesian_to_arabic"
+              "indonesian_to_arabic",
+              "matching_image"
             ],
             "title": "Question Type"
           },
@@ -5630,7 +6248,8 @@
             "type": "string",
             "enum": [
               "arabic_to_indonesian",
-              "indonesian_to_arabic"
+              "indonesian_to_arabic",
+              "matching_image"
             ],
             "title": "Question Type"
           },
@@ -5689,7 +6308,8 @@
             "type": "string",
             "enum": [
               "arabic_to_indonesian",
-              "indonesian_to_arabic"
+              "indonesian_to_arabic",
+              "matching_image"
             ],
             "title": "Question Type"
           },
@@ -5736,6 +6356,17 @@
             "examples": [
               "Buku"
             ]
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
           }
         },
         "type": "object",
@@ -5829,19 +6460,11 @@
             "$ref": "#/components/schemas/QuizStats"
           },
           "recent": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/QuizStats"
-              }
-            ],
+            "$ref": "#/components/schemas/QuizStats",
             "description": "Performa dari 10 jawaban terakhir"
           },
           "today": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/QuizStats"
-              }
-            ],
+            "$ref": "#/components/schemas/QuizStats",
             "description": "Jawaban hari ini (zona waktu WIB)"
           }
         },
@@ -5855,6 +6478,11 @@
       },
       "RecognizeResponseData": {
         "properties": {
+          "ocr_mode": {
+            "type": "string",
+            "title": "Ocr Mode",
+            "default": "ml"
+          },
           "word_raw": {
             "type": "string",
             "title": "Word Raw",
@@ -6207,6 +6835,11 @@
             "type": "boolean",
             "title": "Is Active"
           },
+          "is_admin": {
+            "type": "boolean",
+            "title": "Is Admin",
+            "default": false
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -6222,6 +6855,39 @@
           "created_at"
         ],
         "title": "UserOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       },
       "VocabDetailOut": {
         "properties": {

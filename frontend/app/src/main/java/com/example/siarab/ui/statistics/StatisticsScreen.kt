@@ -265,54 +265,6 @@ fun StatisticsScreen(
             }
 
             Spacer(
-                modifier = Modifier.height(10.dp)
-            )
-
-            // =================================================
-            // ROW 2
-            // =================================================
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-
-                StatisticCard(
-                    modifier = Modifier.weight(1f),
-                    number = summary.quizAnswered.toString(),
-                    title = "Soal Quiz",
-                    subtitle = "dijawab",
-                    numberColor = RedNumber,
-                    badgeBackground = if (darkTheme) {
-                        Color(0xFF45233A)
-                    } else {
-                        Color(0xFFFFE5E5)
-                    },
-                    surfaceColor = surfaceColor,
-                    borderColor = borderColor,
-                    textPrimary = textPrimary,
-                    textSecondary = textSecondary
-                )
-
-                StatisticCard(
-                    modifier = Modifier.weight(1f),
-                    number = "${summary.quizAccuracy}%",
-                    title = "Jawaban",
-                    subtitle = "benar",
-                    numberColor = YellowNumber,
-                    badgeBackground = if (darkTheme) {
-                        Color(0xFF463A1E)
-                    } else {
-                        Color(0xFFFFF0BF)
-                    },
-                    surfaceColor = surfaceColor,
-                    borderColor = borderColor,
-                    textPrimary = textPrimary,
-                    textSecondary = textSecondary
-                )
-            }
-
-            Spacer(
                 modifier = Modifier.height(14.dp)
             )
 

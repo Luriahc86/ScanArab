@@ -2,7 +2,6 @@ package com.example.siarab.ui.history
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -67,6 +65,9 @@ fun HistoryDetailScreen(
 
     onBackClick: () -> Unit = {},
     onListenClick: () -> Unit = {},
+    onDeleteClick: () -> Unit = {},
+    isDeleting: Boolean = false,
+    deleteError: String? = null,
 
     onHomeClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
@@ -183,6 +184,11 @@ fun HistoryDetailScreen(
             // INFORMASI
             // -------------------------------------------------
 
+            com.example.siarab.ui.components.ErrorMessage(deleteError)
+            androidx.compose.material3.TextButton(onClick = onDeleteClick, enabled = !isDeleting) {
+                Text(if (isDeleting) "Menghapus..." else "Hapus riwayat ini", color = Color(0xFFD93A3F))
+            }
+
             InformationCard(
                 transliteration = transliteration,
                 translation = translation,
@@ -201,8 +207,7 @@ fun HistoryDetailScreen(
 
         SiARABBottomBar(
             modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding(),
+                .fillMaxWidth(),
 
             selectedItem = "history",
             darkTheme = darkTheme,

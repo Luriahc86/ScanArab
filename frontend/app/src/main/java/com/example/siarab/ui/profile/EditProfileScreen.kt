@@ -3,7 +3,6 @@ package com.example.siarab.ui.profile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.PersonOutline
 import androidx.compose.material3.Button
@@ -79,7 +77,6 @@ fun EditProfileScreen(
     initialEmail: String = "",
     isLoading: Boolean = false,
     errorMessage: String? = null,
-    onChangePhotoClick: () -> Unit = {},
 
     onHomeClick: () -> Unit,
     onHistoryClick: () -> Unit,
@@ -245,48 +242,9 @@ fun EditProfileScreen(
                     )
                 }
 
-                Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .align(Alignment.BottomEnd)
-                        .clip(
-                            RoundedCornerShape(7.dp)
-                        )
-                        .background(Color(0xFFFFD23F))
-                        .clickable {
-                            onChangePhotoClick()
-                        },
-
-                    contentAlignment = Alignment.Center
-                ) {
-
-                    Icon(
-                        imageVector = Icons.Rounded.CameraAlt,
-                        contentDescription = "Ganti foto",
-                        tint = Color.White,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
             }
 
-            Spacer(
-                modifier = Modifier.height(2.dp)
-            )
-
-            Text(
-                text = "Ganti Foto Profil",
-                color = Green,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-
-                modifier = Modifier.clickable {
-                    onChangePhotoClick()
-                }
-            )
-
-            Spacer(
-                modifier = Modifier.height(18.dp)
-            )
+            Spacer(modifier = Modifier.height(18.dp))
 
             // =================================================
             // FORM CARD

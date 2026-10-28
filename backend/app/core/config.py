@@ -18,6 +18,15 @@ class Settings(BaseSettings):
 
     # Service ML (OCR). Kosong = mode tiruan (mock), lihat app/services/ocr_service.py.
     ML_SERVICE_URL: str = os.getenv("ML_SERVICE_URL", "").rstrip("/")
+    ML_PREDICT_PATH: str = "/predict"
+    ML_HEALTH_PATH: str = "/ready"
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""
+    SMTP_STARTTLS: bool = True
+    SMTP_SSL: bool = False
     ML_API_KEY: str = os.getenv("ML_API_KEY", "")
     ML_TIMEOUT_SECONDS: float = float(os.getenv("ML_TIMEOUT_SECONDS", "30"))
     MAX_UPLOAD_MB: int = int(os.getenv("MAX_UPLOAD_MB", "5"))
@@ -45,6 +54,7 @@ class Settings(BaseSettings):
     RESET_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("RESET_TOKEN_EXPIRE_MINUTES", "30"))
     SESSION_EXPIRE_DAYS: int = int(os.getenv("SESSION_EXPIRE_DAYS", "30"))
     RESET_TOKEN_IN_RESPONSE: bool = os.getenv("RESET_TOKEN_IN_RESPONSE", "false").lower() == "true"
+
 
     # Rate limiting
     RATE_LIMIT_ENABLED: bool = os.getenv("RATE_LIMIT_ENABLED", "true").lower() == "true"

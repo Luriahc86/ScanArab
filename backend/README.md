@@ -1,82 +1,61 @@
-# 🖥️ MufradatAR Backend Service
+# ScanArab Backend
 
-Backend REST API untuk aplikasi MufradatAR/SiARAB berbasis **FastAPI** + **PostgreSQL**.
-OCR teks Arab dijalankan oleh **service ML terpisah** (model buatan tim ML, butuh GPU),
-terjemahan memakai kamus server lalu **NLLB-200**.
+FastAPI, SQLAlchemy, PostgreSQL/SQLite. Seluruh API aplikasi berada di `/api/v1`.
 
-```
-HP --foto--> backend (/recognize) --foto--> service ML (/predict) --teks Arab--> backend --JSON--> HP
-```
+## Menjalankan
 
----
+Workspace yang sudah memiliki `.env` dan `scanarab.local.db` tidak perlu dibuat ulang.
+Untuk instalasi baru, salin `.env.example` ke `.env`, isi `DATABASE_URL`, dan buat
+`SECRET_KEY` dengan `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+Gunakan SQLite untuk lokal atau PostgreSQL dari `docker-compose.yml`.
 
-## 📜 Kontrak API (Swagger)
-
-- Jalankan server, lalu buka `http://localhost:8000/docs`. Bagian atas halaman menjelaskan
-  bentuk respons, cara login/tamu, dan **daftar lengkap kode error**.
-- Versi file ada di [`openapi.json`](openapi.json) (bisa dibuka di https://editor.swagger.io).
-  Perbarui setiap kali endpoint berubah:
-  ```bash
-  python -c "import json; from app.main import app; json.dump(app.openapi(), open('openapi.json','w',encoding='utf-8'), ensure_ascii=False, indent=2)"
-  ```
-- Kontrak backend ↔ service ML ada di komentar atas `app/services/ocr_service.py`.
-
-### Catatan untuk tim lain di dalam kode
-Cari penanda komentar berikut:
-
-| Penanda | Untuk siapa |
-|---|---|
-| `[FE]` | Tim Android: cara memanggil endpoint dan error yang wajib ditangani |
-| `[ML]` | Tim ML: kontrak `/predict` & `/health`, preprocessing, cara deploy |
-| `[NEXT]` | Pekerjaan backend berikutnya / keputusan yang masih menunggu |
-
-```bash
-grep -rn "\[FE\]" app      # ganti FE dengan ML atau NEXT
+```powershell
+# Dari backend/
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-### Daftar endpoint (`/api/v1`)
+Tabel dan bank soal awal disiapkan saat startup. Jangan commit `.env` atau database
+lokal. Akun admin/user dibuat melalui provisioning yang dijelaskan di [ADMIN.md](ADMIN.md).
 
-| Endpoint | Fungsi | Status |
-|---|---|---|
-| `GET /health` | Status server, database, service ML | ✅ |
-| `POST /auth/register`, `/auth/login`, `/auth/logout` | Akun & sesi login | ✅ |
-| `GET /auth/me`, `PUT /auth/profile` | Profil | ✅ |
-| `POST /auth/change-password`, `/auth/forgot-password`, `/auth/reset-password` | Password | ✅ (email belum terkirim sungguhan) |
-| `POST /session`, `GET /session/{id}` | Sesi tamu | ✅ |
-| `POST /recognize` | Scan foto → teks Arab + arti | ⚠️ mock sampai service ML siap |
-| `POST /translate` | Terjemah teks Arab | ✅ |
-| `GET /history`, `GET/DELETE /history/{id}` | Riwayat scan | ✅ |
-| `GET /vocabulary`, `GET /vocabulary/{id}` | Kamus kosakata | ✅ |
-| `GET /quiz/vocab`, `POST /quiz/submit`, `GET /quiz/summary` | Kuis pilihan ganda | ✅ |
-| `GET /stats/me` | Statistik belajar mingguan | ✅ |
-| Bookmark | Menunggu keputusan FE | ⏳ lihat `endpoints/bookmark.py` |
+- Health: `http://localhost:8000/api/v1/health`.
+- Swagger: `http://localhost:8000/docs`.
+- Kontrak API tersimpan: [openapi.json](openapi.json).
 
----
+## Struktur
 
-## 🚀 Cara Menjalankan (Local Development)
+- `api/`: endpoint dan pemeriksaan sesi/hak akses.
+- `schemas/`, `models/`: kontrak data dan tabel database.
+- `crud/`, `db/`: operasi database, migrasi startup, seed, dan provisioning.
+- `services/`: OCR, terjemahan, gambar, dan SMTP.
+- `core/`, `utils/`: konfigurasi, keamanan, penanganan error, dan utilitas.
+- `tests/`: pemeriksaan regresi backend menggunakan database terisolasi.
 
-```bash
-# 1. Database
-cp .env.example .env          # lalu isi nilainya
-docker compose up -d db
+## OCR dan email
 
-# 2. Virtual environment & dependensi
-python -m venv .venv
-.venv\Scripts\activate        # Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
+OCR asli belum dikonfigurasi di workspace lokal. `ML_SERVICE_URL` kosong menghasilkan
+contoh bertanda `ocr_mode=mock`. Untuk layanan asli, isi URL, `ML_PREDICT_PATH=/predict`,
+`ML_HEALTH_PATH=/ready`, dan `ML_API_KEY` bila diperlukan. Model serta proses inferensi
+harus berjalan terlebih dahulu. Kegagalan layanan yang dikonfigurasi menghasilkan
+error, bukan penggantian diam-diam ke hasil contoh. Kontrak ada di `services/ocr_service.py`.
 
-# 3. Server (tabel dan kamus awal dibuat otomatis saat pertama jalan)
-uvicorn app.main:app --reload --port 8000
+Reset password mengirim kode email. Isi `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`,
+`SMTP_USERNAME`, dan `SMTP_PASSWORD`. Gunakan STARTTLS port 587 atau SSL port 465
+sesuai penyedia. Tanpa SMTP, endpoint mengembalikan `EMAIL_UNAVAILABLE` (503).
+Token tidak dicetak ke log. `RESET_TOKEN_IN_RESPONSE` tetap `false` pada database
+pengguna; opsi ini hanya digunakan oleh tes terisolasi.
+
+## Pemeriksaan backend
+
+```powershell
+$env:DATABASE_URL = 'sqlite:///:memory:'
+$env:RATE_LIMIT_ENABLED = 'false'
+python -m pytest tests -q
+Remove-Item Env:DATABASE_URL,Env:RATE_LIMIT_ENABLED
 ```
 
-Biarkan `ML_SERVICE_URL` kosong untuk mode tiruan: `/recognize` mengembalikan kata acak
-dari kamus contoh dan `/health` melaporkan `ocr_engine: "mock"`.
+Perintah ini tidak mengubah database lokal. Perbarui kontrak API setelah perubahan endpoint:
 
----
-
-## 🐳 Menjalankan dengan Docker
-
-```bash
-docker build -t mufradatar-backend .
-docker run -p 8000:8000 --env-file .env mufradatar-backend
+```powershell
+python -c "import json; from pathlib import Path; from app.main import app; Path('openapi.json').write_text(json.dumps(app.openapi(), ensure_ascii=False, indent=2), encoding='utf-8')"
 ```

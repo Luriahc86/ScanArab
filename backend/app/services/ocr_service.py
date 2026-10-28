@@ -26,8 +26,8 @@
 #     sebagai 503 OCR_UNAVAILABLE. Jawaban lebih lama dari ML_TIMEOUT_SECONDS dianggap
 #     gagal dan diteruskan sebagai 504 OCR_TIMEOUT.
 #
-#  2) GET {ML_SERVICE_URL}/health
-#     Balas 200 bila model sudah dimuat dan siap. Dipakai GET /api/v1/health backend.
+#  2) GET {ML_SERVICE_URL}/ready
+#     Path dapat diatur melalui ML_HEALTH_PATH. Balas 200 bila model sudah siap. Dipakai GET /api/v1/health backend.
 #
 # [ML] Untuk mencoba tanpa backend:  curl -F "image=@foto.jpg" http://<host>:8001/predict
 # [NEXT] Kalau model hanya mengenali satu kata per foto, kontrak ini cukup. Kalau nanti
@@ -72,7 +72,7 @@ class OcrService:
             picked = random.choice(_MOCK_RESULTS)
             return self._normalize({**picked, "part_of_speech": "noun", "confidence": 0.95})
 
-        url = f"{settings.ML_SERVICE_URL}/predict"
+        url = settings.ML_SERVICE_URL.rstrip("/") + "/" + settings.ML_PREDICT_PATH.lstrip("/")
         try:
             async with httpx.AsyncClient(timeout=settings.ML_TIMEOUT_SECONDS) as client:
                 res = await client.post(
@@ -114,7 +114,7 @@ class OcrService:
             return "mock"
         try:
             async with httpx.AsyncClient(timeout=3.0) as client:
-                res = await client.get(f"{settings.ML_SERVICE_URL}/health", headers=self._headers())
+                res = await client.get(settings.ML_SERVICE_URL.rstrip("/") + "/" + settings.ML_HEALTH_PATH.lstrip("/"), headers=self._headers())
             return "ready" if res.status_code == 200 else "unavailable"
         except httpx.HTTPError:
             return "unavailable"

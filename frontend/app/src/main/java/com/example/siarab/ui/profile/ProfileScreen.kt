@@ -518,20 +518,7 @@ private fun ProfileHeader(
                     label = "Kosa Kata"
                 )
 
-                Box(
-                    modifier = Modifier
-                        .width(1.dp)
-                        .height(40.dp)
-                        .background(
-                            Color.White.copy(alpha = 0.16f)
-                        )
-                )
 
-                ProfileStat(
-                    modifier = Modifier.weight(1f),
-                    value = summary.quizAnswered.toString(),
-                    label = "Soal Quiz"
-                )
             }
         }
     }

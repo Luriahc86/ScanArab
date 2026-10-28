@@ -1,5 +1,7 @@
 package com.example.siarab.ui.auth
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -68,6 +70,7 @@ fun ResetEmailSentScreen(
 
     onBackClick: () -> Unit = {},
     onResendClick: () -> Unit = {},
+    onResetClick: () -> Unit = {},
     onLoginClick: () -> Unit = {}
 ) {
 
@@ -187,7 +190,7 @@ fun ResetEmailSentScreen(
                     )
 
                     Text(
-                        text = "Kami akan kirimkan link reset",
+                        text = "Kami akan kirimkan kode reset",
                         color = Color.White.copy(alpha = 0.85f),
                         fontSize = 13.sp
                     )
@@ -203,6 +206,7 @@ fun ResetEmailSentScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .verticalScroll(rememberScrollState())
                 .padding(
                     horizontal = 24.dp
                 ),
@@ -247,7 +251,7 @@ fun ResetEmailSentScreen(
 
             Text(
                 fontFamily = Baloo2,
-                text = "Email Terkirim!",
+                text = "Cek Email Kamu",
                 color = primaryTextColor,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
@@ -258,7 +262,7 @@ fun ResetEmailSentScreen(
             )
 
             Text(
-                text = "Link reset dikirim ke",
+                text = "Jika terdaftar, kode dikirim ke",
                 color = secondaryTextColor,
                 fontSize = 12.sp
             )
@@ -300,7 +304,7 @@ fun ResetEmailSentScreen(
 
                 Text(
                     text =
-                        "Link berlaku 30 menit. Jika tidak menerima, " +
+                        "Masa berlaku kode tercantum di email. Jika tidak menerima, " +
                                 "coba kirim ulang.",
 
                     modifier = Modifier
@@ -351,6 +355,10 @@ fun ResetEmailSentScreen(
             // =================================================
             // BACK TO LOGIN
             // =================================================
+
+            Button(onClick = onResetClick, colors = ButtonDefaults.buttonColors(containerColor = SiarabTeal)) {
+                Text("Masukkan Kode Reset")
+            }
 
             Row(
                 horizontalArrangement = Arrangement.Center,

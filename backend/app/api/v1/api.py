@@ -25,4 +25,7 @@ api_router.include_router(history.router, tags=["History"])
 api_router.include_router(vocabulary.router, tags=["Vocabulary"])
 api_router.include_router(quiz.router, tags=["Quiz"])
 api_router.include_router(stats.router, tags=["Statistics"])
-# [NEXT] bookmark.router didaftarkan di sini setelah fiturnya diputuskan (lihat endpoints/bookmark.py).
+
+from app.api.v1.endpoints import admin
+api_router.include_router(admin.router, tags=["Admin"])
+api_router.include_router(admin.images_router, tags=["Quiz images"])
