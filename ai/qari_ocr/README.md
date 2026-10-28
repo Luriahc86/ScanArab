@@ -92,13 +92,23 @@ The example configuration uses port `8000`. On this repository's local setup, us
 - `GET /ready` — verifies `llama-server /v1/models`; returns 503 if unavailable.
 - `POST /recognize` — `multipart/form-data`, field `image`; accepts JPEG, PNG, and WEBP.
 
+`word` contains the recognized text without Arabic diacritic marks. `harakat` contains the same
+base text with best-effort tashkeel. If the image OCR pass returns no diacritics, the service
+makes a second text-only request to the already-running llama-server model. The proposed output
+is accepted only if its base letters, word order, and punctuation still match `word`; otherwise
+the API safely returns the unvocalized text. This second request adds latency. Predicted
+diacritics can be wrong for ambiguous words, so use `word` as the faithful OCR form and treat
+`harakat` as a linguistic prediction. `harakat_status` is `vocalized` when diacritics were
+accepted, `no_diacritics` when no valid diacritics were produced, and `fallback_unvocalized`
+when the model changed the base text and the API fell back to `word`.
+
 The response is:
 
 ```json
-{"word":"كتاب","harakat":"كِتاب","confidence":0.95,"latency_sec":1.84}
+{"word":"كتاب","harakat":"كِتاب","harakat_status":"vocalized","confidence":0.95,"latency_sec":1.84}
 ```
 
-`latency_sec` is actual model HTTP inference time, not a benchmark claim. `confidence` is the model-provided value constrained to 0–1; it is not a calibrated probability.
+`latency_sec` is total model HTTP inference time, including the optional second pass. `confidence` is the model-provided OCR value constrained to 0–1; it is not a calibrated probability and does not measure diacritization accuracy.
 
 Example request:
 

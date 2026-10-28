@@ -9,6 +9,10 @@ from pydantic import BaseModel, Field
 class RecognizeResponseData(BaseModel):
     word_raw: str = Field(description="Tulisan Arab tanpa harakat", examples=["كتاب"])
     harakat: str = Field(description="Tulisan Arab lengkap dengan harakat", examples=["كِتَابٌ"])
+    harakat_status: Literal["vocalized", "no_diacritics", "fallback_unvocalized"] = Field(
+        default="no_diacritics",
+        description="Status vokalisasi: diakritik diprediksi, tidak tersedia, atau fallback ke word_raw karena huruf dasar tidak cocok.",
+    )
     translation: str = Field(description="Arti dalam bahasa Indonesia; \"\" kalau gagal", examples=["Buku"])
     part_of_speech: str = Field(examples=["noun"])
     phonetic_transliteration: str = Field(examples=["Kitābun"])

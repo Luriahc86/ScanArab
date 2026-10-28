@@ -1,11 +1,14 @@
 """HTTP response models for QARI-OCR."""
 
+from typing import Literal
+
 from pydantic import BaseModel, Field, field_validator
 
 
 class OCRResponse(BaseModel):
     word: str
     harakat: str
+    harakat_status: Literal["vocalized", "no_diacritics", "fallback_unvocalized"] = "no_diacritics"
     confidence: float = Field(ge=0.0, le=1.0)
     latency_sec: float = Field(ge=0.0)
 
