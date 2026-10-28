@@ -1,4 +1,4 @@
-# 🖥️ MufradatAR Backend Service
+# 🖥️ ScanArab Backend Service
 
 Backend REST API untuk aplikasi MufradatAR/SiARAB berbasis **FastAPI** + **PostgreSQL**.
 OCR teks Arab dijalankan oleh **service ML terpisah** (model buatan tim ML, butuh GPU),
