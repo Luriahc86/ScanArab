@@ -42,6 +42,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.data.ApiResult
+import com.example.siarab.data.QuizSubmitDto
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import com.example.siarab.ui.components.ErrorMessage
 import com.example.siarab.ui.components.LoadingOrError
 import com.example.siarab.ui.components.SiARABBottomBar
 import com.example.siarab.ui.theme.Baloo2
@@ -57,13 +61,9 @@ fun PilihanGandaScreen(
     onQuizClick: () -> Unit,
     onProfileClick: () -> Unit,
 
-    // Sumber soal. Bawaan: bank soal lokal; AppNavigation mengisinya
-    // dengan GET /quiz/vocab.
-    loadQuestions: suspend () -> ApiResult<List<PilihanGandaQuestion>> = {
-        ApiResult.Success(pilihanGandaBank.shuffled().take(10))
-    },
-    // Dipanggil sekali saat soal terakhir selesai, berisi (soal, jawaban dipilih).
-    onQuizFinished: (List<Pair<PilihanGandaQuestion, String>>) -> Unit = {}
+    loadQuestions: suspend () -> ApiResult<List<PilihanGandaQuestion>>,
+    onQuizFinished: suspend (List<Pair<PilihanGandaQuestion, String>>) -> ApiResult<QuizSubmitDto>
+
 ) {
 
     // =========================================================
@@ -134,6 +134,24 @@ fun PilihanGandaScreen(
         mutableStateOf(false)
     }
 
+    var submitAttempt by remember { mutableIntStateOf(0) }
+    var submitting by remember { mutableStateOf(false) }
+    var submitError by remember { mutableStateOf<String?>(null) }
+    var savedResult by remember { mutableStateOf<QuizSubmitDto?>(null) }
+    val submitAnswers by rememberUpdatedState(onQuizFinished)
+    LaunchedEffect(finished, submitAttempt) {
+        if (finished && savedResult == null) {
+            submitting = true
+            submitError = null
+            try {
+                when (val result = submitAnswers(answers.toList())) {
+                    is ApiResult.Success -> savedResult = result.data
+                    is ApiResult.Failure -> submitError = result.message
+                }
+            } finally { submitting = false }
+        }
+    }
+
     // =========================================================
     // LOCK BACK SELAMA QUIZ
     // =========================================================
@@ -141,7 +159,7 @@ fun PilihanGandaScreen(
     // Saat soal masih dimuat / gagal dimuat, tombol kembali tetap berfungsi
     // supaya user tidak terkunci di layar ini.
     val quizInProgress =
-        !finished && !isLoading && loadError == null
+        (!finished && !isLoading && loadError == null) || submitting
 
     BackHandler(enabled = quizInProgress) {
         // Tidak melakukan apa-apa.
@@ -233,19 +251,32 @@ fun PilihanGandaScreen(
 
             } else if (finished) {
 
-                QuizResultContent(
+                val saved = savedResult
+                if (saved == null) {
+                    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Jawaban selesai", color = primaryText)
+                        Text(if (submitting) "Menyimpan hasil..." else "Hasil belum terkonfirmasi tersimpan.", color = secondaryText)
+                        if (submitting) CircularProgressIndicator()
+                        ErrorMessage(submitError)
+                        if (submitError != null) Button(enabled = !submitting, onClick = {
+                            if (!submitting) { submitting = true; submitAttempt++ }
+                        }) { Text("Coba simpan lagi") }
+                    }
+                } else QuizResultContent(
                     darkTheme = darkTheme,
-                    correctCount = correctCount,
-                    totalQuestions = quizQuestions.size,
+                    correctCount = saved.correct,
+                    totalQuestions = saved.total,
+                    serverScore = saved.score,
                     onRetry = {
-
-                        // Ambil soal baru
                         currentQuestion = 0
                         selectedAnswer = null
                         correctCount = 0
                         wrongCount = 0
                         answers.clear()
+                        savedResult = null
+                        submitError = null
                         finished = false
+                        isLoading = true
                         loadAttempt++
                     },
                     onBackToQuiz = onBackClick
@@ -687,7 +718,7 @@ fun PilihanGandaScreen(
                                 )
                                 .background(green)
                                 .clickable {
-
+                                    if (selectedAnswer == null || finished) return@clickable
                                     if (
                                         currentQuestion <
                                         quizQuestions.lastIndex
@@ -699,7 +730,7 @@ fun PilihanGandaScreen(
                                     } else {
 
                                         finished = true
-                                        onQuizFinished(answers.toList())
+                                        submitting = true
                                     }
                                 },
                             contentAlignment =
@@ -780,6 +811,7 @@ private fun QuizResultContent(
     darkTheme: Boolean,
     correctCount: Int,
     totalQuestions: Int,
+    serverScore: Int,
     onRetry: () -> Unit,
     onBackToQuiz: () -> Unit
 ) {
@@ -821,16 +853,7 @@ private fun QuizResultContent(
     val wrongCount =
         totalQuestions - correctCount
 
-    val score =
-        if (totalQuestions > 0) {
-            (
-                    correctCount.toFloat() /
-                            totalQuestions.toFloat() *
-                            100f
-                    ).toInt()
-        } else {
-            0
-        }
+    val score = serverScore
 
     Column(
         modifier = Modifier
@@ -882,7 +905,7 @@ private fun QuizResultContent(
 
                     Text(
                         fontFamily = Baloo2,
-                        text = "Quiz Selesai!",
+                        text = "Hasil tersimpan",
                         color = Color.White,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold

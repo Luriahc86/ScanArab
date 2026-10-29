@@ -12,8 +12,10 @@ data class StoredUser(
     val id: Int,
     val email: String,
     val username: String,
-    val fullName: String?
+    val fullName: String?,
+    val role: String? = null
 ) {
+    val isAdmin: Boolean get() = role == "admin"
     // Nama yang ditampilkan di Home/Profil.
     val displayName: String
         get() = fullName?.takeIf { it.isNotBlank() } ?: username
@@ -71,7 +73,7 @@ class PrefsSessionStorage(context: Context) : SessionStorage {
             val email = prefs.getString(KEY_EMAIL, null)
             val username = prefs.getString(KEY_USERNAME, null)
             if (id < 0 || email == null || username == null) return null
-            return StoredUser(id, email, username, prefs.getString(KEY_FULL_NAME, null))
+            return StoredUser(id, email, username, prefs.getString(KEY_FULL_NAME, null), prefs.getString(KEY_ROLE, null))
         }
 
     override fun save(accessToken: String, sessionId: String, user: StoredUser) {
@@ -88,6 +90,7 @@ class PrefsSessionStorage(context: Context) : SessionStorage {
             .putString(KEY_EMAIL, user.email)
             .putString(KEY_USERNAME, user.username)
             .putString(KEY_FULL_NAME, user.fullName)
+            .putString(KEY_ROLE, user.role)
             .apply()
     }
 
@@ -102,5 +105,6 @@ class PrefsSessionStorage(context: Context) : SessionStorage {
         const val KEY_EMAIL = "email"
         const val KEY_USERNAME = "username"
         const val KEY_FULL_NAME = "full_name"
+        const val KEY_ROLE = "role"
     }
 }

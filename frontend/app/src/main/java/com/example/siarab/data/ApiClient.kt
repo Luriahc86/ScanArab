@@ -50,6 +50,9 @@ object ApiClient {
             // OCR di service ML bisa makan waktu, backend menyarankan minimal 40 detik.
             .readTimeout(45, TimeUnit.SECONDS)
             .writeTimeout(45, TimeUnit.SECONDS)
+            .callTimeout(65, TimeUnit.SECONDS)
+            // POST scan/submit tidak memiliki kunci idempotensi pada kontrak server.
+            .retryOnConnectionFailure(false)
             .build()
 
         return Retrofit.Builder()

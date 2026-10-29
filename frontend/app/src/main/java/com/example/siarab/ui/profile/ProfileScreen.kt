@@ -1,5 +1,7 @@
 package com.example.siarab.ui.profile
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +28,9 @@ import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
+import com.example.siarab.ui.components.ErrorMessage
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -80,6 +85,9 @@ fun ProfileScreen(
     userName: String = "",
     email: String = "",
     summary: LearningSummary = LearningSummary.Empty,
+    summaryLoading: Boolean = false,
+    summaryError: String? = null,
+    onRetry: () -> Unit = {},
     isLoggingOut: Boolean = false,
 
     onHomeClick: () -> Unit = {},
@@ -138,8 +146,13 @@ fun ProfileScreen(
         ProfileHeader(
             userName = userName,
             email = email,
-            summary = summary
+            summary = summary,
+            summaryAvailable = !summaryLoading && summaryError == null
         )
+        if (summaryLoading) CircularProgressIndicator()
+        ErrorMessage(summaryError)
+        if (summaryError != null) TextButton(onClick = onRetry, enabled = !summaryLoading) { Text("Coba lagi") }
+
 
         // =====================================================
         // CONTENT
@@ -149,6 +162,7 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .verticalScroll(rememberScrollState())
                 .padding(
                     horizontal = 18.dp,
                     vertical = 14.dp
@@ -416,7 +430,8 @@ fun ProfileScreen(
 private fun ProfileHeader(
     userName: String,
     email: String,
-    summary: LearningSummary
+    summary: LearningSummary,
+    summaryAvailable: Boolean
 ) {
 
     // Inisial dari dua kata pertama nama, misal "Ahmad Fauzi" -> "AF".
@@ -514,24 +529,11 @@ private fun ProfileHeader(
 
                 ProfileStat(
                     modifier = Modifier.weight(1f),
-                    value = summary.uniqueWords.toString(),
+                    value = if (summaryAvailable) summary.uniqueWords.toString() else "-",
                     label = "Kosa Kata"
                 )
 
-                Box(
-                    modifier = Modifier
-                        .width(1.dp)
-                        .height(40.dp)
-                        .background(
-                            Color.White.copy(alpha = 0.16f)
-                        )
-                )
 
-                ProfileStat(
-                    modifier = Modifier.weight(1f),
-                    value = summary.quizAnswered.toString(),
-                    label = "Soal Quiz"
-                )
             }
         }
     }

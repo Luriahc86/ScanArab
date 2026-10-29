@@ -30,7 +30,8 @@ data class LearningSummary(
     val week: List<DayCount>,
     val quizAnswered: Int,
     val quizAccuracy: Int,
-    val quizToday: Int
+    val quizToday: Int,
+    val scansToday: Int = 0
 ) {
     companion object {
         val Empty = LearningSummary(
@@ -53,7 +54,8 @@ data class ScanResult(
     val translation: String,
     // 0 - 100
     val confidencePercent: Int,
-    val savedToHistory: Boolean
+    val savedToHistory: Boolean,
+    val isMock: Boolean = false
 )
 
 // Target harian di kartu Home. Backend belum menyimpan target per user.
@@ -76,15 +78,17 @@ fun StatsDto.toSummary(quiz: QuizSummaryDto?, todayIso: String): LearningSummary
         week = week.days.map { DayCount(it.label, it.scans, it.date == todayIso) },
         quizAnswered = this.quiz.answered,
         quizAccuracy = this.quiz.accuracy,
-        quizToday = quiz?.today?.answered ?: 0
+        quizToday = quiz?.today?.answered ?: 0,
+        scansToday = week.days.firstOrNull { it.date == todayIso }?.scans ?: 0
     )
 
 fun RecognizeData.toScanResult() = ScanResult(
-    arabic = harakat,
+    arabic = harakat.ifBlank { wordRaw },
     transliteration = phonetic.orEmpty(),
     translation = translation.ifBlank { "Terjemahan belum tersedia" },
     confidencePercent = (confidence * 100).roundToInt().coerceIn(0, 100),
-    savedToHistory = scanId != null
+    savedToHistory = scanId != null,
+    isMock = ocrMode == "mock"
 )
 
 fun HistoryItemDto.toHistoryItem(imageUri: String? = null) = HistoryItem(

@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -89,33 +90,17 @@ fun HistoryScreen(
     items: List<HistoryItem> = emptyList(),
     isLoading: Boolean = false,
     errorMessage: String? = null,
-    onRetry: () -> Unit = {}
+    onRetry: () -> Unit = {},
+    hasMore: Boolean = false,
+    onLoadMore: () -> Unit = {},
+    onSearch: (String) -> Unit = {}
 ) {
 
     var searchQuery by remember {
         mutableStateOf("")
     }
 
-    val filteredHistory = remember(searchQuery, items) {
-        if (searchQuery.isBlank()) {
-            items
-        } else {
-            items.filter { item ->
-                item.arabicText.contains(
-                    searchQuery,
-                    ignoreCase = true
-                ) ||
-                        item.translation.contains(
-                            searchQuery,
-                            ignoreCase = true
-                        ) ||
-                        item.transliteration.contains(
-                            searchQuery,
-                            ignoreCase = true
-                        )
-            }
-        }
-    }
+    val filteredHistory = items
 
     // ========================================================
     // COLORS
@@ -186,7 +171,8 @@ fun HistoryScreen(
         HistorySearchBar(
             searchQuery = searchQuery,
             onSearchChange = {
-                searchQuery = it
+                searchQuery = it.take(100)
+                onSearch(searchQuery)
             },
             primaryTextColor = primaryTextColor,
             secondaryTextColor = secondaryTextColor,
@@ -235,6 +221,9 @@ fun HistoryScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
 
+                    if (hasMore) item(key = "load_more") {
+                        TextButton(onClick = onLoadMore, enabled = !isLoading, modifier = Modifier.fillMaxWidth()) { Text("Muat halaman berikutnya") }
+                    }
                     items(
                         items = filteredHistory,
                         key = { it.id }
@@ -266,7 +255,7 @@ fun HistoryScreen(
         SiARABBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding(),
+                ,
             selectedItem = "history",
             darkTheme = darkTheme,
             onHomeClick = onHomeClick,

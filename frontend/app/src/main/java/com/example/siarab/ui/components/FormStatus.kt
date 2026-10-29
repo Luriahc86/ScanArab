@@ -13,6 +13,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.material3.LocalContentColor
+import com.example.siarab.ui.theme.ScanArabTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,13 +44,13 @@ fun ErrorMessage(
 
     Text(
         text = message,
-        color = ErrorText,
+        color = ScanArabTheme.colors.coral,
         fontSize = 13.sp,
         fontWeight = FontWeight.Medium,
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(ErrorBackground)
+            .background(ScanArabTheme.colors.coralSoft)
             .padding(horizontal = 12.dp, vertical = 10.dp)
     )
 }
@@ -61,7 +63,7 @@ fun ButtonLoading(
     if (isLoading) {
         CircularProgressIndicator(
             modifier = Modifier.size(20.dp),
-            color = Color.White,
+            color = LocalContentColor.current,
             strokeWidth = 2.dp
         )
     } else {

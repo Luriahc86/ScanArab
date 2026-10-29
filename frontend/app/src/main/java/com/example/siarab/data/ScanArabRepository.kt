@@ -65,6 +65,15 @@ class ScanArabRepository(
     suspend fun forgotPassword(email: String): ApiResult<Unit> =
         apiCall { api.forgotPassword(ForgotPasswordBody(email.trim())) }.ignoreData()
 
+    suspend fun resetPassword(token: String, password: String): ApiResult<Unit> =
+        apiCall { api.resetPassword(ResetPasswordBody(token.trim(), password)) }.ignoreData()
+
+    suspend fun adminUsers(page: Int = 1, search: String? = null): ApiResult<PageDto<UserDto>> =
+        authed { apiCall { api.adminUsers(page, 20, search?.trim()?.ifBlank { null }) }.requireData() }
+
+    suspend fun deactivateUser(id: Int): ApiResult<UserDto> =
+        authed { apiCall { api.deactivateUser(id) }.requireData() }
+
     suspend fun refreshProfile(): ApiResult<StoredUser> =
         authed { apiCall { api.me() }.requireData() }.mapUser()
 
@@ -80,9 +89,11 @@ class ScanArabRepository(
     // Sesi lokal selalu dihapus walau server gagal dihubungi,
     // supaya user tidak tertahan di aplikasi.
     suspend fun logout(): ApiResult<Unit> {
-        val result = if (isLoggedIn) apiCall { api.logout(LogoutBody()) }.ignoreData() else ApiResult.Success(Unit)
-        storage.clear()
-        return result
+        try {
+            return if (isLoggedIn) apiCall { api.logout(LogoutBody()) }.ignoreData() else ApiResult.Success(Unit)
+        } finally {
+            storage.clear()
+        }
     }
 
     // ---------------------------------------------------------
@@ -94,12 +105,18 @@ class ScanArabRepository(
         fileName: String = "scan.jpg",
         mimeType: String = "image/jpeg"
     ): ApiResult<RecognizeData> {
+        if (imageBytes.size > 5 * 1024 * 1024) {
+            return ApiResult.Failure("IMAGE_TOO_LARGE", "Ukuran gambar maksimal 5 MB.")
+        }
         val part = MultipartBody.Part.createFormData(
             "image",
             fileName,
             imageBytes.toRequestBody(mimeType.toMediaTypeOrNull())
         )
-        return authed { apiCall { api.recognize(part) }.requireData() }
+        return when (val result = authed { apiCall { api.recognize(part) }.requireData() }) {
+            is ApiResult.Failure -> result
+            is ApiResult.Success -> ApiResult.Success(result.data.copy(ocrMode = result.meta?.get("ocr_mode") as? String))
+        }
     }
 
     // ---------------------------------------------------------
@@ -142,7 +159,8 @@ class ScanArabRepository(
     private suspend fun <T> authed(block: suspend () -> ApiResult<T>): ApiResult<T> {
         val result = block()
         if (result is ApiResult.Failure &&
-            (result.errorCode == ErrorCodes.TOKEN_INVALID || result.errorCode == ErrorCodes.AUTH_REQUIRED)
+            (result.errorCode == ErrorCodes.TOKEN_INVALID || result.errorCode == ErrorCodes.AUTH_REQUIRED ||
+                result.errorCode == "ACCOUNT_INACTIVE" || result.httpStatus == 401)
         ) {
             storage.clear()
             _sessionExpired.tryEmit(Unit)
@@ -154,8 +172,12 @@ class ScanArabRepository(
         is ApiResult.Failure -> this
         is ApiResult.Success -> {
             val user = data.user.toStored()
-            storage.save(data.accessToken, data.sessionId, user)
-            ApiResult.Success(user)
+            if (user.role !in listOf("admin", "user")) {
+                ApiResult.Failure("ROLE_UNSUPPORTED", "Peran akun tidak dikenali. Hubungi pengelola aplikasi.")
+            } else {
+                storage.save(data.accessToken, data.sessionId, user)
+                ApiResult.Success(user)
+            }
         }
     }
 
@@ -163,12 +185,17 @@ class ScanArabRepository(
         is ApiResult.Failure -> this
         is ApiResult.Success -> {
             val user = data.toStored()
-            storage.updateUser(user)
-            ApiResult.Success(user)
+            if (user.role !in listOf("admin", "user")) {
+                ApiResult.Failure("ROLE_UNSUPPORTED", "Peran akun tidak dikenali. Hubungi pengelola aplikasi.")
+            } else {
+                storage.updateUser(user)
+                ApiResult.Success(user)
+            }
         }
     }
 
-    private fun UserDto.toStored() = StoredUser(id, email, username, fullName)
+    private fun UserDto.toStored() = StoredUser(id, email, username, fullName,
+        role ?: if (isAdmin == true) "admin" else if (isAdmin == false) "user" else null)
 
     companion object {
         internal fun usernameFromEmail(email: String): String {
