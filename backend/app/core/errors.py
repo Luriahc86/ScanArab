@@ -56,6 +56,7 @@ ERROR_CATALOG: dict[str, tuple[int, str]] = {
     "ADMIN_REQUIRED": (403, "Halaman ini khusus admin."),
     "USER_NOT_FOUND": (404, "Akun tidak ditemukan."),
     "ADMIN_ACCOUNT_LOCKED": (403, "Akun admin tidak bisa diubah atau dinonaktifkan dari dashboard."),
+    "QUESTION_NOT_FOUND": (404, "Soal tidak ditemukan."),
 
     # Sesi perangkat
     "SESSION_NOT_FOUND": (404, "Session tidak ditemukan atau sudah kedaluwarsa."),
