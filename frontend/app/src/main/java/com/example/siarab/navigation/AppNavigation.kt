@@ -2,6 +2,9 @@ package com.example.siarab.navigation
 
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.material3.*
+import com.example.siarab.ui.components.ErrorMessage
+import kotlinx.coroutines.delay
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,6 +23,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 import com.example.siarab.data.ApiResult
@@ -34,7 +40,9 @@ import com.example.siarab.data.scanThumbnailUri
 import com.example.siarab.ui.auth.ForgotPasswordScreen
 import com.example.siarab.ui.auth.LoginScreen
 import com.example.siarab.ui.auth.RegisterScreen
-import com.example.siarab.ui.auth.ResetEmailSentScreen
+import com.example.siarab.ui.auth.ResetPasswordScreen
+import com.example.siarab.ui.auth.SessionCheckScreen
+import com.example.siarab.ui.admin.*
 
 import com.example.siarab.ui.components.rememberArabicSpeaker
 
@@ -105,23 +113,6 @@ private fun NavController.navigateClearingStack(route: String) {
 
 
 // =============================================================
-// MODE DEV: LEWATI LOGIN
-// =============================================================
-// TODO: kembalikan ke false sebelum rilis. Saat true, aplikasi
-// langsung masuk Home tanpa login dan tidak dilempar balik ke
-// Login saat server menolak token (fitur yang butuh backend
-// akan menampilkan error-nya saja).
-private const val DEV_SKIP_LOGIN = true
-
-private val DEV_GUEST_USER = StoredUser(
-    id = 0,
-    email = "guest@dev.local",
-    username = "guest",
-    fullName = "Guest (Dev)"
-)
-
-
-// =============================================================
 // APP NAVIGATION
 // =============================================================
 
@@ -131,9 +122,19 @@ fun AppNavigation(
     onDarkThemeChange: (Boolean) -> Unit
 ) {
 
-    val navController = rememberNavController()
     val context = LocalContext.current
     val repository = remember { ServiceLocator.repository }
+    var startupRoute by remember { mutableStateOf<String?>(null) }
+    if (startupRoute == null) {
+        SessionCheckScreen(repository) { user ->
+            startupRoute = if (user == null) "login" else if (user.isAdmin) "admin" else "home"
+        }
+        return
+    }
+    val navController = rememberNavController()
+    // Restaurasi Activity wajib melewati pemeriksaan sesi dan peran lagi.
+    LaunchedEffect(Unit) { navController.navigateClearingStack(startupRoute!!) }
+
 
     // Scope milik seluruh aplikasi: dipakai untuk pekerjaan yang harus
     // tetap selesai walau layarnya sudah ditutup (submit kuis, logout).
@@ -184,40 +185,32 @@ fun AppNavigation(
     }
 
     var summaryLoading by remember {
-        mutableStateOf(false)
+        mutableStateOf(true)
     }
 
     var summaryError by remember {
         mutableStateOf<String?>(null)
     }
 
-    suspend fun loadSummary() {
+    val summaryMutex = remember { Mutex() }
+    suspend fun loadSummary() = summaryMutex.withLock {
         summaryLoading = true
         summaryError = null
 
-        val quiz = repository.quizSummary()
-        val quizData = (quiz as? ApiResult.Success)?.data
-        if (quizData != null) {
-            recentQuizCorrect = quizData.recent.correct
-            recentQuizAnswered = quizData.recent.answered
-        }
-
-        when (val stats = repository.stats()) {
-            is ApiResult.Success -> summary = stats.data.toSummary(quizData, todayIso())
-            is ApiResult.Failure -> summaryError = stats.message
-        }
-
-        summaryLoading = false
+        try {
+            when (val stats = repository.stats()) {
+                is ApiResult.Success -> summary = stats.data.toSummary(null, todayIso(java.util.SimpleTimeZone(com.example.siarab.BuildConfig.STATS_UTC_OFFSET * 3600000, "Server")))
+                is ApiResult.Failure -> summaryError = stats.message
+            }
+        } finally { summaryLoading = false }
     }
 
     // Token ditolak server (kedaluwarsa / password diganti di HP lain).
     LaunchedEffect(Unit) {
         repository.sessionExpired.collect {
-            if (DEV_SKIP_LOGIN) {
-                toast("[DEV] Server menolak token, login dilewati.")
-                return@collect
-            }
             currentUser = null
+            summary = LearningSummary.Empty
+            scanResult = null
             toast("Sesi login sudah berakhir. Silakan login kembali.")
             navController.navigateClearingStack("login")
         }
@@ -235,39 +228,12 @@ fun AppNavigation(
 
     NavHost(
         navController = navController,
-        startDestination = "splash"
+        startDestination = startupRoute!!
     ) {
 
         // =====================================================
         // SPLASH (animasi logo + cek login tersimpan)
         // =====================================================
-
-        composable("splash") {
-
-            SplashScreen(
-                darkTheme = darkTheme,
-
-                onFinished = {
-                    if (DEV_SKIP_LOGIN && !repository.isLoggedIn) {
-                        currentUser = DEV_GUEST_USER
-                        navController.navigateClearingStack("home")
-                    } else if (repository.isLoggedIn) {
-                        navController.navigateClearingStack("home")
-
-                        // Perbarui profil di belakang layar. Kalau token sudah
-                        // tidak berlaku, sessionExpired mengarahkan ke Login.
-                        appScope.launch {
-                            val result = repository.refreshProfile()
-                            if (result is ApiResult.Success) {
-                                currentUser = result.data
-                            }
-                        }
-                    } else {
-                        navController.navigateClearingStack("login")
-                    }
-                }
-            )
-        }
 
         // =====================================================
         // LOGIN
@@ -286,14 +252,15 @@ fun AppNavigation(
                 errorMessage = error,
 
                 onLoginClick = { identifier, password ->
-                    scope.launch {
+                    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                        if (isLoading) return@launch
                         isLoading = true
                         error = null
 
                         when (val result = repository.login(identifier, password)) {
                             is ApiResult.Success -> {
                                 currentUser = result.data
-                                navController.navigateClearingStack("home")
+                                navController.navigateClearingStack(if (result.data.isAdmin) "admin" else "home")
                             }
 
                             is ApiResult.Failure -> error = result.message
@@ -335,14 +302,15 @@ fun AppNavigation(
                 },
 
                 onRegisterClick = { name, email, password ->
-                    scope.launch {
+                    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                        if (isLoading) return@launch
                         isLoading = true
                         error = null
 
                         when (val result = repository.register(name, email, password)) {
                             is ApiResult.Success -> {
                                 currentUser = result.data
-                                navController.navigateClearingStack("home")
+                                navController.navigateClearingStack(if (result.data.isAdmin) "admin" else "home")
                             }
 
                             is ApiResult.Failure -> error = result.message
@@ -388,7 +356,8 @@ fun AppNavigation(
                 },
 
                 onSendResetClick = { email ->
-                    scope.launch {
+                    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                        if (isLoading) return@launch
                         isLoading = true
                         error = null
 
@@ -428,28 +397,42 @@ fun AppNavigation(
 
             val scope = rememberCoroutineScope()
 
-            ResetEmailSentScreen(
-                darkTheme = darkTheme,
-
+            ResetPasswordScreen(
                 email = resetEmail,
-
-                onBackClick = {
-                    navController.popBackStack()
-                },
-
-                onResendClick = {
-                    scope.launch {
-                        when (val result = repository.forgotPassword(resetEmail)) {
-                            is ApiResult.Success -> toast("Instruksi reset dikirim ulang.")
-                            is ApiResult.Failure -> toast(result.message)
-                        }
-                    }
-                },
-
-                onLoginClick = {
+                repository = repository,
+                onBack = { navController.popBackStack() },
+                onSuccess = {
+                    toast("Kata sandi berhasil direset. Silakan login.")
                     navController.navigateClearingStack("login")
                 }
             )
+        }
+
+        composable("admin") {
+            var busy by remember { mutableStateOf(false) }
+            AdminHomeScreen(
+                name = currentUser?.displayName.orEmpty(), busy = busy,
+                onQuestions = { navController.navigate("admin_questions") },
+                onAccounts = { navController.navigate("admin_accounts") },
+                onLogout = {
+                    if (!busy) {
+                        busy = true
+                        appScope.launch {
+                            val result = repository.logout()
+                            if (result is ApiResult.Failure) toast("Sesi lokal dihapus. Logout server belum terkonfirmasi: ${result.message}")
+                            currentUser = null
+                            summary = LearningSummary.Empty
+                            navController.navigateClearingStack("login")
+                        }
+                    }
+                }
+            )
+        }
+        composable("admin_accounts") {
+            AdminAccountsScreen(repository, onBack = { navController.popBackStack() })
+        }
+        composable("admin_questions") {
+            AdminQuestionsScreen(onBack = { navController.popBackStack() })
         }
 
 
@@ -467,6 +450,9 @@ fun AppNavigation(
                 darkTheme = darkTheme,
                 userName = currentUser?.displayName.orEmpty(),
                 summary = summary,
+                isLoading = summaryLoading,
+                errorMessage = summaryError,
+                onRetry = { appScope.launch { loadSummary() } },
 
                 onScanClick = {
                     navController.navigateTab("scan")
@@ -681,6 +667,8 @@ fun AppNavigation(
             val result = scanResult
 
             ResultScreen(
+                darkTheme = darkTheme,
+                isMock = result?.isMock ?: false,
                 arabic = result?.arabic.orEmpty(),
                 transliteration = result?.transliteration.orEmpty(),
                 translation = result?.translation.orEmpty(),
@@ -728,12 +716,28 @@ fun AppNavigation(
 
         composable("quiz") {
 
-            LaunchedEffect(Unit) {
-                loadSummary()
+            var quizLoading by remember { mutableStateOf(true) }
+            var quizError by remember { mutableStateOf<String?>(null) }
+            var attempt by remember { mutableIntStateOf(0) }
+            LaunchedEffect(attempt) {
+                quizLoading = true
+                quizError = null
+                try {
+                    when (val result = repository.quizSummary()) {
+                        is ApiResult.Success -> {
+                            recentQuizCorrect = result.data.recent.correct
+                            recentQuizAnswered = result.data.recent.answered
+                        }
+                        is ApiResult.Failure -> quizError = result.message
+                    }
+                } finally { quizLoading = false }
             }
 
             QuizScreen(
                 darkTheme = darkTheme,
+                isLoading = quizLoading,
+                errorMessage = quizError,
+                onRetry = { attempt++ },
                 recentCorrect = recentQuizCorrect,
                 recentAnswered = recentQuizAnswered,
 
@@ -789,13 +793,10 @@ fun AppNavigation(
                         }
                     }
 
-                    if (body.isNotEmpty()) {
-                        appScope.launch {
-                            val result = repository.submitQuiz(body)
-                            if (result is ApiResult.Failure) {
-                                toast("Hasil kuis gagal disimpan: ${result.message}")
-                            }
-                        }
+                    if (body.size != answers.size || body.isEmpty()) {
+                        ApiResult.Failure("INVALID_ANSWERS", "Data soal tidak lengkap. Hasil belum disimpan.")
+                    } else {
+                        repository.submitQuiz(body)
                     }
                 },
 
@@ -829,7 +830,7 @@ fun AppNavigation(
         // =====================================================
         // MATCHING KATA GAMBAR
         // =====================================================
-        // Masih memakai bank soal lokal: kamus backend belum punya gambar per kata.
+        // API belum menyediakan pasangan ID gambar; tampilkan status ketersediaan.
 
         composable("matching_kata_gambar") {
 
@@ -870,32 +871,37 @@ fun AppNavigation(
         composable("history") {
 
             var attempt by remember { mutableIntStateOf(0) }
+            var page by remember { mutableIntStateOf(1) }
+            var totalPages by remember { mutableIntStateOf(1) }
+            var search by remember { mutableStateOf("") }
             var items by remember { mutableStateOf<List<HistoryItem>>(emptyList()) }
             var isLoading by remember { mutableStateOf(true) }
             var error by remember { mutableStateOf<String?>(null) }
 
-            LaunchedEffect(attempt) {
+            LaunchedEffect(attempt, page, search) {
                 isLoading = true
                 error = null
-
-                when (val result = repository.history(page = 1, limit = 100)) {
-                    is ApiResult.Success -> {
-                        items = withContext(Dispatchers.IO) {
-                            result.data.items.map { dto ->
-                                dto.toHistoryItem(scanThumbnailUri(context, dto.id))
+                try {
+                    if (search.isNotBlank()) delay(300)
+                    when (val result = repository.history(page = page, limit = 20, search = search)) {
+                        is ApiResult.Success -> {
+                            val loaded = withContext(Dispatchers.IO) {
+                                result.data.items.map { dto -> dto.toHistoryItem(scanThumbnailUri(context, dto.id)) }
                             }
+                            items = if (page == 1) loaded else (items + loaded).distinctBy { it.id }
+                            totalPages = result.data.pagination.totalPages
                         }
+                        is ApiResult.Failure -> error = result.message
                     }
-
-                    is ApiResult.Failure -> error = result.message
-                }
-
-                isLoading = false
+                } finally { isLoading = false }
             }
 
             HistoryScreen(
                 darkTheme = darkTheme,
                 items = items,
+                hasMore = page < totalPages,
+                onLoadMore = { if (!isLoading) { isLoading = true; page++ } },
+                onSearch = { search = it; page = 1 },
                 isLoading = isLoading,
                 errorMessage = error,
 
@@ -909,9 +915,7 @@ fun AppNavigation(
 
                 onHistoryItemClick = { item ->
 
-                    selectedHistory = item
-
-                    navController.navigate("history_detail")
+                    navController.navigate("history_detail/${item.id}")
                 },
 
                 onHomeClick = {
@@ -941,46 +945,75 @@ fun AppNavigation(
         // HISTORY DETAIL
         // =====================================================
 
-        composable("history_detail") {
-
-            val item = selectedHistory
-
-            HistoryDetailScreen(
-                darkTheme = darkTheme,
-
-                arabic = item?.arabicText ?: "",
-                transliteration = item?.transliteration ?: "",
-                translation = item?.translation ?: "",
-                date = item?.date ?: "",
-
-                onBackClick = {
-                    navController.popBackStack()
-                },
-
-                onListenClick = {
-                    speaker.speak(item?.arabicText.orEmpty())
-                },
-
-                onHomeClick = {
-                    navController.navigateTab("home")
-                },
-
-                onHistoryClick = {
-                    navController.navigateTab("history")
-                },
-
-                onTakePhotoClick = {
-                    navController.navigateTab("scan")
-                },
-
-                onQuizClick = {
-                    navController.navigateTab("quiz")
-                },
-
-                onProfileClick = {
-                    navController.navigateTab("profile")
+        composable("history_detail/{id}") { entry ->
+            val id = entry.arguments?.getString("id")?.toIntOrNull()
+            var item by remember(id) { mutableStateOf<HistoryItem?>(null) }
+            var attempt by remember { mutableIntStateOf(0) }
+            var loading by remember { mutableStateOf(true) }
+            var deleting by remember { mutableStateOf(false) }
+            var confirm by remember { mutableStateOf(false) }
+            var error by remember { mutableStateOf<String?>(null) }
+            val scope = rememberCoroutineScope()
+            LaunchedEffect(id, attempt) {
+                loading = true
+                error = null
+                try {
+                    if (id == null) error = "Riwayat tidak ditemukan."
+                    else when (val result = repository.historyDetail(id)) {
+                        is ApiResult.Success -> item = result.data.toHistoryItem()
+                        is ApiResult.Failure -> error = result.message
+                    }
+                } finally { loading = false }
+            }
+            if (loading || item == null) {
+                AdminPage("Detail Riwayat", onBack = { navController.popBackStack() }) {
+                    if (loading) CircularProgressIndicator()
+                    ErrorMessage(error)
+                    if (!loading) TextButton(onClick = { attempt++ }) { Text("Coba lagi") }
                 }
-            )
+            } else {
+                HistoryDetailScreen(
+                    darkTheme = darkTheme,
+                    arabic = item!!.arabicText,
+                    transliteration = item!!.transliteration,
+                    translation = item!!.translation,
+                    date = item!!.date,
+                    deleting = deleting,
+                    errorMessage = error,
+                    onDelete = { if (!deleting) confirm = true },
+                    onBackClick = { if (!deleting) navController.popBackStack() },
+                    onListenClick = { speaker.speak(item!!.arabicText) },
+                    onHomeClick = { navController.navigateTab("home") },
+                    onHistoryClick = { navController.navigateTab("history") },
+                    onTakePhotoClick = { navController.navigateTab("scan") },
+                    onQuizClick = { navController.navigateTab("quiz") },
+                    onProfileClick = { navController.navigateTab("profile") }
+                )
+            }
+            if (confirm) AlertDialog(
+                onDismissRequest = { if (!deleting) confirm = false },
+                title = { Text("Hapus riwayat ini?") },
+                text = { Text("Riwayat yang dihapus tidak dapat dikembalikan.") },
+                confirmButton = {
+                    TextButton(enabled = !deleting, onClick = {
+                        if (!deleting && id != null) {
+                            deleting = true
+                            error = null
+                            scope.launch {
+                                try {
+                                    when (val result = repository.deleteHistory(id)) {
+                                        is ApiResult.Success -> {
+                                            toast("Riwayat berhasil dihapus.")
+                                            navController.navigateTab("history")
+                                        }
+                                        is ApiResult.Failure -> error = result.message
+                                    }
+                                    confirm = false
+                                } finally { deleting = false }
+                            }
+                        }
+                    }) { Text(if (deleting) "Menghapus..." else "Hapus") }
+                }, dismissButton = { TextButton(enabled = !deleting, onClick = { confirm = false }) { Text("Batal") } })
         }
 
 
@@ -992,7 +1025,17 @@ fun AppNavigation(
 
             var isLoggingOut by remember { mutableStateOf(false) }
 
-            LaunchedEffect(Unit) {
+            var profileError by remember { mutableStateOf<String?>(null) }
+            var profileAttempt by remember { mutableIntStateOf(0) }
+            LaunchedEffect(profileAttempt) {
+                profileError = null
+                when (val result = repository.refreshProfile()) {
+                    is ApiResult.Success -> {
+                        currentUser = result.data
+                        if (result.data.isAdmin) navController.navigateClearingStack("admin")
+                    }
+                    is ApiResult.Failure -> profileError = result.message
+                }
                 loadSummary()
             }
 
@@ -1007,6 +1050,9 @@ fun AppNavigation(
                 email = currentUser?.email.orEmpty(),
                 summary = summary,
                 isLoggingOut = isLoggingOut,
+                summaryLoading = summaryLoading,
+                summaryError = profileError ?: summaryError,
+                onRetry = { profileAttempt++ },
 
                 onHomeClick = {
                     navController.navigateTab("home")
@@ -1053,11 +1099,13 @@ fun AppNavigation(
                 // =================================================
 
                 onLogoutClick = {
-                    appScope.launch {
+                    appScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                        if (isLoggingOut) return@launch
                         isLoggingOut = true
 
                         // Sesi lokal tetap dihapus walau server gagal dihubungi.
-                        repository.logout()
+                        val result = repository.logout()
+                        if (result is ApiResult.Failure) toast("Sesi lokal dihapus. Logout server belum terkonfirmasi: ${result.message}")
 
                         currentUser = null
                         summary = LearningSummary.Empty
@@ -1092,7 +1140,8 @@ fun AppNavigation(
                 },
 
                 onSaveClick = { name, _ ->
-                    scope.launch {
+                    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                        if (isLoading) return@launch
                         isLoading = true
                         error = null
 
@@ -1108,10 +1157,6 @@ fun AppNavigation(
 
                         isLoading = false
                     }
-                },
-
-                onChangePhotoClick = {
-                    toast("Foto profil belum didukung server.")
                 },
 
                 onHomeClick = {
@@ -1158,7 +1203,8 @@ fun AppNavigation(
                 },
 
                 onSaveClick = { oldPassword, newPassword, _ ->
-                    scope.launch {
+                    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                        if (isLoading) return@launch
                         isLoading = true
                         error = null
 

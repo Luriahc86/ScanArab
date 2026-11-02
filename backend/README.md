@@ -48,6 +48,7 @@ grep -rn "\[FE\]" app      # ganti FE dengan ML atau NEXT
 | `GET /history`, `GET/DELETE /history/{id}` | Riwayat scan | ✅ |
 | `GET /vocabulary`, `GET /vocabulary/{id}` | Kamus kosakata | ✅ |
 | `GET /quiz/vocab`, `POST /quiz/submit`, `GET /quiz/summary` | Kuis pilihan ganda | ✅ |
+| `GET /admin/questions`, `GET /admin/questions/{id}`, `POST /admin/questions`, `PATCH /admin/questions/{id}`, `DELETE /admin/questions/{id}` | Daftar, detail, tambah, ubah, dan hapus bank soal (admin) | ✅ |
 | `GET /stats/me` | Statistik belajar mingguan | ✅ |
 | Bookmark | Menunggu keputusan FE | ⏳ lihat `endpoints/bookmark.py` |
 

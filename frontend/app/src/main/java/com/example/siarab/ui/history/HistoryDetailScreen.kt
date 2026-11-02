@@ -18,6 +18,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.example.siarab.ui.components.ErrorMessage
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,6 +71,9 @@ fun HistoryDetailScreen(
 
     onBackClick: () -> Unit = {},
     onListenClick: () -> Unit = {},
+    onDelete: () -> Unit = {},
+    deleting: Boolean = false,
+    errorMessage: String? = null,
 
     onHomeClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
@@ -126,6 +133,7 @@ fun HistoryDetailScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .verticalScroll(rememberScrollState())
                 .padding(
                     start = 16.dp,
                     end = 16.dp,
@@ -193,6 +201,10 @@ fun HistoryDetailScreen(
                 textSecondary = textSecondary,
                 dividerColor = dividerColor
             )
+            ErrorMessage(errorMessage)
+            OutlinedButton(onClick = onDelete, enabled = !deleting, modifier = Modifier.fillMaxWidth()) {
+                Text(if (deleting) "Menghapus..." else "Hapus riwayat")
+            }
         }
 
         // =====================================================
@@ -202,7 +214,7 @@ fun HistoryDetailScreen(
         SiARABBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding(),
+                ,
 
             selectedItem = "history",
             darkTheme = darkTheme,

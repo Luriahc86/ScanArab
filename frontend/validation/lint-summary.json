@@ -1,0 +1,17 @@
+{
+  "Error": 0,
+  "Warning": 47,
+  "Information": 0,
+  "categories": [
+    "AndroidGradlePluginVersion",
+    "ComposableNaming",
+    "ConfigurationScreenWidthHeight",
+    "ExifInterface",
+    "GradleDependency",
+    "NewerVersionAvailable",
+    "RedundantLabel",
+    "UnusedResources",
+    "UseKtx",
+    "UseTomlInstead"
+  ]
+}

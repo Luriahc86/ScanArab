@@ -80,7 +80,6 @@ fun SiARABBottomBar(
                 .align(Alignment.BottomCenter)
                 .clip(barShape)
                 .background(colors.surface)
-                .border(1.dp, colors.border, barShape)
                 .padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically

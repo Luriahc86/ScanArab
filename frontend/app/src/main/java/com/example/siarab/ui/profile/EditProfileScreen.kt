@@ -1,5 +1,7 @@
 package com.example.siarab.ui.profile
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -79,7 +81,6 @@ fun EditProfileScreen(
     initialEmail: String = "",
     isLoading: Boolean = false,
     errorMessage: String? = null,
-    onChangePhotoClick: () -> Unit = {},
 
     onHomeClick: () -> Unit,
     onHistoryClick: () -> Unit,
@@ -207,6 +208,7 @@ fun EditProfileScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp),
 
             horizontalAlignment = Alignment.CenterHorizontally
@@ -245,48 +247,8 @@ fun EditProfileScreen(
                     )
                 }
 
-                Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .align(Alignment.BottomEnd)
-                        .clip(
-                            RoundedCornerShape(7.dp)
-                        )
-                        .background(Color(0xFFFFD23F))
-                        .clickable {
-                            onChangePhotoClick()
-                        },
-
-                    contentAlignment = Alignment.Center
-                ) {
-
-                    Icon(
-                        imageVector = Icons.Rounded.CameraAlt,
-                        contentDescription = "Ganti foto",
-                        tint = Color.White,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
             }
-
-            Spacer(
-                modifier = Modifier.height(2.dp)
-            )
-
-            Text(
-                text = "Ganti Foto Profil",
-                color = Green,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-
-                modifier = Modifier.clickable {
-                    onChangePhotoClick()
-                }
-            )
-
-            Spacer(
-                modifier = Modifier.height(18.dp)
-            )
+            Spacer(modifier = Modifier.height(18.dp))
 
             // =================================================
             // FORM CARD
@@ -450,7 +412,7 @@ fun EditProfileScreen(
                     )
                 },
 
-                enabled = !isLoading && name.isNotBlank(),
+                enabled = !isLoading && name.isNotBlank() && name.trim().length <= 100,
 
                 modifier = Modifier
                     .fillMaxWidth()

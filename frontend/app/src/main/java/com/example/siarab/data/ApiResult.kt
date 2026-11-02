@@ -4,6 +4,7 @@ import com.google.gson.Gson
 import retrofit2.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
+import kotlinx.coroutines.CancellationException
 
 // =============================================================
 // HASIL PANGGILAN API
@@ -13,7 +14,7 @@ import java.net.SocketTimeoutException
 
 sealed interface ApiResult<out T> {
 
-    data class Success<T>(val data: T) : ApiResult<T>
+    data class Success<T>(val data: T, val meta: Map<String, Any?>? = null) : ApiResult<T>
 
     data class Failure(
         // error_code dari backend (misal TOKEN_INVALID), atau
@@ -51,6 +52,8 @@ private val gson = Gson()
 internal suspend fun <T> apiCall(call: suspend () -> Response<ApiEnvelope<T>>): ApiResult<T?> {
     val response = try {
         call()
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: SocketTimeoutException) {
         return ApiResult.Failure(
             ErrorCodes.TIMEOUT,
@@ -69,7 +72,11 @@ internal suspend fun <T> apiCall(call: suspend () -> Response<ApiEnvelope<T>>): 
     }
 
     if (response.isSuccessful) {
-        return ApiResult.Success(response.body()?.data)
+        val body = response.body()
+        if (body == null || body.status != "success") {
+            return ApiResult.Failure(ErrorCodes.UNKNOWN, body?.message ?: "Respons server tidak lengkap. Coba lagi.")
+        }
+        return ApiResult.Success(body.data, body.meta)
     }
 
     return parseError(response.code(), response.errorBody()?.string())
@@ -95,7 +102,7 @@ internal fun parseError(httpStatus: Int, rawBody: String?): ApiResult.Failure {
 // Untuk endpoint yang data-nya wajib ada (misal login), data null dianggap error.
 internal fun <T> ApiResult<T?>.requireData(): ApiResult<T> = when (this) {
     is ApiResult.Failure -> this
-    is ApiResult.Success -> data?.let { ApiResult.Success(it) }
+    is ApiResult.Success -> data?.let { ApiResult.Success(it, meta) }
         ?: ApiResult.Failure(ErrorCodes.UNKNOWN, "Respons server tidak lengkap. Coba lagi.")
 }
 
