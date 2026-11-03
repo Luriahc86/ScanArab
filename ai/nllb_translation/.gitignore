@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.pytest-tmp-*/
+*.py[cod]
+logs/
+*.log
+models/*
+!models/.gitkeep
+benchmarks/results/
+evaluation/results/*
+!evaluation/results/.gitkeep
