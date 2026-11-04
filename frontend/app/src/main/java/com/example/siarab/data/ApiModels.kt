@@ -65,12 +65,19 @@ data class ForgotPasswordBody(
     val email: String
 )
 
+data class ResetPasswordBody(
+    val token: String,
+    @SerializedName("new_password") val newPassword: String
+)
+
 data class UserDto(
     val id: Int,
     val email: String,
     val username: String,
     @SerializedName("full_name") val fullName: String? = null,
     @SerializedName("is_active") val isActive: Boolean = true,
+    val role: String? = null,
+    @SerializedName("is_admin") val isAdmin: Boolean? = null,
     @SerializedName("created_at") val createdAt: String? = null
 )
 
@@ -92,7 +99,8 @@ data class RecognizeData(
     @SerializedName("phonetic_transliteration") val phonetic: String? = null,
     @SerializedName("confidence_score") val confidence: Double = 0.0,
     @SerializedName("source_cached") val sourceCached: Boolean = false,
-    @SerializedName("scan_id") val scanId: Int? = null
+    @SerializedName("scan_id") val scanId: Int? = null,
+    val ocrMode: String? = null
 )
 
 // ---------------- VOCAB & HISTORY ----------------

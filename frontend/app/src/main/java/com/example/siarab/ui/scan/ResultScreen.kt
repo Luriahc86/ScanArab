@@ -1,5 +1,8 @@
 package com.example.siarab.ui.scan
 
+import com.example.siarab.ui.theme.ScanArabTheme
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +54,8 @@ private val White = Color.White
 
 @Composable
 fun ResultScreen(
+    darkTheme: Boolean = false,
+    isMock: Boolean = false,
     arabic: String = "",
     transliteration: String = "",
     translation: String = "",
@@ -68,6 +73,11 @@ fun ResultScreen(
     onQuizClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
+    val colors = ScanArabTheme.colors
+    val Background = colors.background
+    val TextDark = colors.textPrimary
+    val TextMuted = colors.textSecondary
+    val Gold = colors.textPrimary
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -165,10 +175,12 @@ fun ResultScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
         ) {
 
             Spacer(modifier = Modifier.height(14.dp))
+            if (isMock) Text("Hasil contoh (OCR mock). Ini bukan hasil pengenalan OCR asli.", color = colors.coral, modifier = Modifier.padding(bottom = 12.dp))
 
             // -------------------------
             // CONFIDENCE CARD
@@ -177,7 +189,7 @@ fun ResultScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(15.dp))
-                    .background(White)
+                    .background(colors.surface)
                     .padding(
                         horizontal = 14.dp,
                         vertical = 12.dp
@@ -247,7 +259,7 @@ fun ResultScreen(
                     .fillMaxWidth()
                     .height(43.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(White)
+                    .background(colors.surface)
                     .clickable {
                         onListenClick()
                     }
@@ -359,6 +371,7 @@ fun ResultScreen(
         // BOTTOM NAVIGATION
         // =========================================================
         SiARABBottomBar(
+            darkTheme = darkTheme,
             selectedItem = "",
             onHomeClick = onHomeClick,
             onHistoryClick = onHistoryClick,
@@ -371,5 +384,5 @@ fun ResultScreen(
 
 @Composable
 private fun SiarabSaveBackground(): Color {
-    return SoftGold
+    return ScanArabTheme.colors.surfaceVariant
 }

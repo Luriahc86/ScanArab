@@ -41,6 +41,20 @@ interface ScanArabApi {
     @POST("auth/forgot-password")
     suspend fun forgotPassword(@Body body: ForgotPasswordBody): Response<ApiEnvelope<Any>>
 
+    @POST("auth/reset-password")
+    suspend fun resetPassword(@Body body: ResetPasswordBody): Response<ApiEnvelope<Any>>
+
+    @GET("admin/users")
+    suspend fun adminUsers(
+        @Query("page") page: Int,
+        @Query("limit") limit: Int,
+        @Query("search") search: String? = null
+    ): Response<ApiEnvelope<PageDto<UserDto>>>
+
+    // Kontrak DELETE saat ini menonaktifkan akun, bukan menghapus permanen.
+    @DELETE("admin/users/{user_id}")
+    suspend fun deactivateUser(@Path("user_id") id: Int): Response<ApiEnvelope<UserDto>>
+
     @Multipart
     @POST("recognize")
     suspend fun recognize(@Part image: MultipartBody.Part): Response<ApiEnvelope<RecognizeData>>

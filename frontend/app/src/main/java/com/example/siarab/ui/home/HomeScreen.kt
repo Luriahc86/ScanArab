@@ -43,7 +43,9 @@ import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.BrandConfetti
 import com.example.siarab.ui.components.ScanArabMark
 import com.example.siarab.ui.components.SiARABBottomBar
-import com.example.siarab.ui.model.DailyQuizTarget
+import com.example.siarab.ui.components.ErrorMessage
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
 import com.example.siarab.ui.model.DayCount
 import com.example.siarab.ui.model.LearningSummary
 import com.example.siarab.ui.model.chartMax
@@ -61,6 +63,9 @@ fun HomeScreen(
     userName: String = "",
     // Data dari GET /stats/me + /quiz/summary; dimuat oleh AppNavigation.
     summary: LearningSummary = LearningSummary.Empty,
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    onRetry: () -> Unit = {},
     onScanClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
     onQuizClick: () -> Unit = {},
@@ -195,10 +200,10 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            LearningSummaryCard(
-                summary = summary,
-                colors = colors
-            )
+            if (isLoading) CircularProgressIndicator()
+            ErrorMessage(errorMessage)
+            if (errorMessage != null) TextButton(onClick = onRetry, enabled = !isLoading) { Text("Coba lagi") }
+            if (!isLoading && errorMessage == null) LearningSummaryCard(summary, colors)
         }
 
         // =====================================================
@@ -298,11 +303,7 @@ private fun ScanHeroCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
             .background(SkyBlue)
-            .clickable(
-                role = Role.Button,
-                onClickLabel = "Buka kamera scan",
-                onClick = onScanClick
-            )
+
     ) {
 
         BrandConfetti(
@@ -343,6 +344,7 @@ private fun ScanHeroCard(
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(SunnyYellow)
+                        .clickable(role = Role.Button, onClick = onScanClick)
                         .padding(
                             start = 14.dp,
                             end = 16.dp,
@@ -456,8 +458,6 @@ private fun LearningSummaryCard(
     colors: ScanArabColors
 ) {
 
-    val quizToday = summary.quizToday
-    val remaining = (DailyQuizTarget - quizToday).coerceAtLeast(0)
 
     Column(
         modifier = Modifier
@@ -482,14 +482,7 @@ private fun LearningSummaryCard(
                 colors = colors
             )
 
-            SummaryItem(
-                modifier = Modifier.weight(1f),
-                value = summary.quizAnswered.toString(),
-                label = "Soal quiz dijawab",
-                accent = colors.coral,
-                background = colors.coralSoft,
-                colors = colors
-            )
+
         }
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -504,7 +497,7 @@ private fun LearningSummaryCard(
         ) {
 
             Text(
-                text = "Target quiz hari ini",
+                text = "Scan hari ini",
                 color = colors.textPrimary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
@@ -512,7 +505,7 @@ private fun LearningSummaryCard(
             )
 
             Text(
-                text = "$quizToday / $DailyQuizTarget",
+                text = summary.scansToday.toString(),
                 color = colors.primary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold
@@ -520,30 +513,6 @@ private fun LearningSummaryCard(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-
-        LinearProgressIndicator(
-            progress = { (quizToday.toFloat() / DailyQuizTarget).coerceIn(0f, 1f) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(10.dp),
-            color = colors.primary,
-            trackColor = colors.primarySoft,
-            strokeCap = StrokeCap.Round,
-            gapSize = 0.dp,
-            drawStopIndicator = {}
-        )
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        Text(
-            text = if (remaining == 0) {
-                "Target hari ini tercapai!"
-            } else {
-                "$remaining soal lagi untuk mencapai target"
-            },
-            color = colors.textSecondary,
-            fontSize = 12.sp
-        )
 
         Spacer(modifier = Modifier.height(20.dp))
 

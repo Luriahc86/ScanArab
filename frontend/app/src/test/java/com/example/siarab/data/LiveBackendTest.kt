@@ -32,6 +32,8 @@ class LiveBackendTest {
     fun fullUserJourney(): Unit = runBlocking {
         assumeTrue("SCANARAB_TEST_API_URL tidak diisi", baseUrl.isNotBlank())
 
+        assumeTrue("Pengujian mutasi memerlukan akun/data uji yang diizinkan", System.getProperty("scanarab.allowMutationTests") == "true")
+
         val storage = InMemorySessionStorage()
         val repo = newRepository(storage)
         val email = "live${UUID.randomUUID().toString().take(8)}@example.com"

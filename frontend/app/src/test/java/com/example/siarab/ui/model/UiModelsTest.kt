@@ -64,6 +64,7 @@ class UiModelsTest {
         assertEquals(4, summary.uniqueWords)
         assertEquals(70, summary.quizAccuracy)
         assertEquals(4, summary.quizToday)
+        assertEquals(2, summary.scansToday)
         assertFalse(summary.week[0].isToday)
         assertTrue(summary.week[1].isToday)
     }

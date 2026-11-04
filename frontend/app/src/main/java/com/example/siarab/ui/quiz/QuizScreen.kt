@@ -1,5 +1,7 @@
 package com.example.siarab.ui.quiz
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +20,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
+import com.example.siarab.ui.components.ErrorMessage
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -78,6 +83,9 @@ fun QuizScreen(
     onMatchingClick: () -> Unit = {},
 
     // Dari GET /quiz/summary: 10 jawaban terakhir.
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    onRetry: () -> Unit = {},
     recentCorrect: Int = 0,
     recentAnswered: Int = 0
 ) {
@@ -172,6 +180,7 @@ fun QuizScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .verticalScroll(rememberScrollState())
                 .padding(
                     horizontal = 18.dp,
                     vertical = 18.dp
@@ -187,8 +196,8 @@ fun QuizScreen(
                 iconBackground = softGreen,
                 iconTint = QuizGreen,
                 title = "Pilihan Ganda",
-                description = "Uji pemahaman arti kosa kata dari 10\nsoal",
-                firstInfo = "10 Soal",
+                description = "Uji pemahaman arti kosa kata dari hingga 10\nsoal",
+                firstInfo = "Hingga 10 Soal",
                 secondInfo = "~5 menit",
                 firstInfoBackground = softGreen,
                 secondInfoBackground = softYellow,
@@ -213,9 +222,9 @@ fun QuizScreen(
                 icon = Icons.Rounded.GridView,
                 iconBackground = softYellow,
                 iconTint = MatchingYellow,
-                title = "Matching Kata",
+                title = "Matching Gambar",
                 description = "Cocokkan kata Arab dengan gambar\nyang tepat",
-                firstInfo = "4 Pasang",
+                firstInfo = "Belum tersedia",
                 secondInfo = "~3 menit",
                 firstInfoBackground = softYellow,
                 secondInfoBackground = softGreen,
@@ -237,7 +246,7 @@ fun QuizScreen(
             // -------------------------------------------------
 
             Text(
-                text = "Performa Terakhir",
+                text = "10 Jawaban Terakhir",
                 color = textPrimary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -247,7 +256,10 @@ fun QuizScreen(
                 )
             )
 
-            PerformanceCard(
+            if (isLoading) CircularProgressIndicator()
+            ErrorMessage(errorMessage)
+            if (errorMessage != null) TextButton(onClick = onRetry, enabled = !isLoading) { Text("Coba lagi") }
+            if (!isLoading && errorMessage == null) PerformanceCard(
                 recentCorrect = recentCorrect,
                 recentAnswered = recentAnswered,
                 surfaceColor = surfaceColor,

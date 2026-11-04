@@ -142,8 +142,8 @@ fun ChangePasswordScreen(
     // =========================================================
 
     val passwordValid =
-        oldPassword.isNotBlank() &&
-                newPassword.length >= 8 &&
+        oldPassword.isNotBlank() && oldPassword.length <= 72 &&
+                newPassword.length in 8..72 &&
                 confirmPassword == newPassword
 
     // =========================================================

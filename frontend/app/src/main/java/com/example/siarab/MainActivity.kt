@@ -1,9 +1,12 @@
 package com.example.siarab
 
 import android.os.Bundle
+import android.os.Build
+import android.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.imePadding
@@ -44,11 +47,18 @@ class MainActivity : ComponentActivity() {
         // SYSTEM BARS
         // =====================================================
 
-        // System bar tetap dikelola Android.
+        // Edge-to-edge; root mengonsumsi inset tepat sekali.
         WindowCompat.setDecorFitsSystemWindows(
             window,
-            true
+            false
         )
+
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) window.navigationBarDividerColor = Color.TRANSPARENT
 
         setContent {
 
@@ -56,8 +66,10 @@ class MainActivity : ComponentActivity() {
             // GLOBAL THEME STATE
             // =================================================
 
+            val systemDark = isSystemInDarkTheme()
+            val preferences = getSharedPreferences("scanarab_preferences", MODE_PRIVATE)
             var darkTheme by rememberSaveable {
-                mutableStateOf(false)
+                mutableStateOf(preferences.getBoolean("dark_theme", systemDark))
             }
 
             // =================================================
@@ -100,7 +112,7 @@ class MainActivity : ComponentActivity() {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(ScanArabTheme.colors.background)
+                        .background(ScanArabTheme.colors.surface)
                         .statusBarsPadding()
                         .navigationBarsPadding()
                         .imePadding(),
@@ -120,6 +132,7 @@ class MainActivity : ComponentActivity() {
 
                             onDarkThemeChange = { isDark ->
                                 darkTheme = isDark
+                                preferences.edit().putBoolean("dark_theme", isDark).apply()
                             }
                         )
                     }

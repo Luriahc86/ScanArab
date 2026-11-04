@@ -45,7 +45,13 @@ Build debug mengizinkan HTTP biasa; build release hanya HTTPS.
 # Unit test (tidak butuh server)
 ./gradlew testDebugUnitTest
 
-# Ditambah test integrasi ke backend sungguhan (backend harus jalan, RATE_LIMIT_ENABLED=false)
+# Ditambah pemeriksaan GET baca-saja pada backend sungguhan yang sudah tersedia
 ./gradlew testDebugUnitTest -PSCANARAB_TEST_API_URL=http://localhost:8000/api/v1/
 ```
+
+Tes perjalanan pengguna yang menambah/mengubah/menghapus data tidak berjalan hanya dengan URL tersebut.
+Tes itu memerlukan `-PSCANARAB_ALLOW_MUTATION_TESTS=true` dan hanya boleh dijalankan pada environment/data uji yang diizinkan. Tidak perlu mengubah aturan autentikasi atau rate limit server untuk pemeriksaan baca-saja.
+
+Lihat [FRONTEND_INTEGRATION.md](FRONTEND_INTEGRATION.md) untuk pemetaan API, konfigurasi frontend,
+keterbatasan bank soal/matching/email, serta hasil validasi. Laporan membedakan pengujian kontrak dari request ke backend nyata.
 

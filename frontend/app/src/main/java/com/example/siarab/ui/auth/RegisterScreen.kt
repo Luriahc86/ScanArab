@@ -541,8 +541,9 @@ fun RegisterScreen(
 
             // Cek ringan di HP dulu; aturan lengkap tetap divalidasi backend.
             val localError = when {
-                password.isNotEmpty() && password.length < 8 ->
-                    "Kata sandi minimal 8 karakter."
+                password.isNotEmpty() && password.length !in 8..72 ->
+                    "Kata sandi harus 8–72 karakter."
+                name.trim().length > 100 -> "Nama maksimal 100 karakter."
                 confirmPassword.isNotEmpty() && confirmPassword != password ->
                     "Konfirmasi kata sandi belum sama."
                 else -> null

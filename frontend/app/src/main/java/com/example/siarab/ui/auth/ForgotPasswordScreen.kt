@@ -221,7 +221,7 @@ fun ForgotPasswordScreen(
                     )
 
                     Text(
-                        text = "Kami akan kirimkan link reset",
+                        text = "Minta kode reset melalui email",
                         color = Color.White.copy(alpha = 0.85f),
                         fontSize = 13.sp
                     )
@@ -291,7 +291,7 @@ fun ForgotPasswordScreen(
                     Text(
                         text =
                             "Masukkan email yang terdaftar dan kami akan\n" +
-                                    "mengirimkan tautan untuk mengatur ulang kata sandi\n" +
+                                    "meminta kode untuk mengatur ulang kata sandi\n" +
                                     "kamu.",
 
                         color = secondaryTextColor,
@@ -403,7 +403,7 @@ fun ForgotPasswordScreen(
 
                 ButtonLoading(
                     isLoading = isLoading,
-                    text = "Kirim Link Reset"
+                    text = "Minta Kode Reset"
                 )
             }
 

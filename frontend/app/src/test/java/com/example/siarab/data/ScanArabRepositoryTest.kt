@@ -46,7 +46,7 @@ class ScanArabRepositoryTest {
           "access_token":"tok-123","token_type":"bearer","expires_in":604800,
           "session_id":"0b6f8a52-1111-2222-3333-444455556666",
           "user":{"id":7,"email":"budi@example.com","username":"budi","full_name":"Budi Santoso",
-                  "is_active":true,"created_at":"2026-10-14T01:00:00"}},
+                  "is_active":true,"role":"user","created_at":"2026-10-14T01:00:00"}},
          "meta":{"timestamp":"2026-10-14T01:00:00Z"}}
     """.trimIndent()
 
@@ -54,7 +54,7 @@ class ScanArabRepositoryTest {
     fun login_success_savesTokenAndSendsItAfterwards() = runBlocking {
         server.enqueue(json(200, authJson))
         server.enqueue(json(200, """{"status":"success","code":200,"message":"ok","data":{
-            "id":7,"email":"budi@example.com","username":"budi","full_name":"Budi Baru","is_active":true}}"""))
+            "id":7,"email":"budi@example.com","username":"budi","full_name":"Budi Baru","is_active":true,"role":"user"}}"""))
 
         val result = repository.login("budi@example.com", "password123")
 
@@ -172,6 +172,7 @@ class ScanArabRepositoryTest {
 
         result as ApiResult.Success
         assertEquals(12, result.data.scanId)
+        assertEquals("mock", result.data.ocrMode)
         assertEquals("كِتَابٌ", result.data.harakat)
 
         val request = server.takeRequest()
@@ -184,5 +185,132 @@ class ScanArabRepositoryTest {
         val username = ScanArabRepository.usernameFromEmail("a+b@example.com")
         assertTrue(username, username.matches(Regex("[A-Za-z0-9_.]{3,50}")))
         assertTrue(username.startsWith("ab_"))
+    }
+
+    @Test
+    fun roleComesFromServerAndNotEmail() = runBlocking {
+        server.enqueue(json(200, authJson.replace("\"role\":\"user\"", "\"role\":\"admin\"")))
+        val admin = repository.login("budi@example.com", "test") as ApiResult.Success
+        assertTrue(admin.data.isAdmin)
+        assertEquals("admin", storage.user?.role)
+        server.enqueue(json(200, authJson.replace("budi@example.com", "admin@example.com")))
+        val user = repository.login("admin@example.com", "test") as ApiResult.Success
+        assertEquals(false, user.data.isAdmin)
+    }
+
+    @Test
+    fun missingRoleDoesNotAuthorizeUser() = runBlocking {
+        server.enqueue(json(200, authJson.replace(",\"role\":\"user\"", "")))
+        val result = repository.login("budi@example.com", "test") as ApiResult.Failure
+        assertEquals("ROLE_UNSUPPORTED", result.errorCode)
+        assertNull(storage.accessToken)
+    }
+
+    @Test
+    fun isAdminResponseIsSupportedWhenRoleAbsent() = runBlocking {
+        server.enqueue(json(200, authJson.replace("\"role\":\"user\"", "\"is_admin\":true")))
+        val result = repository.login("budi@example.com", "test") as ApiResult.Success
+        assertTrue(result.data.isAdmin)
+    }
+
+    @Test
+    fun sessionCheckNetworkFailureKeepsToken() = runBlocking {
+        storage.save("valid-token", "sid", StoredUser(1, "a@b.com", "abc", null, "user"))
+        server.shutdown()
+        assertEquals(ErrorCodes.NETWORK_ERROR, (repository.refreshProfile() as ApiResult.Failure).errorCode)
+        assertEquals("valid-token", storage.accessToken)
+    }
+
+    @Test
+    fun adminForbiddenDoesNotInvalidateSession() = runBlocking {
+        storage.save("valid-token", "sid", StoredUser(1, "a@b.com", "abc", null, "user"))
+        server.enqueue(json(403, """{"status":"error","error_code":"ADMIN_REQUIRED","message":"Akses admin diperlukan"}"""))
+        assertEquals(403, (repository.adminUsers() as ApiResult.Failure).httpStatus)
+        assertEquals("valid-token", storage.accessToken)
+    }
+
+    @Test
+    fun inactiveAccountClearsSession() = runBlocking {
+        storage.save("old-token", "sid", StoredUser(1, "a@b.com", "abc", null, "user"))
+        server.enqueue(json(403, """{"status":"error","error_code":"ACCOUNT_INACTIVE","message":"Akun nonaktif"}"""))
+        repository.refreshProfile()
+        assertNull(storage.accessToken)
+    }
+
+    @Test
+    fun resetUsesTokenAndNewPasswordFields() = runBlocking {
+        server.enqueue(json(200, """{"status":"success","data":null}"""))
+        assertTrue(repository.resetPassword(" code-from-email ", "new-test-password") is ApiResult.Success)
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/api/v1/auth/reset-password", request.path)
+        val body = com.google.gson.JsonParser.parseString(request.body.readUtf8()).asJsonObject
+        assertEquals("code-from-email", body["token"].asString)
+        assertEquals("new-test-password", body["new_password"].asString)
+        assertEquals(2, body.size())
+    }
+
+    @Test
+    fun emailServiceFailureIsNotReportedAsSuccess() = runBlocking {
+        server.enqueue(json(503, """{"status":"error","error_code":"EMAIL_UNAVAILABLE","message":"Layanan email belum tersedia"}"""))
+        assertEquals("Layanan email belum tersedia", (repository.forgotPassword("a@b.com") as ApiResult.Failure).message)
+    }
+
+    @Test
+    fun adminPaginationAndDeactivationMatchContract() = runBlocking {
+        server.enqueue(json(200, """{"status":"success","data":{"items":[{"id":9,"email":"a@b.com","username":"abc","role":"user","is_active":true}],"pagination":{"current_page":2,"total_pages":4,"total_items":67,"limit":20}}}"""))
+        val page = (repository.adminUsers(page = 2) as ApiResult.Success).data
+        assertEquals(67, page.pagination.totalItems)
+        assertEquals(1, page.items.size)
+        assertEquals("/api/v1/admin/users?page=2&limit=20", server.takeRequest().path)
+        server.enqueue(json(200, """{"status":"success","data":{"id":9,"email":"a@b.com","username":"abc","role":"user","is_active":false}}"""))
+        assertEquals(false, (repository.deactivateUser(9) as ApiResult.Success).data.isActive)
+        val request = server.takeRequest()
+        assertEquals("DELETE", request.method)
+        assertEquals("/api/v1/admin/users/9", request.path)
+    }
+
+    @Test
+    fun historyPaginationSearchDetailAndDeleteUseServer() = runBlocking {
+        server.enqueue(json(200, """{"status":"success","data":{"items":[],"pagination":{"current_page":3,"total_pages":5,"total_items":89,"limit":20}}}"""))
+        val page = (repository.history(page = 3, limit = 20, search = " buku ") as ApiResult.Success).data
+        assertEquals(89, page.pagination.totalItems)
+        assertEquals("/api/v1/history?page=3&limit=20&search=buku", server.takeRequest().path)
+        server.enqueue(json(200, """{"status":"success","data":{"id":6,"scanned_at":"2026-10-28T12:00:00","vocab":null}}"""))
+        assertNull((repository.historyDetail(6) as ApiResult.Success).data.vocab)
+        assertEquals("/api/v1/history/6", server.takeRequest().path)
+        server.enqueue(json(500, """{"status":"error","message":"Gagal menghapus"}"""))
+        assertTrue(repository.deleteHistory(6) is ApiResult.Failure)
+        assertEquals("DELETE", server.takeRequest().method)
+    }
+
+    @Test
+    fun quizUsesApiOptionsAndSubmitsIdsWithoutAutomaticRetry() = runBlocking {
+        server.enqueue(json(200, """{"status":"success","data":{"questions":[{"question_id":1,"word_id":42,"question_type":"arabic_to_indonesian","prompt":"arabic","phonetic_transliteration":null,"options":["Buku","Pena","Meja","Kursi"],"correct_answer":"Buku"}]}}"""))
+        val question = (repository.quizQuestions() as ApiResult.Success).data.single()
+        assertEquals(42, question.wordId)
+        assertEquals(listOf("Buku", "Pena", "Meja", "Kursi"), question.options)
+        assertEquals("/api/v1/quiz/vocab?limit=10&question_type=arabic_to_indonesian&source=all", server.takeRequest().path)
+        server.enqueue(json(500, """{"status":"error","message":"Belum tersimpan"}"""))
+        assertTrue(repository.submitQuiz(listOf(QuizAnswerBody(42, question.questionType, "Buku"))) is ApiResult.Failure)
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/api/v1/quiz/submit", request.path)
+        assertTrue(request.body.readUtf8().contains("\"word_id\":42"))
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun malformedSuccessCannotPretendMutationSucceeded() = runBlocking {
+        server.enqueue(json(200, """{"status":"error","message":"Tidak tersimpan"}"""))
+        assertTrue(repository.deleteHistory(1) is ApiResult.Failure)
+    }
+
+    @Test
+    fun coroutineCancellationIsNotConvertedToNetworkFailure() = runBlocking {
+        try {
+            apiCall<Any> { throw kotlinx.coroutines.CancellationException("cancelled") }
+            throw AssertionError("Cancellation should propagate")
+        } catch (_: kotlinx.coroutines.CancellationException) { }
     }
 }

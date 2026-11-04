@@ -1,0 +1,14 @@
+﻿[
+    {
+        "method":  "GET",
+        "url":  "http://127.0.0.1:8000/api/v1/health",
+        "reachable":  false,
+        "error":  "Unable to connect to the remote server"
+    },
+    {
+        "method":  "GET",
+        "url":  "http://127.0.0.1:8000/api/v1/vocabulary?page=1\u0026limit=1",
+        "reachable":  false,
+        "error":  "Unable to connect to the remote server"
+    }
+]
