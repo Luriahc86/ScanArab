@@ -74,6 +74,38 @@ class ScanArabRepository(
     suspend fun deactivateUser(id: Int): ApiResult<UserDto> =
         authed { apiCall { api.deactivateUser(id) }.requireData() }
 
+    suspend fun questions(type: String, page: Int = 1, search: String? = null): ApiResult<QuestionPageDto> =
+        authed { apiCall { api.questions(type, page, 20, search?.trim()?.ifBlank { null }) }.requireData() }
+
+    suspend fun question(id: Int): ApiResult<BankQuestionDto> =
+        authed { apiCall { api.question(id) }.requireData() }
+
+    suspend fun createQuestion(body: QuestionBody): ApiResult<BankQuestionDto> =
+        authed { apiCall { api.createQuestion(body) }.requireData() }
+
+    suspend fun updateQuestion(id: Int, body: QuestionBody): ApiResult<BankQuestionDto> =
+        authed { apiCall { api.updateQuestion(id, body.copy(type = null)) }.requireData() }
+
+    suspend fun deleteQuestion(id: Int): ApiResult<BankQuestionDto> =
+        authed { apiCall { api.deleteQuestion(id) }.requireData() }
+
+    suspend fun uploadQuestionImage(id: Int, image: QuestionImageUpload): ApiResult<BankQuestionDto> {
+        if (image.bytes.isEmpty() || image.mimeType !in listOf("image/jpeg", "image/png", "image/webp")) {
+            return ApiResult.Failure("INVALID_IMAGE", "Pilih gambar JPG, PNG, atau WEBP yang dapat dibaca.")
+        }
+        if (image.bytes.size > 5 * 1024 * 1024) {
+            return ApiResult.Failure("IMAGE_TOO_LARGE", "Ukuran gambar maksimal 5 MB.")
+        }
+        val part = MultipartBody.Part.createFormData("image", image.fileName, image.bytes.toRequestBody(image.mimeType.toMediaTypeOrNull()))
+        return authed { apiCall { api.uploadQuestionImage(id, part) }.requireData() }
+    }
+
+    suspend fun matchingQuiz(): ApiResult<MatchingQuizDto> =
+        authed { apiCall { api.matchingQuiz(4) }.requireData() }
+
+    suspend fun submitMatching(answers: List<MatchingAnswerBody>): ApiResult<QuizSubmitDto> =
+        authed { apiCall { api.submitMatching(MatchingSubmitBody(answers)) }.requireData() }
+
     suspend fun refreshProfile(): ApiResult<StoredUser> =
         authed { apiCall { api.me() }.requireData() }.mapUser()
 
@@ -113,7 +145,7 @@ class ScanArabRepository(
             fileName,
             imageBytes.toRequestBody(mimeType.toMediaTypeOrNull())
         )
-        return when (val result = authed { apiCall { api.recognize(part) }.requireData() }) {
+        return when (val result = authed { apiCall(allowPartial = true) { api.recognize(part) }.requireData() }) {
             is ApiResult.Failure -> result
             is ApiResult.Success -> ApiResult.Success(result.data.copy(ocrMode = result.meta?.get("ocr_mode") as? String))
         }

@@ -8,6 +8,7 @@ import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.PATCH
 import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -54,6 +55,32 @@ interface ScanArabApi {
     // Kontrak DELETE saat ini menonaktifkan akun, bukan menghapus permanen.
     @DELETE("admin/users/{user_id}")
     suspend fun deactivateUser(@Path("user_id") id: Int): Response<ApiEnvelope<UserDto>>
+
+    @GET("admin/questions")
+    suspend fun questions(@Query("type") type: String, @Query("page") page: Int, @Query("limit") limit: Int,
+        @Query("search") search: String?): Response<ApiEnvelope<QuestionPageDto>>
+
+    @GET("admin/questions/{question_id}")
+    suspend fun question(@Path("question_id") id: Int): Response<ApiEnvelope<BankQuestionDto>>
+
+    @POST("admin/questions")
+    suspend fun createQuestion(@Body body: QuestionBody): Response<ApiEnvelope<BankQuestionDto>>
+
+    @PATCH("admin/questions/{question_id}")
+    suspend fun updateQuestion(@Path("question_id") id: Int, @Body body: QuestionBody): Response<ApiEnvelope<BankQuestionDto>>
+
+    @DELETE("admin/questions/{question_id}")
+    suspend fun deleteQuestion(@Path("question_id") id: Int): Response<ApiEnvelope<BankQuestionDto>>
+
+    @Multipart
+    @PUT("admin/questions/{question_id}/image")
+    suspend fun uploadQuestionImage(@Path("question_id") id: Int, @Part image: MultipartBody.Part): Response<ApiEnvelope<BankQuestionDto>>
+
+    @GET("quiz/matching")
+    suspend fun matchingQuiz(@Query("limit") limit: Int): Response<ApiEnvelope<MatchingQuizDto>>
+
+    @POST("quiz/matching/submit")
+    suspend fun submitMatching(@Body body: MatchingSubmitBody): Response<ApiEnvelope<QuizSubmitDto>>
 
     @Multipart
     @POST("recognize")

@@ -100,8 +100,56 @@ data class RecognizeData(
     @SerializedName("confidence_score") val confidence: Double = 0.0,
     @SerializedName("source_cached") val sourceCached: Boolean = false,
     @SerializedName("scan_id") val scanId: Int? = null,
-    val ocrMode: String? = null
+    val ocrMode: String? = null,
+    @SerializedName("harakat_status") val harakatStatus: String? = null,
+    @SerializedName("translation_status") val translationStatus: String? = null,
+    @SerializedName("translation_error_code") val translationErrorCode: String? = null
 )
+
+// ---------------- BANK SOAL & MATCHING ----------------
+
+object QuestionTypes {
+    const val MULTIPLE_CHOICE = "multiple_choice"
+    const val MATCHING = "matching_image"
+}
+
+data class BankQuestionDto(
+    val id: Int,
+    val type: String,
+    val arabic: String,
+    val meaning: String? = null,
+    val transliteration: String? = null,
+    @SerializedName("image_url") val imageUrl: String? = null
+)
+
+data class QuestionBody(
+    val type: String? = null,
+    val arabic: String,
+    val meaning: String? = null,
+    val transliteration: String? = null
+)
+
+data class QuestionBankSummaryDto(
+    @SerializedName("total_questions") val totalQuestions: Int,
+    @SerializedName("multiple_choice") val multipleChoice: Int,
+    @SerializedName("matching_image") val matchingImage: Int,
+    @SerializedName("minimum_questions") val minimumQuestions: Int,
+    @SerializedName("maximum_questions") val maximumQuestions: Int
+)
+
+data class QuestionPageDto(
+    val items: List<BankQuestionDto>,
+    val pagination: PaginationDto,
+    val summary: QuestionBankSummaryDto
+)
+
+data class MatchingPairDto(@SerializedName("question_id") val questionId: Int, val arabic: String)
+data class MatchingImageDto(@SerializedName("image_id") val imageId: Int, @SerializedName("image_url") val imageUrl: String)
+data class MatchingQuizDto(val pairs: List<MatchingPairDto>, val images: List<MatchingImageDto>)
+data class MatchingAnswerBody(@SerializedName("question_id") val questionId: Int, @SerializedName("selected_image_id") val selectedImageId: Int)
+data class MatchingSubmitBody(val answers: List<MatchingAnswerBody>)
+
+data class QuestionImageUpload(val bytes: ByteArray, val fileName: String, val mimeType: String)
 
 // ---------------- VOCAB & HISTORY ----------------
 

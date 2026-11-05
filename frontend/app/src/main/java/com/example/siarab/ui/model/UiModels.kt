@@ -55,7 +55,8 @@ data class ScanResult(
     // 0 - 100
     val confidencePercent: Int,
     val savedToHistory: Boolean,
-    val isMock: Boolean = false
+    val isMock: Boolean = false,
+    val translationNotice: String? = null
 )
 
 // Target harian di kartu Home. Backend belum menyimpan target per user.
@@ -88,13 +89,21 @@ fun RecognizeData.toScanResult() = ScanResult(
     translation = translation.ifBlank { "Terjemahan belum tersedia" },
     confidencePercent = (confidence * 100).roundToInt().coerceIn(0, 100),
     savedToHistory = scanId != null,
-    isMock = ocrMode == "mock"
+    isMock = ocrMode == "mock",
+    translationNotice = when (translationStatus) {
+        "unavailable" -> when (translationErrorCode) {
+            "TRANSLATION_TIMEOUT" -> "Tulisan Arab berhasil dikenali. Layanan terjemahan terlalu lama merespons."
+            else -> "Tulisan Arab berhasil dikenali, tetapi terjemahan sedang tidak tersedia."
+        }
+        "disabled" -> "Terjemahan tidak diaktifkan untuk scan ini."
+        else -> null
+    }
 )
 
 fun HistoryItemDto.toHistoryItem(imageUri: String? = null) = HistoryItem(
     id = id,
     arabicText = vocab?.harakat ?: "—",
-    translation = vocab?.translation ?: "Kata tidak dikenali",
+    translation = vocab?.translation ?: "Detail kosakata belum tersedia",
     transliteration = vocab?.phonetic.orEmpty(),
     date = formatScanDate(scannedAt),
     imageUri = imageUri

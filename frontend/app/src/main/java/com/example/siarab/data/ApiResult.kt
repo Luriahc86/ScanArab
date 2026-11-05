@@ -44,12 +44,15 @@ private val FieldLabels = mapOf(
     "current_password" to "Password lama",
     "username" to "Username",
     "full_name" to "Nama",
-    "image" to "Foto"
+    "image" to "Foto",
+    "arabic" to "Tulisan Arab",
+    "meaning" to "Arti Indonesia",
+    "transliteration" to "Transliterasi"
 )
 
 private val gson = Gson()
 
-internal suspend fun <T> apiCall(call: suspend () -> Response<ApiEnvelope<T>>): ApiResult<T?> {
+internal suspend fun <T> apiCall(allowPartial: Boolean = false, call: suspend () -> Response<ApiEnvelope<T>>): ApiResult<T?> {
     val response = try {
         call()
     } catch (e: CancellationException) {
@@ -73,7 +76,8 @@ internal suspend fun <T> apiCall(call: suspend () -> Response<ApiEnvelope<T>>): 
 
     if (response.isSuccessful) {
         val body = response.body()
-        if (body == null || body.status != "success") {
+        val partial = allowPartial && response.code() == 207 && body?.status == "partial_success"
+        if (body == null || (body.status != "success" && !partial)) {
             return ApiResult.Failure(ErrorCodes.UNKNOWN, body?.message ?: "Respons server tidak lengkap. Coba lagi.")
         }
         return ApiResult.Success(body.data, body.meta)

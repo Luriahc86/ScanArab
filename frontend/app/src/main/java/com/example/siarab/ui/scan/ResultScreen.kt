@@ -56,6 +56,7 @@ private val White = Color.White
 fun ResultScreen(
     darkTheme: Boolean = false,
     isMock: Boolean = false,
+    translationNotice: String? = null,
     arabic: String = "",
     transliteration: String = "",
     translation: String = "",
@@ -181,6 +182,7 @@ fun ResultScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
             if (isMock) Text("Hasil contoh (OCR mock). Ini bukan hasil pengenalan OCR asli.", color = colors.coral, modifier = Modifier.padding(bottom = 12.dp))
+            translationNotice?.let { Text(it, color = colors.textPrimary, modifier = Modifier.padding(bottom = 12.dp)) }
 
             // -------------------------
             // CONFIDENCE CARD

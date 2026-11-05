@@ -133,30 +133,3 @@ fun AdminAccountsScreen(repository: ScanArabRepository, onBack: () -> Unit) {
             }, dismissButton = { TextButton(onClick = { pending = null }, enabled = !deleting) { Text("Batal") } })
     }
 }
-
-@Composable
-fun AdminQuestionsScreen(onBack: () -> Unit) {
-    var tab by remember { mutableIntStateOf(0) }
-    AdminPage("Manajemen Soal", onBack) {
-        Text("Bank soal: jumlah belum tersedia", style = MaterialTheme.typography.titleMedium)
-        Text("Acuan 40–70 soal adalah total gabungan Pilihan Ganda dan Matching Gambar.", color = ScanArabTheme.colors.textSecondary)
-        TabRow(selectedTabIndex = tab) {
-            listOf("Pilihan Ganda", "Matching Gambar").forEachIndexed { index, label ->
-                Tab(selected = tab == index, onClick = { tab = index }, text = { Text(label) })
-            }
-        }
-        Text("Pengelolaan bank soal belum tersedia. Daftar, jumlah soal, dan perubahan belum dapat dimuat atau disimpan.", color = ScanArabTheme.colors.textSecondary)
-        Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Tambah soal") }
-        key(tab) {
-            OutlinedTextField(value = "", onValueChange = {}, enabled = false, label = { Text("Tulisan Arab") }, modifier = Modifier.fillMaxWidth())
-            if (tab == 0) {
-                OutlinedTextField(value = "", onValueChange = {}, enabled = false, label = { Text("Arti Indonesia (jawaban benar)") }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = "", onValueChange = {}, enabled = false, label = { Text("Transliterasi") }, modifier = Modifier.fillMaxWidth())
-                Text("Opsi jawaban kuis berasal dari server.", color = ScanArabTheme.colors.textSecondary)
-            } else {
-                OutlinedButton(onClick = {}, enabled = false) { Text("Pilih gambar dari perangkat") }
-                Text("Unggah gambar belum tersedia.", color = ScanArabTheme.colors.textSecondary)
-            }
-        }
-    }
-}
