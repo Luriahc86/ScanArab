@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-06",
+  "backend_reference": "d34f820",
+  "frontend_only": true,
+  "deleted_files": [],
+  "unit_tests": {
+    "tests": 44,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2,
+    "passed": 42
+  },
+  "lint": {
+    "Error": 0,
+    "Fatal": 0,
+    "Warning": 49,
+    "Information": 0
+  },
+  "instrumentation_passed": 11,
+  "runtime_backend_verified": false,
+  "apk_sha256": "233bf4dddd33de49abd4fbd6a2a72d615b10fdd4e75a1849254a77a1cda710dc",
+  "changed_paths": [
+    "frontend/FRONTEND_INTEGRATION.md",
+    "frontend/README.md",
+    "frontend/app/src/main/java/com/example/siarab/data/ApiModels.kt",
+    "frontend/app/src/main/java/com/example/siarab/data/ApiResult.kt",
+    "frontend/app/src/main/java/com/example/siarab/data/ScanArabApi.kt",
+    "frontend/app/src/main/java/com/example/siarab/data/ScanArabRepository.kt",
+    "frontend/app/src/main/java/com/example/siarab/navigation/AppNavigation.kt",
+    "frontend/app/src/main/java/com/example/siarab/ui/admin/AdminScreens.kt",
+    "frontend/app/src/main/java/com/example/siarab/ui/model/UiModels.kt",
+    "frontend/app/src/main/java/com/example/siarab/ui/quiz/MatchingKataGambarScreen.kt",
+    "frontend/app/src/main/java/com/example/siarab/ui/quiz/QuizScreen.kt",
+    "frontend/app/src/main/java/com/example/siarab/ui/scan/ResultScreen.kt",
+    "frontend/app/src/androidTest/java/com/example/siarab/QuestionFlowTest.kt",
+    "frontend/app/src/main/java/com/example/siarab/data/QuestionImages.kt",
+    "frontend/app/src/main/java/com/example/siarab/ui/admin/AdminQuestionsScreen.kt",
+    "frontend/app/src/main/java/com/example/siarab/ui/admin/QuestionEditorState.kt",
+    "frontend/app/src/main/java/com/example/siarab/ui/components/QuestionImage.kt",
+    "frontend/app/src/main/java/com/example/siarab/ui/quiz/MatchingQuizState.kt",
+    "frontend/app/src/test/java/com/example/siarab/data/QuestionIntegrationTest.kt",
+    "frontend/app/src/test/java/com/example/siarab/ui/quiz/MatchingQuizStateTest.kt",
+    "frontend/validation/bank-dark-nov6.png",
+    "frontend/validation/bank-light-nov6.png",
+    "frontend/validation/lint-summary-nov6.json",
+    "frontend/validation/matching-dark-nov6.png",
+    "frontend/validation/scan-partial-dark-nov6.png",
+    "frontend/validation/scan-partial-light-nov6.png",
+    "frontend/validation/unit-test-summary-nov6.json"
+  ]
+}

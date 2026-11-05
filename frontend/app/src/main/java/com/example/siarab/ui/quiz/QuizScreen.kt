@@ -224,7 +224,7 @@ fun QuizScreen(
                 iconTint = MatchingYellow,
                 title = "Matching Gambar",
                 description = "Cocokkan kata Arab dengan gambar\nyang tepat",
-                firstInfo = "Belum tersedia",
+                firstInfo = "4 pasangan gambar",
                 secondInfo = "~3 menit",
                 firstInfoBackground = softYellow,
                 secondInfoBackground = softGreen,
@@ -491,7 +491,7 @@ private fun PerformanceCard(
 
         PerformanceItem(
             modifier = Modifier.weight(1f),
-            title = "Pilihan Ganda",
+            title = "Semua kuis · 10 jawaban terakhir",
             score = if (recentAnswered > 0) "$recentCorrect/$recentAnswered" else "—",
             progress = if (recentAnswered > 0) recentCorrect.toFloat() / recentAnswered else 0f,
             backgroundColor = surfaceVariantColor,
@@ -499,16 +499,6 @@ private fun PerformanceCard(
             progressBackground = progressBackground
         )
 
-        PerformanceItem(
-            modifier = Modifier.weight(1f),
-            title = "Matching",
-            // Kuis matching belum dinilai/disimpan backend, jadi skornya belum ada.
-            score = "—",
-            progress = 0f,
-            backgroundColor = surfaceVariantColor,
-            textSecondary = textSecondary,
-            progressBackground = progressBackground
-        )
     }
 }
 

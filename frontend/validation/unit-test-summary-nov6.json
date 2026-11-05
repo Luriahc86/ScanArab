@@ -1,0 +1,60 @@
+{
+  "summary": {
+    "tests": 44,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2,
+    "passed": 42
+  },
+  "suites": [
+    {
+      "name": "com.example.siarab.data.LiveBackendTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "1"
+    },
+    {
+      "name": "com.example.siarab.data.LiveReadOnlyBackendTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "1"
+    },
+    {
+      "name": "com.example.siarab.data.QuestionIntegrationTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.example.siarab.data.ScanArabRepositoryTest",
+      "tests": "23",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.example.siarab.ExampleUnitTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.example.siarab.ui.model.UiModelsTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.example.siarab.ui.quiz.MatchingQuizStateTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ]
+}

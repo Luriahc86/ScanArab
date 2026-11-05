@@ -432,7 +432,7 @@ fun AppNavigation(
             AdminAccountsScreen(repository, onBack = { navController.popBackStack() })
         }
         composable("admin_questions") {
-            AdminQuestionsScreen(onBack = { navController.popBackStack() })
+            AdminQuestionsScreen(repository = repository, onBack = { navController.popBackStack() })
         }
 
 
@@ -669,6 +669,7 @@ fun AppNavigation(
             ResultScreen(
                 darkTheme = darkTheme,
                 isMock = result?.isMock ?: false,
+                translationNotice = result?.translationNotice,
                 arabic = result?.arabic.orEmpty(),
                 transliteration = result?.transliteration.orEmpty(),
                 translation = result?.translation.orEmpty(),
@@ -830,12 +831,14 @@ fun AppNavigation(
         // =====================================================
         // MATCHING KATA GAMBAR
         // =====================================================
-        // API belum menyediakan pasangan ID gambar; tampilkan status ketersediaan.
+        // Pasangan gambar dan penilaian ID berasal dari backend.
 
         composable("matching_kata_gambar") {
 
             MatchingKataGambarScreen(
                 darkTheme = darkTheme,
+                loadQuestions = { repository.matchingQuiz() },
+                submitAnswers = { repository.submitMatching(it) },
 
                 onBackClick = {
                     navController.popBackStack()
