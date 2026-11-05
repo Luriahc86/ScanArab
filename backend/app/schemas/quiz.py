@@ -1,19 +1,19 @@
-# Skema Pydantic kuis kosakata: soal pilihan ganda yang dibuat dari kamus, jawaban yang
-# dikirim klien, hasil penilaian, dan ringkasan performa.
+# Skema Pydantic kuis: soal Pilihan Ganda dan Matching Gambar yang diambil dari bank soal
+# admin, jawaban yang dikirim klien, hasil penilaian, dan ringkasan performa.
 
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
 QuestionType = Literal["arabic_to_indonesian", "indonesian_to_arabic"]
-# [NEXT] "matching_image" (layar Matching Kata-Gambar) belum didukung karena kamus belum
-#        punya gambar per kata. Butuh keputusan tim: gambar diambil dari mana (aset di
-#        app Android, atau kolom image_url baru di vocab_cache).
 
 
 class QuizQuestionOut(BaseModel):
     question_id: int = Field(description="Nomor urut soal dalam satu kuis (1, 2, 3, ...)")
-    word_id: int = Field(description="Kirim balik nilai ini saat submit jawaban")
+    word_id: int = Field(
+        description="ID soal di bank soal; kirim balik saat submit. Nama field dipertahankan "
+                    "dari versi kamus supaya aplikasi tidak perlu diubah."
+    )
     question_type: QuestionType
     prompt: str = Field(
         description="Teks yang ditanyakan: tulisan Arab (arabic_to_indonesian) "
@@ -64,3 +64,45 @@ class QuizSummaryOut(BaseModel):
     overall: QuizStats
     recent: QuizStats = Field(description="Performa dari 10 jawaban terakhir")
     today: QuizStats = Field(description="Jawaban hari ini (zona waktu WIB)")
+
+
+class MatchingPairOut(BaseModel):
+    question_id: int
+    arabic: str = Field(examples=["كِتَابٌ"])
+    transliteration: Optional[str] = Field(default=None, examples=["Kitābun"])
+
+
+class MatchingImageOut(BaseModel):
+    image_id: int = Field(
+        description="Sama dengan question_id pemilik gambar, jadi FE bisa langsung memberi "
+                    "warna benar/salah (seperti correct_answer di Pilihan Ganda)."
+    )
+    image_url: str
+
+
+class MatchingQuizOut(BaseModel):
+    pairs: list[MatchingPairOut]
+    images: list[MatchingImageOut] = Field(description="Urutan diacak terpisah dari pairs")
+
+
+class MatchingAnswerIn(BaseModel):
+    question_id: int
+    selected_image_id: int
+
+
+class MatchingSubmitRequest(BaseModel):
+    answers: list[MatchingAnswerIn] = Field(min_length=1, max_length=10)
+
+
+class MatchingAnswerResult(BaseModel):
+    question_id: int
+    selected_image_id: int
+    correct_image_id: int
+    is_correct: bool
+
+
+class MatchingSubmitOut(BaseModel):
+    total: int
+    correct: int
+    score: int = Field(description="Nilai 0-100")
+    results: list[MatchingAnswerResult]

@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     ML_API_KEY: str = os.getenv("ML_API_KEY", "")
     ML_TIMEOUT_SECONDS: float = float(os.getenv("ML_TIMEOUT_SECONDS", "30"))
     MAX_UPLOAD_MB: int = int(os.getenv("MAX_UPLOAD_MB", "5"))
+    # Folder gambar soal Matching; kosong = backend/uploads. Di Docker/VPS arahkan ke volume.
+    UPLOAD_DIR: str = os.getenv("UPLOAD_DIR", "")
 
     # Image Preprocessing Sisi Server
     IMAGE_MAX_DIMENSION: int = int(os.getenv("IMAGE_MAX_DIMENSION", "1280"))

@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from loguru import logger
 
 from app.api.v1.api import api_router
@@ -20,6 +21,7 @@ from app.core.logging import setup_logging
 from app.db.init_db import init_db
 from app.db.seed import seed_if_empty
 from app.services.ocr_service import MOCK_WARNING, ocr_service
+from app.services.question_image_service import UPLOAD_ROOT
 
 setup_logging()
 
@@ -104,6 +106,10 @@ async def log_requests(request: Request, call_next):
 
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
+
+# Gambar soal Matching (lihat app/services/question_image_service.py).
+UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=UPLOAD_ROOT), name="uploads")
 
 
 @app.get("/")

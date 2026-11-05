@@ -78,12 +78,6 @@ def list_words(
     return items, total
 
 
-def all_words(db: DBSession) -> list[VocabCache]:
-    # [NEXT] Kuis memuat seluruh kamus ke memori. Masih ringan untuk ribuan kata; kalau
-    #        kamus sudah puluhan ribu kata, ganti dengan ORDER BY random() LIMIT di SQL.
-    return db.query(VocabCache).all()
-
-
 def scanned_word_ids(db: DBSession, owner_filter) -> set[int]:
     rows = (
         db.query(ScanHistory.word_id)

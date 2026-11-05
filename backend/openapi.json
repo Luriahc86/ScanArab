@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MufradatAR Backend",
-    "description": "\nKontrak API backend SiARAB / MufradatAR. Semua endpoint berada di bawah `/api/v1`.\n\n### Bentuk respons\n**Sukses**\n```json\n{\"status\": \"success\", \"code\": 200, \"message\": \"...\", \"data\": { ... }, \"meta\": {\"timestamp\": \"...\"}}\n```\n**Gagal** (semua error, termasuk validasi, rate limit, dan server error)\n```json\n{\"status\": \"error\", \"code\": 401, \"error_code\": \"TOKEN_INVALID\", \"message\": \"...\",\n \"errors\": null, \"meta\": {\"timestamp\": \"...\", \"request_id\": \"ab12cd34\"}}\n```\n- Pakai `error_code` untuk logika di aplikasi; `message` boleh langsung ditampilkan ke user.\n- `errors` hanya terisi pada `VALIDATION_ERROR`: daftar `{field, message}` per field yang salah.\n- Waktu (`scanned_at`, `created_at`, dll.) selalu UTC; ubah ke waktu lokal di HP.\n\n### Identitas pengguna\n- **Login**: kirim header `Authorization: Bearer <access_token>` (klik tombol **Authorize** di kanan atas untuk mencoba di halaman ini).\n- **Tamu**: buat sesi lewat `POST /session`, lalu kirim `session_id` (query untuk GET, form field untuk `/recognize`).\n- Token dari register/login sudah terikat ke satu sesi, jadi user yang login **tidak perlu** `POST /session`.\n\n### Wajib untuk FE\nSetiap pemanggilan API harus menangani respons gagal dan timeout jaringan,\nsupaya layar loading tidak berputar selamanya. Minimal: tampilkan `message`, dan untuk\n`TOKEN_INVALID` hapus token lalu kembali ke layar login.\n\n### Daftar kode error\n| error_code | HTTP | Pesan bawaan |\n|---|---|---|\n| `VALIDATION_ERROR` | 422 | Data yang dikirim tidak valid. |\n| `BAD_REQUEST` | 400 | Permintaan tidak valid. |\n| `NOT_FOUND` | 404 | Endpoint tidak ditemukan. |\n| `METHOD_NOT_ALLOWED` | 405 | Metode HTTP tidak didukung untuk endpoint ini. |\n| `RATE_LIMITED` | 429 | Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi. |\n| `INTERNAL_ERROR` | 500 | Terjadi kesalahan di server. Coba lagi nanti. |\n| `DATABASE_UNAVAILABLE` | 503 | Server sedang tidak bisa mengakses database. Coba lagi nanti. |\n| `AUTH_REQUIRED` | 401 | Silakan login terlebih dahulu. |\n| `TOKEN_INVALID` | 401 | Sesi login sudah berakhir. Silakan login kembali. |\n| `INVALID_CREDENTIALS` | 401 | Email/username atau password salah. |\n| `ACCOUNT_INACTIVE` | 403 | Akun sedang tidak aktif. |\n| `EMAIL_TAKEN` | 409 | Email sudah terdaftar. |\n| `USERNAME_TAKEN` | 409 | Username sudah dipakai. |\n| `WRONG_CURRENT_PASSWORD` | 400 | Password lama tidak cocok. |\n| `PASSWORD_UNCHANGED` | 400 | Password baru harus berbeda dari password lama. |\n| `INVALID_RESET_TOKEN` | 400 | Token reset tidak valid, sudah dipakai, atau sudah kedaluwarsa. |\n| `ADMIN_REQUIRED` | 403 | Halaman ini khusus admin. |\n| `USER_NOT_FOUND` | 404 | Akun tidak ditemukan. |\n| `ADMIN_ACCOUNT_LOCKED` | 403 | Akun admin tidak bisa diubah atau dinonaktifkan dari dashboard. |\n| `SESSION_NOT_FOUND` | 404 | Session tidak ditemukan atau sudah kedaluwarsa. |\n| `SESSION_INVALID` | 400 | Session tidak ditemukan atau sudah kedaluwarsa. |\n| `SESSION_FORBIDDEN` | 403 | Session ini milik akun lain. Silakan login dengan akun pemiliknya. |\n| `INVALID_IMAGE` | 400 | File yang dikirim harus berupa gambar (JPG/PNG). |\n| `IMAGE_TOO_LARGE` | 413 | Ukuran gambar terlalu besar. |\n| `NO_ARABIC_TEXT` | 422 | Tidak ada teks Arab yang terbaca. Coba foto lebih dekat dan terang. |\n| `OCR_UNAVAILABLE` | 503 | Layanan pengenalan teks sedang tidak tersedia. Coba lagi nanti. |\n| `OCR_TIMEOUT` | 504 | Pengenalan teks terlalu lama. Coba lagi. |\n| `TRANSLATION_UNAVAILABLE` | 503 | Terjemahan untuk teks ini belum tersedia. |\n| `TRANSLATION_TIMEOUT` | 504 | Layanan terjemahan terlalu lama merespons. Coba lagi. |\n| `TRANSLATION_INVALID_RESPONSE` | 502 | Respons layanan terjemahan tidak valid. |\n| `HISTORY_NOT_FOUND` | 404 | Riwayat scan tidak ditemukan. |\n| `VOCAB_NOT_FOUND` | 404 | Kosakata tidak ditemukan. |\n| `QUIZ_NOT_ENOUGH_VOCAB` | 409 | Kosakata di server belum cukup untuk membuat kuis (minimal 4 kata). |\n| `QUIZ_NO_HISTORY` | 409 | Belum ada riwayat scan untuk dijadikan soal. Scan beberapa kata dulu. |\n",
+    "description": "\nKontrak API backend SiARAB / MufradatAR. Semua endpoint berada di bawah `/api/v1`.\n\n### Bentuk respons\n**Sukses**\n```json\n{\"status\": \"success\", \"code\": 200, \"message\": \"...\", \"data\": { ... }, \"meta\": {\"timestamp\": \"...\"}}\n```\n**Gagal** (semua error, termasuk validasi, rate limit, dan server error)\n```json\n{\"status\": \"error\", \"code\": 401, \"error_code\": \"TOKEN_INVALID\", \"message\": \"...\",\n \"errors\": null, \"meta\": {\"timestamp\": \"...\", \"request_id\": \"ab12cd34\"}}\n```\n- Pakai `error_code` untuk logika di aplikasi; `message` boleh langsung ditampilkan ke user.\n- `errors` hanya terisi pada `VALIDATION_ERROR`: daftar `{field, message}` per field yang salah.\n- Waktu (`scanned_at`, `created_at`, dll.) selalu UTC; ubah ke waktu lokal di HP.\n\n### Identitas pengguna\n- **Login**: kirim header `Authorization: Bearer <access_token>` (klik tombol **Authorize** di kanan atas untuk mencoba di halaman ini).\n- **Tamu**: buat sesi lewat `POST /session`, lalu kirim `session_id` (query untuk GET, form field untuk `/recognize`).\n- Token dari register/login sudah terikat ke satu sesi, jadi user yang login **tidak perlu** `POST /session`.\n\n### Wajib untuk FE\nSetiap pemanggilan API harus menangani respons gagal dan timeout jaringan,\nsupaya layar loading tidak berputar selamanya. Minimal: tampilkan `message`, dan untuk\n`TOKEN_INVALID` hapus token lalu kembali ke layar login.\n\n### Daftar kode error\n| error_code | HTTP | Pesan bawaan |\n|---|---|---|\n| `VALIDATION_ERROR` | 422 | Data yang dikirim tidak valid. |\n| `BAD_REQUEST` | 400 | Permintaan tidak valid. |\n| `NOT_FOUND` | 404 | Endpoint tidak ditemukan. |\n| `METHOD_NOT_ALLOWED` | 405 | Metode HTTP tidak didukung untuk endpoint ini. |\n| `RATE_LIMITED` | 429 | Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi. |\n| `INTERNAL_ERROR` | 500 | Terjadi kesalahan di server. Coba lagi nanti. |\n| `DATABASE_UNAVAILABLE` | 503 | Server sedang tidak bisa mengakses database. Coba lagi nanti. |\n| `AUTH_REQUIRED` | 401 | Silakan login terlebih dahulu. |\n| `TOKEN_INVALID` | 401 | Sesi login sudah berakhir. Silakan login kembali. |\n| `INVALID_CREDENTIALS` | 401 | Email/username atau password salah. |\n| `ACCOUNT_INACTIVE` | 403 | Akun sedang tidak aktif. |\n| `EMAIL_TAKEN` | 409 | Email sudah terdaftar. |\n| `USERNAME_TAKEN` | 409 | Username sudah dipakai. |\n| `WRONG_CURRENT_PASSWORD` | 400 | Password lama tidak cocok. |\n| `PASSWORD_UNCHANGED` | 400 | Password baru harus berbeda dari password lama. |\n| `INVALID_RESET_TOKEN` | 400 | Token reset tidak valid, sudah dipakai, atau sudah kedaluwarsa. |\n| `ADMIN_REQUIRED` | 403 | Halaman ini khusus admin. |\n| `USER_NOT_FOUND` | 404 | Akun tidak ditemukan. |\n| `ADMIN_ACCOUNT_LOCKED` | 403 | Akun admin tidak bisa diubah atau dinonaktifkan dari dashboard. |\n| `SESSION_NOT_FOUND` | 404 | Session tidak ditemukan atau sudah kedaluwarsa. |\n| `SESSION_INVALID` | 400 | Session tidak ditemukan atau sudah kedaluwarsa. |\n| `SESSION_FORBIDDEN` | 403 | Session ini milik akun lain. Silakan login dengan akun pemiliknya. |\n| `INVALID_IMAGE` | 400 | File yang dikirim harus berupa gambar (JPG/PNG). |\n| `IMAGE_TOO_LARGE` | 413 | Ukuran gambar terlalu besar. |\n| `NO_ARABIC_TEXT` | 422 | Tidak ada teks Arab yang terbaca. Coba foto lebih dekat dan terang. |\n| `OCR_UNAVAILABLE` | 503 | Layanan pengenalan teks sedang tidak tersedia. Coba lagi nanti. |\n| `OCR_TIMEOUT` | 504 | Pengenalan teks terlalu lama. Coba lagi. |\n| `TRANSLATION_UNAVAILABLE` | 503 | Terjemahan untuk teks ini belum tersedia. |\n| `TRANSLATION_TIMEOUT` | 504 | Layanan terjemahan terlalu lama merespons. Coba lagi. |\n| `TRANSLATION_INVALID_RESPONSE` | 502 | Respons layanan terjemahan tidak valid. |\n| `HISTORY_NOT_FOUND` | 404 | Riwayat scan tidak ditemukan. |\n| `VOCAB_NOT_FOUND` | 404 | Kosakata tidak ditemukan. |\n| `QUIZ_NOT_ENOUGH_QUESTIONS` | 409 | Bank soal belum cukup untuk membuat kuis (minimal 4 soal). |\n| `QUIZ_NO_HISTORY` | 409 | Belum ada soal yang cocok dengan kata hasil scan. Scan beberapa kata dulu. |\n| `QUESTION_NOT_FOUND` | 404 | Soal tidak ditemukan. |\n| `QUESTION_BANK_FULL` | 409 | Bank soal sudah penuh (maksimal 70 soal). Hapus soal lama dulu. |\n| `QUESTION_IMAGE_NOT_ALLOWED` | 400 | Gambar hanya bisa diunggah untuk soal Matching Gambar. |\n",
     "version": "1.0.0"
   },
   "paths": {
@@ -3381,11 +3381,11 @@
                 "history"
               ],
               "type": "string",
-              "description": "all = seluruh kamus, history = hanya kata yang pernah di-scan user",
+              "description": "all = seluruh bank soal, history = hanya soal yang katanya pernah di-scan user",
               "default": "all",
               "title": "Source"
             },
-            "description": "all = seluruh kamus, history = hanya kata yang pernah di-scan user"
+            "description": "all = seluruh bank soal, history = hanya soal yang katanya pernah di-scan user"
           },
           {
             "name": "session_id",
@@ -3418,17 +3418,17 @@
             }
           },
           "409": {
-            "description": "QUIZ_NOT_ENOUGH_VOCAB, QUIZ_NO_HISTORY",
+            "description": "QUIZ_NOT_ENOUGH_QUESTIONS, QUIZ_NO_HISTORY",
             "content": {
               "application/json": {
                 "examples": {
-                  "QUIZ_NOT_ENOUGH_VOCAB": {
-                    "summary": "Kosakata di server belum cukup untuk membuat kuis (minimal 4 kata).",
+                  "QUIZ_NOT_ENOUGH_QUESTIONS": {
+                    "summary": "Bank soal belum cukup untuk membuat kuis (minimal 4 soal).",
                     "value": {
                       "status": "error",
                       "code": 409,
-                      "error_code": "QUIZ_NOT_ENOUGH_VOCAB",
-                      "message": "Kosakata di server belum cukup untuk membuat kuis (minimal 4 kata).",
+                      "error_code": "QUIZ_NOT_ENOUGH_QUESTIONS",
+                      "message": "Bank soal belum cukup untuk membuat kuis (minimal 4 soal).",
                       "meta": {
                         "timestamp": "2026-10-04T08:00:00Z",
                         "request_id": "ab12cd34"
@@ -3436,12 +3436,12 @@
                     }
                   },
                   "QUIZ_NO_HISTORY": {
-                    "summary": "Belum ada riwayat scan untuk dijadikan soal. Scan beberapa kata dulu.",
+                    "summary": "Belum ada soal yang cocok dengan kata hasil scan. Scan beberapa kata dulu.",
                     "value": {
                       "status": "error",
                       "code": 409,
                       "error_code": "QUIZ_NO_HISTORY",
-                      "message": "Belum ada riwayat scan untuk dijadikan soal. Scan beberapa kata dulu.",
+                      "message": "Belum ada soal yang cocok dengan kata hasil scan. Scan beberapa kata dulu.",
                       "meta": {
                         "timestamp": "2026-10-04T08:00:00Z",
                         "request_id": "ab12cd34"
@@ -3694,17 +3694,547 @@
             }
           },
           "404": {
-            "description": "VOCAB_NOT_FOUND",
+            "description": "QUESTION_NOT_FOUND",
             "content": {
               "application/json": {
                 "examples": {
-                  "VOCAB_NOT_FOUND": {
-                    "summary": "Kosakata tidak ditemukan.",
+                  "QUESTION_NOT_FOUND": {
+                    "summary": "Soal tidak ditemukan.",
                     "value": {
                       "status": "error",
                       "code": 404,
-                      "error_code": "VOCAB_NOT_FOUND",
-                      "message": "Kosakata tidak ditemukan.",
+                      "error_code": "QUESTION_NOT_FOUND",
+                      "message": "Soal tidak ditemukan.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED, TOKEN_INVALID",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_REQUIRED": {
+                    "summary": "Silakan login terlebih dahulu.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "AUTH_REQUIRED",
+                      "message": "Silakan login terlebih dahulu.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "TOKEN_INVALID": {
+                    "summary": "Sesi login sudah berakhir. Silakan login kembali.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "TOKEN_INVALID",
+                      "message": "Sesi login sudah berakhir. Silakan login kembali.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACCOUNT_INACTIVE, SESSION_FORBIDDEN",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ACCOUNT_INACTIVE": {
+                    "summary": "Akun sedang tidak aktif.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "ACCOUNT_INACTIVE",
+                      "message": "Akun sedang tidak aktif.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "SESSION_FORBIDDEN": {
+                    "summary": "Session ini milik akun lain. Silakan login dengan akun pemiliknya.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "SESSION_FORBIDDEN",
+                      "message": "Session ini milik akun lain. Silakan login dengan akun pemiliknya.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SESSION_INVALID",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SESSION_INVALID": {
+                    "summary": "Session tidak ditemukan atau sudah kedaluwarsa.",
+                    "value": {
+                      "status": "error",
+                      "code": 400,
+                      "error_code": "SESSION_INVALID",
+                      "message": "Session tidak ditemukan atau sudah kedaluwarsa.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "Data yang dikirim tidak valid.",
+                    "value": {
+                      "status": "error",
+                      "code": 422,
+                      "error_code": "VALIDATION_ERROR",
+                      "message": "Data yang dikirim tidak valid.",
+                      "errors": [
+                        {
+                          "field": "email",
+                          "message": "Format tidak valid."
+                        }
+                      ],
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "Terjadi kesalahan di server. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 500,
+                      "error_code": "INTERNAL_ERROR",
+                      "message": "Terjadi kesalahan di server. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 503,
+                      "error_code": "DATABASE_UNAVAILABLE",
+                      "message": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/quiz/matching": {
+      "get": {
+        "tags": [
+          "Quiz"
+        ],
+        "summary": "Buat soal Matching Kata-Gambar",
+        "operationId": "get_quiz_matching_api_v1_quiz_matching_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10,
+              "minimum": 4,
+              "description": "Jumlah pasangan",
+              "default": 4,
+              "title": "Limit"
+            },
+            "description": "Jumlah pasangan"
+          },
+          {
+            "name": "session_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Khusus mode tamu (tanpa login): session_id dari POST /session. Diabaikan bila header Authorization dikirim.",
+              "title": "Session Id"
+            },
+            "description": "Khusus mode tamu (tanpa login): session_id dari POST /session. Diabaikan bila header Authorization dikirim."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_MatchingQuizOut_"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "QUIZ_NOT_ENOUGH_QUESTIONS",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "QUIZ_NOT_ENOUGH_QUESTIONS": {
+                    "summary": "Bank soal belum cukup untuk membuat kuis (minimal 4 soal).",
+                    "value": {
+                      "status": "error",
+                      "code": 409,
+                      "error_code": "QUIZ_NOT_ENOUGH_QUESTIONS",
+                      "message": "Bank soal belum cukup untuk membuat kuis (minimal 4 soal).",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED, TOKEN_INVALID",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_REQUIRED": {
+                    "summary": "Silakan login terlebih dahulu.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "AUTH_REQUIRED",
+                      "message": "Silakan login terlebih dahulu.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "TOKEN_INVALID": {
+                    "summary": "Sesi login sudah berakhir. Silakan login kembali.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "TOKEN_INVALID",
+                      "message": "Sesi login sudah berakhir. Silakan login kembali.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACCOUNT_INACTIVE, SESSION_FORBIDDEN",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ACCOUNT_INACTIVE": {
+                    "summary": "Akun sedang tidak aktif.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "ACCOUNT_INACTIVE",
+                      "message": "Akun sedang tidak aktif.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "SESSION_FORBIDDEN": {
+                    "summary": "Session ini milik akun lain. Silakan login dengan akun pemiliknya.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "SESSION_FORBIDDEN",
+                      "message": "Session ini milik akun lain. Silakan login dengan akun pemiliknya.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SESSION_INVALID",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SESSION_INVALID": {
+                    "summary": "Session tidak ditemukan atau sudah kedaluwarsa.",
+                    "value": {
+                      "status": "error",
+                      "code": 400,
+                      "error_code": "SESSION_INVALID",
+                      "message": "Session tidak ditemukan atau sudah kedaluwarsa.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "Data yang dikirim tidak valid.",
+                    "value": {
+                      "status": "error",
+                      "code": 422,
+                      "error_code": "VALIDATION_ERROR",
+                      "message": "Data yang dikirim tidak valid.",
+                      "errors": [
+                        {
+                          "field": "email",
+                          "message": "Format tidak valid."
+                        }
+                      ],
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "Terjadi kesalahan di server. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 500,
+                      "error_code": "INTERNAL_ERROR",
+                      "message": "Terjadi kesalahan di server. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 503,
+                      "error_code": "DATABASE_UNAVAILABLE",
+                      "message": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/quiz/matching/submit": {
+      "post": {
+        "tags": [
+          "Quiz"
+        ],
+        "summary": "Kirim jawaban Matching Kata-Gambar dan dapatkan nilai",
+        "operationId": "submit_quiz_matching_api_v1_quiz_matching_submit_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Khusus mode tamu (tanpa login): session_id dari POST /session. Diabaikan bila header Authorization dikirim.",
+              "title": "Session Id"
+            },
+            "description": "Khusus mode tamu (tanpa login): session_id dari POST /session. Diabaikan bila header Authorization dikirim."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchingSubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_MatchingSubmitOut_"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QUESTION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "QUESTION_NOT_FOUND": {
+                    "summary": "Soal tidak ditemukan.",
+                    "value": {
+                      "status": "error",
+                      "code": 404,
+                      "error_code": "QUESTION_NOT_FOUND",
+                      "message": "Soal tidak ditemukan.",
                       "meta": {
                         "timestamp": "2026-10-04T08:00:00Z",
                         "request_id": "ab12cd34"
@@ -5574,6 +6104,1426 @@
         }
       }
     },
+    "/api/v1/admin/questions": {
+      "get": {
+        "tags": [
+          "Admin - Bank Soal"
+        ],
+        "summary": "Daftar bank soal (terbaru dulu) + jumlah gabungan",
+        "operationId": "list_questions_api_v1_admin_questions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "multiple_choice",
+                    "matching_image"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Kosongkan untuk semua jenis",
+              "title": "Type"
+            },
+            "description": "Kosongkan untuk semua jenis"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Cari tulisan Arab/arti/transliterasi",
+              "title": "Search"
+            },
+            "description": "Cari tulisan Arab/arti/transliterasi"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_QuestionPage_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED, TOKEN_INVALID",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_REQUIRED": {
+                    "summary": "Silakan login terlebih dahulu.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "AUTH_REQUIRED",
+                      "message": "Silakan login terlebih dahulu.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "TOKEN_INVALID": {
+                    "summary": "Sesi login sudah berakhir. Silakan login kembali.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "TOKEN_INVALID",
+                      "message": "Sesi login sudah berakhir. Silakan login kembali.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACCOUNT_INACTIVE, ADMIN_REQUIRED",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ACCOUNT_INACTIVE": {
+                    "summary": "Akun sedang tidak aktif.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "ACCOUNT_INACTIVE",
+                      "message": "Akun sedang tidak aktif.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "ADMIN_REQUIRED": {
+                    "summary": "Halaman ini khusus admin.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "ADMIN_REQUIRED",
+                      "message": "Halaman ini khusus admin.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "Data yang dikirim tidak valid.",
+                    "value": {
+                      "status": "error",
+                      "code": 422,
+                      "error_code": "VALIDATION_ERROR",
+                      "message": "Data yang dikirim tidak valid.",
+                      "errors": [
+                        {
+                          "field": "email",
+                          "message": "Format tidak valid."
+                        }
+                      ],
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "Terjadi kesalahan di server. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 500,
+                      "error_code": "INTERNAL_ERROR",
+                      "message": "Terjadi kesalahan di server. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 503,
+                      "error_code": "DATABASE_UNAVAILABLE",
+                      "message": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin - Bank Soal"
+        ],
+        "summary": "Tambah soal baru",
+        "operationId": "create_question_api_v1_admin_questions_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_QuestionOut_"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "QUESTION_BANK_FULL",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "QUESTION_BANK_FULL": {
+                    "summary": "Bank soal sudah penuh (maksimal 70 soal). Hapus soal lama dulu.",
+                    "value": {
+                      "status": "error",
+                      "code": 409,
+                      "error_code": "QUESTION_BANK_FULL",
+                      "message": "Bank soal sudah penuh (maksimal 70 soal). Hapus soal lama dulu.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED, TOKEN_INVALID",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_REQUIRED": {
+                    "summary": "Silakan login terlebih dahulu.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "AUTH_REQUIRED",
+                      "message": "Silakan login terlebih dahulu.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "TOKEN_INVALID": {
+                    "summary": "Sesi login sudah berakhir. Silakan login kembali.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "TOKEN_INVALID",
+                      "message": "Sesi login sudah berakhir. Silakan login kembali.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACCOUNT_INACTIVE, ADMIN_REQUIRED",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ACCOUNT_INACTIVE": {
+                    "summary": "Akun sedang tidak aktif.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "ACCOUNT_INACTIVE",
+                      "message": "Akun sedang tidak aktif.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "ADMIN_REQUIRED": {
+                    "summary": "Halaman ini khusus admin.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "ADMIN_REQUIRED",
+                      "message": "Halaman ini khusus admin.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "Data yang dikirim tidak valid.",
+                    "value": {
+                      "status": "error",
+                      "code": 422,
+                      "error_code": "VALIDATION_ERROR",
+                      "message": "Data yang dikirim tidak valid.",
+                      "errors": [
+                        {
+                          "field": "email",
+                          "message": "Format tidak valid."
+                        }
+                      ],
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "Terjadi kesalahan di server. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 500,
+                      "error_code": "INTERNAL_ERROR",
+                      "message": "Terjadi kesalahan di server. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 503,
+                      "error_code": "DATABASE_UNAVAILABLE",
+                      "message": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/questions/{question_id}": {
+      "get": {
+        "tags": [
+          "Admin - Bank Soal"
+        ],
+        "summary": "Detail satu soal",
+        "operationId": "get_question_api_v1_admin_questions__question_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_QuestionOut_"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QUESTION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "QUESTION_NOT_FOUND": {
+                    "summary": "Soal tidak ditemukan.",
+                    "value": {
+                      "status": "error",
+                      "code": 404,
+                      "error_code": "QUESTION_NOT_FOUND",
+                      "message": "Soal tidak ditemukan.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED, TOKEN_INVALID",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_REQUIRED": {
+                    "summary": "Silakan login terlebih dahulu.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "AUTH_REQUIRED",
+                      "message": "Silakan login terlebih dahulu.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "TOKEN_INVALID": {
+                    "summary": "Sesi login sudah berakhir. Silakan login kembali.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "TOKEN_INVALID",
+                      "message": "Sesi login sudah berakhir. Silakan login kembali.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACCOUNT_INACTIVE, ADMIN_REQUIRED",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ACCOUNT_INACTIVE": {
+                    "summary": "Akun sedang tidak aktif.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "ACCOUNT_INACTIVE",
+                      "message": "Akun sedang tidak aktif.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "ADMIN_REQUIRED": {
+                    "summary": "Halaman ini khusus admin.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "ADMIN_REQUIRED",
+                      "message": "Halaman ini khusus admin.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "Data yang dikirim tidak valid.",
+                    "value": {
+                      "status": "error",
+                      "code": 422,
+                      "error_code": "VALIDATION_ERROR",
+                      "message": "Data yang dikirim tidak valid.",
+                      "errors": [
+                        {
+                          "field": "email",
+                          "message": "Format tidak valid."
+                        }
+                      ],
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "Terjadi kesalahan di server. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 500,
+                      "error_code": "INTERNAL_ERROR",
+                      "message": "Terjadi kesalahan di server. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 503,
+                      "error_code": "DATABASE_UNAVAILABLE",
+                      "message": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Admin - Bank Soal"
+        ],
+        "summary": "Ubah teks soal (gambar tidak berubah)",
+        "operationId": "update_question_api_v1_admin_questions__question_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_QuestionOut_"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QUESTION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "QUESTION_NOT_FOUND": {
+                    "summary": "Soal tidak ditemukan.",
+                    "value": {
+                      "status": "error",
+                      "code": 404,
+                      "error_code": "QUESTION_NOT_FOUND",
+                      "message": "Soal tidak ditemukan.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED, TOKEN_INVALID",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_REQUIRED": {
+                    "summary": "Silakan login terlebih dahulu.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "AUTH_REQUIRED",
+                      "message": "Silakan login terlebih dahulu.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "TOKEN_INVALID": {
+                    "summary": "Sesi login sudah berakhir. Silakan login kembali.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "TOKEN_INVALID",
+                      "message": "Sesi login sudah berakhir. Silakan login kembali.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACCOUNT_INACTIVE, ADMIN_REQUIRED",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ACCOUNT_INACTIVE": {
+                    "summary": "Akun sedang tidak aktif.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "ACCOUNT_INACTIVE",
+                      "message": "Akun sedang tidak aktif.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "ADMIN_REQUIRED": {
+                    "summary": "Halaman ini khusus admin.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "ADMIN_REQUIRED",
+                      "message": "Halaman ini khusus admin.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "Data yang dikirim tidak valid.",
+                    "value": {
+                      "status": "error",
+                      "code": 422,
+                      "error_code": "VALIDATION_ERROR",
+                      "message": "Data yang dikirim tidak valid.",
+                      "errors": [
+                        {
+                          "field": "email",
+                          "message": "Format tidak valid."
+                        }
+                      ],
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "Terjadi kesalahan di server. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 500,
+                      "error_code": "INTERNAL_ERROR",
+                      "message": "Terjadi kesalahan di server. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 503,
+                      "error_code": "DATABASE_UNAVAILABLE",
+                      "message": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Admin - Bank Soal"
+        ],
+        "summary": "Hapus soal permanen beserta gambarnya",
+        "operationId": "delete_question_api_v1_admin_questions__question_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_QuestionOut_"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QUESTION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "QUESTION_NOT_FOUND": {
+                    "summary": "Soal tidak ditemukan.",
+                    "value": {
+                      "status": "error",
+                      "code": 404,
+                      "error_code": "QUESTION_NOT_FOUND",
+                      "message": "Soal tidak ditemukan.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED, TOKEN_INVALID",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_REQUIRED": {
+                    "summary": "Silakan login terlebih dahulu.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "AUTH_REQUIRED",
+                      "message": "Silakan login terlebih dahulu.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "TOKEN_INVALID": {
+                    "summary": "Sesi login sudah berakhir. Silakan login kembali.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "TOKEN_INVALID",
+                      "message": "Sesi login sudah berakhir. Silakan login kembali.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACCOUNT_INACTIVE, ADMIN_REQUIRED",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ACCOUNT_INACTIVE": {
+                    "summary": "Akun sedang tidak aktif.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "ACCOUNT_INACTIVE",
+                      "message": "Akun sedang tidak aktif.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "ADMIN_REQUIRED": {
+                    "summary": "Halaman ini khusus admin.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "ADMIN_REQUIRED",
+                      "message": "Halaman ini khusus admin.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "Data yang dikirim tidak valid.",
+                    "value": {
+                      "status": "error",
+                      "code": 422,
+                      "error_code": "VALIDATION_ERROR",
+                      "message": "Data yang dikirim tidak valid.",
+                      "errors": [
+                        {
+                          "field": "email",
+                          "message": "Format tidak valid."
+                        }
+                      ],
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "Terjadi kesalahan di server. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 500,
+                      "error_code": "INTERNAL_ERROR",
+                      "message": "Terjadi kesalahan di server. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 503,
+                      "error_code": "DATABASE_UNAVAILABLE",
+                      "message": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/questions/{question_id}/image": {
+      "put": {
+        "tags": [
+          "Admin - Bank Soal"
+        ],
+        "summary": "Unggah/ganti gambar soal Matching",
+        "operationId": "upload_question_image_api_v1_admin_questions__question_id__image_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_question_image_api_v1_admin_questions__question_id__image_put"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_QuestionOut_"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QUESTION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "QUESTION_NOT_FOUND": {
+                    "summary": "Soal tidak ditemukan.",
+                    "value": {
+                      "status": "error",
+                      "code": 404,
+                      "error_code": "QUESTION_NOT_FOUND",
+                      "message": "Soal tidak ditemukan.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "QUESTION_IMAGE_NOT_ALLOWED, INVALID_IMAGE",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "QUESTION_IMAGE_NOT_ALLOWED": {
+                    "summary": "Gambar hanya bisa diunggah untuk soal Matching Gambar.",
+                    "value": {
+                      "status": "error",
+                      "code": 400,
+                      "error_code": "QUESTION_IMAGE_NOT_ALLOWED",
+                      "message": "Gambar hanya bisa diunggah untuk soal Matching Gambar.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "INVALID_IMAGE": {
+                    "summary": "File yang dikirim harus berupa gambar (JPG/PNG).",
+                    "value": {
+                      "status": "error",
+                      "code": 400,
+                      "error_code": "INVALID_IMAGE",
+                      "message": "File yang dikirim harus berupa gambar (JPG/PNG).",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "IMAGE_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "IMAGE_TOO_LARGE": {
+                    "summary": "Ukuran gambar terlalu besar.",
+                    "value": {
+                      "status": "error",
+                      "code": 413,
+                      "error_code": "IMAGE_TOO_LARGE",
+                      "message": "Ukuran gambar terlalu besar.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED, TOKEN_INVALID",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_REQUIRED": {
+                    "summary": "Silakan login terlebih dahulu.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "AUTH_REQUIRED",
+                      "message": "Silakan login terlebih dahulu.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "TOKEN_INVALID": {
+                    "summary": "Sesi login sudah berakhir. Silakan login kembali.",
+                    "value": {
+                      "status": "error",
+                      "code": 401,
+                      "error_code": "TOKEN_INVALID",
+                      "message": "Sesi login sudah berakhir. Silakan login kembali.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACCOUNT_INACTIVE, ADMIN_REQUIRED",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ACCOUNT_INACTIVE": {
+                    "summary": "Akun sedang tidak aktif.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "ACCOUNT_INACTIVE",
+                      "message": "Akun sedang tidak aktif.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "ADMIN_REQUIRED": {
+                    "summary": "Halaman ini khusus admin.",
+                    "value": {
+                      "status": "error",
+                      "code": 403,
+                      "error_code": "ADMIN_REQUIRED",
+                      "message": "Halaman ini khusus admin.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "Data yang dikirim tidak valid.",
+                    "value": {
+                      "status": "error",
+                      "code": 422,
+                      "error_code": "VALIDATION_ERROR",
+                      "message": "Data yang dikirim tidak valid.",
+                      "errors": [
+                        {
+                          "field": "email",
+                          "message": "Format tidak valid."
+                        }
+                      ],
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "Terjadi kesalahan di server. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 500,
+                      "error_code": "INTERNAL_ERROR",
+                      "message": "Terjadi kesalahan di server. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                    "value": {
+                      "status": "error",
+                      "code": 503,
+                      "error_code": "DATABASE_UNAVAILABLE",
+                      "message": "Server sedang tidak bisa mengakses database. Coba lagi nanti.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/": {
       "get": {
         "summary": "Root",
@@ -5898,6 +7848,104 @@
         ],
         "title": "ApiResponse[HistoryItemOut]"
       },
+      "ApiResponse_MatchingQuizOut_": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "success",
+            "examples": [
+              "success"
+            ]
+          },
+          "code": {
+            "type": "integer",
+            "title": "Code",
+            "default": 200,
+            "examples": [
+              200
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchingQuizOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meta": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Meta",
+            "examples": [
+              {
+                "timestamp": "2026-10-04T08:00:00Z"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ApiResponse[MatchingQuizOut]"
+      },
+      "ApiResponse_MatchingSubmitOut_": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "success",
+            "examples": [
+              "success"
+            ]
+          },
+          "code": {
+            "type": "integer",
+            "title": "Code",
+            "default": 200,
+            "examples": [
+              200
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchingSubmitOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meta": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Meta",
+            "examples": [
+              {
+                "timestamp": "2026-10-04T08:00:00Z"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ApiResponse[MatchingSubmitOut]"
+      },
       "ApiResponse_NoneType_": {
         "properties": {
           "status": {
@@ -6087,6 +8135,104 @@
           "message"
         ],
         "title": "ApiResponse[Page[VocabOut]]"
+      },
+      "ApiResponse_QuestionOut_": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "success",
+            "examples": [
+              "success"
+            ]
+          },
+          "code": {
+            "type": "integer",
+            "title": "Code",
+            "default": 200,
+            "examples": [
+              200
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuestionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meta": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Meta",
+            "examples": [
+              {
+                "timestamp": "2026-10-04T08:00:00Z"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ApiResponse[QuestionOut]"
+      },
+      "ApiResponse_QuestionPage_": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "success",
+            "examples": [
+              "success"
+            ]
+          },
+          "code": {
+            "type": "integer",
+            "title": "Code",
+            "default": 200,
+            "examples": [
+              200
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuestionPage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meta": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Meta",
+            "examples": [
+              {
+                "timestamp": "2026-10-04T08:00:00Z"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ApiResponse[QuestionPage]"
       },
       "ApiResponse_QuizOut_": {
         "properties": {
@@ -6593,6 +8739,21 @@
         ],
         "title": "Body_recognize_arabic_image_api_v1_recognize_post"
       },
+      "Body_upload_question_image_api_v1_admin_questions__question_id__image_put": {
+        "properties": {
+          "image": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Image",
+            "description": "Gambar JPG/PNG/WEBP"
+          }
+        },
+        "type": "object",
+        "required": [
+          "image"
+        ],
+        "title": "Body_upload_question_image_api_v1_admin_questions__question_id__image_put"
+      },
       "ChangePasswordRequest": {
         "properties": {
           "current_password": {
@@ -6943,6 +9104,181 @@
         "type": "object",
         "title": "LogoutRequest"
       },
+      "MatchingAnswerIn": {
+        "properties": {
+          "question_id": {
+            "type": "integer",
+            "title": "Question Id"
+          },
+          "selected_image_id": {
+            "type": "integer",
+            "title": "Selected Image Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_id",
+          "selected_image_id"
+        ],
+        "title": "MatchingAnswerIn"
+      },
+      "MatchingAnswerResult": {
+        "properties": {
+          "question_id": {
+            "type": "integer",
+            "title": "Question Id"
+          },
+          "selected_image_id": {
+            "type": "integer",
+            "title": "Selected Image Id"
+          },
+          "correct_image_id": {
+            "type": "integer",
+            "title": "Correct Image Id"
+          },
+          "is_correct": {
+            "type": "boolean",
+            "title": "Is Correct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_id",
+          "selected_image_id",
+          "correct_image_id",
+          "is_correct"
+        ],
+        "title": "MatchingAnswerResult"
+      },
+      "MatchingImageOut": {
+        "properties": {
+          "image_id": {
+            "type": "integer",
+            "title": "Image Id",
+            "description": "Sama dengan question_id pemilik gambar, jadi FE bisa langsung memberi warna benar/salah (seperti correct_answer di Pilihan Ganda)."
+          },
+          "image_url": {
+            "type": "string",
+            "title": "Image Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "image_id",
+          "image_url"
+        ],
+        "title": "MatchingImageOut"
+      },
+      "MatchingPairOut": {
+        "properties": {
+          "question_id": {
+            "type": "integer",
+            "title": "Question Id"
+          },
+          "arabic": {
+            "type": "string",
+            "title": "Arabic",
+            "examples": [
+              "كِتَابٌ"
+            ]
+          },
+          "transliteration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transliteration",
+            "examples": [
+              "Kitābun"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_id",
+          "arabic"
+        ],
+        "title": "MatchingPairOut"
+      },
+      "MatchingQuizOut": {
+        "properties": {
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/MatchingPairOut"
+            },
+            "type": "array",
+            "title": "Pairs"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/MatchingImageOut"
+            },
+            "type": "array",
+            "title": "Images",
+            "description": "Urutan diacak terpisah dari pairs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pairs",
+          "images"
+        ],
+        "title": "MatchingQuizOut"
+      },
+      "MatchingSubmitOut": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "correct": {
+            "type": "integer",
+            "title": "Correct"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score",
+            "description": "Nilai 0-100"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/MatchingAnswerResult"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "correct",
+          "score",
+          "results"
+        ],
+        "title": "MatchingSubmitOut"
+      },
+      "MatchingSubmitRequest": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/MatchingAnswerIn"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Answers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answers"
+        ],
+        "title": "MatchingSubmitRequest"
+      },
       "Page_HistoryItemOut_": {
         "properties": {
           "items": {
@@ -7030,6 +9366,244 @@
           "limit"
         ],
         "title": "Pagination"
+      },
+      "QuestionBankSummary": {
+        "properties": {
+          "total_questions": {
+            "type": "integer",
+            "title": "Total Questions",
+            "description": "Total gabungan kedua jenis di seluruh halaman"
+          },
+          "multiple_choice": {
+            "type": "integer",
+            "title": "Multiple Choice"
+          },
+          "matching_image": {
+            "type": "integer",
+            "title": "Matching Image"
+          },
+          "minimum_questions": {
+            "type": "integer",
+            "title": "Minimum Questions",
+            "default": 40
+          },
+          "maximum_questions": {
+            "type": "integer",
+            "title": "Maximum Questions",
+            "default": 70
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_questions",
+          "multiple_choice",
+          "matching_image"
+        ],
+        "title": "QuestionBankSummary"
+      },
+      "QuestionCreate": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "multiple_choice",
+              "matching_image"
+            ],
+            "title": "Type"
+          },
+          "arabic": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Arabic",
+            "examples": [
+              "كِتَابٌ"
+            ]
+          },
+          "meaning": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meaning",
+            "description": "Wajib untuk multiple_choice (jawaban benar)",
+            "examples": [
+              "Buku"
+            ]
+          },
+          "transliteration": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 150
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transliteration",
+            "examples": [
+              "Kitābun"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "arabic"
+        ],
+        "title": "QuestionCreate"
+      },
+      "QuestionOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "multiple_choice",
+              "matching_image"
+            ],
+            "title": "Type"
+          },
+          "arabic": {
+            "type": "string",
+            "title": "Arabic"
+          },
+          "meaning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meaning"
+          },
+          "transliteration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transliteration"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url",
+            "description": "URL lengkap gambar; null kalau belum diunggah"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "arabic",
+          "meaning",
+          "transliteration",
+          "image_url",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "QuestionOut"
+      },
+      "QuestionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/QuestionBankSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "pagination",
+          "summary"
+        ],
+        "title": "QuestionPage"
+      },
+      "QuestionUpdate": {
+        "properties": {
+          "arabic": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 150,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arabic"
+          },
+          "meaning": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meaning"
+          },
+          "transliteration": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 150
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transliteration",
+            "description": "\"\" = kosongkan"
+          }
+        },
+        "type": "object",
+        "title": "QuestionUpdate"
       },
       "QuizAnswerIn": {
         "properties": {
@@ -7123,7 +9697,7 @@
           "word_id": {
             "type": "integer",
             "title": "Word Id",
-            "description": "Kirim balik nilai ini saat submit jawaban"
+            "description": "ID soal di bank soal; kirim balik saat submit. Nama field dipertahankan dari versi kamus supaya aplikasi tidak perlu diubah."
           },
           "question_type": {
             "type": "string",
