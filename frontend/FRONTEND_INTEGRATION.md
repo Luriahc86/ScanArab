@@ -1,6 +1,57 @@
 # Finalisasi frontend Android ScanArab
 
-Tanggal pemeriksaan: 28–29 Oktober 2026. Semua perubahan berada di `frontend/`. Backend, AI, database, role akun, endpoint, dan konfigurasi server tidak diubah atau dijalankan. Tidak ada seed, migrasi, akun admin hardcode, bypass login, ataupun mode demo baru.
+Laporan implementasi dan validasi Android: 28–29 Oktober 2026. Tinjauan backend terbaru: 5 November 2026, dijelaskan di bawah. Semua perubahan oleh frontend berada di `frontend/`. Backend, AI, database, role akun, endpoint, dan konfigurasi server tidak diubah atau dijalankan oleh pekerjaan frontend ini. Tidak ada seed, migrasi, akun admin hardcode, bypass login, ataupun mode demo baru.
+
+## Pembaruan backend 5 November 2026
+
+**Kesimpulan:** masalah sintaks scan yang dilaporkan sebelumnya sudah diperbaiki, dan import `Literal` yang diperlukan schema scan sudah ditambahkan. Delapan kebutuhan API dalam bagian [kontrak untuk tim backend](#kontrak-yang-perlu-disampaikan-ke-tim-backend) belum mendapat implementasi tambahan. Scan secara keseluruhan masih belum dapat ditandai selesai.
+
+Pemeriksaan memakai checkout lokal `90cc7ac` (merge PR #21), dengan perubahan backend `65059ae` dibanding `78e67d4` (versi setelah pekerjaan frontend masuk). `git diff 78e67d4..HEAD -- backend` hanya menunjukkan perubahan pada `app/api/v1/endpoints/recognize.py` dan `app/schemas/recognize.py`. Router, OpenAPI, API admin, schema kuis, layanan email, serta script pemberian role tidak berubah. Tinjauan ini tidak memverifikasi versi deployment atau perubahan remote yang belum masuk checkout lokal.
+
+### Perubahan yang dapat dicentang
+
+- [x] **Blok `if` kosong pada scan diperbaiki.** Baris `if not harakat:` yang sebelumnya menyebabkan `IndentationError` dihapus oleh backend. Pemeriksaan `ast.parse` terhadap 66 file Python di `backend/app` kini tidak menemukan kesalahan sintaks. Ini membuktikan sintaks dapat dibaca, bukan bahwa seluruh import, koneksi database, atau endpoint berhasil dijalankan.
+- [x] **Import `Literal` untuk schema scan ditambahkan.** [Schema respons](../backend/app/schemas/recognize.py) sekarang mengimpor `Literal` yang dipakai oleh `harakat_status`. Field tersebut sudah ada sebelum update ini; perubahan terbaru memperbaiki import, bukan menambahkan fitur scan baru.
+
+### Checklist kebutuhan yang masih terbuka
+
+Kotak di bawah berarti kebutuhan API sudah lengkap pada kode yang diperiksa; pengujian backend nyata dicatat terpisah. Ketersediaan sebagian fungsi belum cukup untuk menutup satu kebutuhan.
+
+- [ ] **CRUD bank soal:** belum ada route list/detail/create/update/delete untuk bank Pilihan Ganda maupun Matching Gambar pada [router](../backend/app/api/v1/api.py) dan [OpenAPI](../backend/openapi.json). `GET /quiz/vocab` tetap membangkitkan soal dari kamus, bukan mengelola bank soal admin.
+- [ ] **Total gabungan 40–70:** belum ada metadata jumlah seluruh bank gabungan, batas maksimum 70, atau error penolakan batas bank. Pagination akun/kamus dan `limit` jumlah soal kuis bukan pengganti metadata ini.
+- [ ] **Gambar soal:** belum ada `image_id`/`image_url`, unggah multipart untuk ID soal, aturan validasi gambar soal, atau kontrak mempertahankan gambar lama. Multipart `image` di `/recognize` dipakai untuk OCR, bukan unggah gambar bank soal.
+- [ ] **Kuis matching:** [schema kuis](../backend/app/schemas/quiz.py) tetap hanya menerima `arabic_to_indonesian` dan `indonesian_to_arabic`, dengan `selected_answer` berupa teks. Belum ada pengambilan pasangan bergambar atau penilaian berdasarkan ID gambar/pasangan. `question_id` yang ada hanya nomor urut dalam sesi kuis.
+- [ ] **Hapus akun permanen, jika dibutuhkan:** [endpoint admin](../backend/app/api/v1/endpoints/admin_users.py) masih menetapkan `is_active=false` dan mencabut sesi. Penonaktifan sudah tersedia serta dipakai frontend; penghapusan data permanen belum tersedia.
+- [ ] **Email reset atau kegagalan layanan yang jelas:** [layanan notifikasi](../backend/app/services/notification_service.py) masih hanya mencatat token atau memakai mode uji. [Endpoint forgot-password](../backend/app/api/v1/endpoints/auth.py) tetap memberikan respons sukses bersyarat tanpa bukti pengiriman email. Belum ada pengiriman email maupun error khusus layanan email tidak tersedia.
+- [ ] **Foto profil:** belum ada endpoint upload atau field avatar URL. Ini tetap kebutuhan bersyarat; frontend menggunakan inisial dan tidak menyediakan unggah foto.
+- [ ] **Idempotensi:** scan dan submit kuis belum menerima kunci idempotensi. Pencegahan klik berulang di frontend tidak menjamin request yang diulang setelah timeout hanya disimpan sekali oleh server.
+
+### Fitur lama dan status akun
+
+`user.role` pada login/profil, `GET /admin/users`, proteksi akun admin, serta `DELETE /admin/users/{id}` untuk penonaktifan **sudah tersedia sebelum update terbaru**. Frontend sudah memetakan kontrak tersebut, tetapi keberhasilan terhadap backend nyata belum diverifikasi. Backend juga memiliki POST/PATCH akun sejak versi sebelumnya; UI tambah/edit akun tetap tidak termasuk lingkup yang diminta.
+
+Judul commit `65059ae` menyebut penambahan akun admin. Diff hanya membuktikan dua perbaikan kode scan, bukan isi database. Script [make_admin.py](../backend/app/db/make_admin.py) juga tidak berubah. Karena tidak ada login nyata yang berhasil pada tinjauan ini, keberadaan, password, dan role akun admin/user tidak ditandai selesai. Tidak ada akun dibuat, role diubah, atau kredensial ditulis ke dokumentasi/source pada pemeriksaan ini.
+
+### Masalah scan yang masih perlu ditangani backend
+
+1. **Referensi `img_meta` belum terdefinisi.** [Endpoint recognize](../backend/app/api/v1/endpoints/recognize.py) membaca `img_meta["processed_dimensions"]` dan `img_meta["bytes_saved"]` pada baris 180–181, tetapi variabel tersebut tidak pernah diisi atau diimpor. Jalur yang mencapai penyusunan metadata ini akan gagal. `db.commit()` berada sebelum bagian tersebut, sehingga error respons juga tidak boleh dianggap sebagai bukti bahwa scan belum tersimpan. Temuan ini berasal dari analisis kode, bukan percobaan scan nyata.
+2. **README backend belum selaras dengan implementasi scan.** README menyebut HTTP 207/`partial_success`, `translation_status`, `translation_error_code`, dan `meta.latency`. Handler/schema saat ini tidak mengembalikan kontrak tersebut; variabel status lokal tidak diteruskan ke respons. Pengujian AI yang tersedia juga merujuk `TranslationResult` dan `translate_arabic_to_indonesian_with_metadata` yang tidak ada pada implementasi layanan/handler saat ini. Isi tes dibaca, bukan dijalankan; keberadaan tes tidak dijadikan bukti kelulusan.
+3. **OpenAPI scan perlu diselaraskan oleh backend.** Schema source memiliki `harakat_status`, tetapi schema `RecognizeResponseData` di `openapi.json` belum mencantumkannya. OpenAPI juga belum mendokumentasikan respons 207. Tim backend perlu memastikan kontrak yang benar-benar dikirim sebelum frontend menambah penanganan hasil parsial.
+
+Ketiga temuan tersebut belum diperbaiki dalam pekerjaan ini karena lingkupnya pemeriksaan dan pembaruan dokumentasi frontend.
+
+### Dampak pada pekerjaan frontend berikutnya
+
+- Tidak ada endpoint baru pada update ini yang membuka integrasi CRUD soal, penghitung bank, unggah gambar, atau matching. Kontrol frontend terkait tetap menunggu kontrak backend; checklist tidak ditutup berdasarkan judul commit.
+- Setelah backend yang berjalan tersedia, uji login normal dan `auth/me` untuk memastikan akun serta role, lalu daftar akun, profil, riwayat, statistik, dan kuis pilihan ganda melalui kontrak yang sudah ada.
+- Scan perlu perbaikan `img_meta` serta kepastian kontrak respons. Jika backend akhirnya menyediakan HTTP 207/`partial_success`, frontend perlu menyesuaikan `apiCall`, DTO, dan tampilan agar hasil OCR dengan terjemahan gagal tetap ditampilkan secara benar. Saat ini `apiCall` hanya menerima envelope `status == "success"`; penyesuaian ini belum dilakukan pada tinjauan dokumentasi.
+
+### Verifikasi yang benar-benar dilakukan pada 5 November 2026
+
+- Membandingkan diff Git, router yang terdaftar, handler, model respons, OpenAPI, dan kode frontend terkait; tidak mengimpor atau menjalankan aplikasi backend.
+- Memeriksa sintaks dengan `ast.parse` terhadap **66 file Python: tidak ada kesalahan sintaks**. Versi lama endpoint scan dibandingkan dan masih menghasilkan kesalahan indentasi pada pemeriksaan versi tersebut. Tidak dibuat bytecode/cache, seed, atau migrasi.
+- GET nyata baca-saja ke `http://127.0.0.1:8000/api/v1/health` dan `http://127.0.0.1:8001/api/v1/health` **keduanya gagal terhubung**. Port 8001 juga diperiksa karena disebut sebagai alternatif backend pada README. Tidak ada fitur yang baru terbukti berhasil pada runtime dari pemeriksaan ini; URL deployment lain belum diberikan.
+- Tidak melakukan login, membuat akun, mengubah role, mengunggah gambar, atau menjalankan request mutasi. Build Android, tes unit/instrumentasi, serta suite tes backend **tidak dijalankan ulang**, karena perubahan kali ini hanya dokumentasi. Hasil Android di bagian akhir laporan merupakan bukti historis 28–29 Oktober, bukan hasil pengujian ulang backend terbaru.
 
 ## Implementasi
 
@@ -43,7 +94,7 @@ Konfigurasi URL mendukung `-PSCANARAB_API_URL`, environment `SCANARAB_API_URL`, 
 
 ## Kontrak yang perlu disampaikan ke tim backend
 
-Berikut **kebutuhan/usulan**, bukan endpoint yang sudah ada dan bukan request yang dikirim aplikasi:
+Berikut **kebutuhan/usulan**, bukan endpoint yang sudah ada dan bukan request yang dikirim aplikasi. Daftar ini diperiksa ulang pada 5 November 2026 dan masih terbuka; status per kebutuhan tercatat pada checklist pembaruan di atas:
 
 | Kebutuhan | Kontrak yang perlu disepakati |
 |---|---|
@@ -56,9 +107,11 @@ Berikut **kebutuhan/usulan**, bukan endpoint yang sudah ada dan bukan request ya
 | Pengiriman reset email | `notification_service.py` saat ini mencatat token ke log (atau respons mode uji) dan tidak mengirim email. Backend perlu benar-benar mengirim atau mengembalikan error terstruktur saat layanan tidak tersedia. Frontend tidak membaca log token, mengonfigurasi SMTP, atau menyatakan pengiriman email pasti berhasil. |
 | Idempotensi | Submit kuis dan scan belum menyediakan kunci idempotensi. Retry manual setelah timeout bisa menemukan request pertama sebenarnya telah disimpan server. Frontend menonaktifkan retry otomatis OkHttp dan tombol berulang, tetapi jaminan exactly-once membutuhkan dukungan server. |
 
-Pemeriksaan baca-saja juga menemukan `backend/app/api/v1/endpoints/recognize.py:86` gagal diparse Python: blok `if` pada baris 85 belum memiliki isi. Berkas ini tidak diubah. Hal ini perlu diperbaiki oleh pemilik backend sebelum backend dari checkout ini dapat dijalankan.
+**Temuan lama sudah ditutup pada tingkat sintaks:** kesalahan indentasi `backend/app/api/v1/endpoints/recognize.py:86` yang ditemukan pada 28–29 Oktober diperbaiki oleh divisi backend pada commit `65059ae`. Import `Literal` untuk schema juga sudah ditambahkan. Status keseluruhan scan tetap terbuka karena masalah `img_meta`, ketidaksesuaian dokumentasi respons, dan belum adanya verifikasi runtime, sebagaimana dirinci pada pembaruan 5 November di atas.
 
-## Bukti dan batas verifikasi
+## Bukti dan batas verifikasi Android 28–29 Oktober 2026
+
+Bagian ini mempertahankan hasil implementasi terdahulu. Pemeriksaan dokumentasi 5 November tidak menjalankan ulang build atau pengujian Android berikut.
 
 - Request nyata baca-saja `GET http://127.0.0.1:8000/api/v1/health` dan `GET .../vocabulary?page=1&limit=1` gagal terhubung. Bukti: `validation/backend-readonly-probe.json`. **Belum ada fitur yang terbukti berhasil terhubung ke backend ScanArab sungguhan dalam sesi ini.**
 - Pemetaan endpoint di atas diverifikasi terhadap source backend dan OpenAPI lokal. Pengujian MockWebServer memeriksa kontrak frontend, bukan deployment backend. Tidak ada pengujian create/edit/delete terhadap data backend nyata.
