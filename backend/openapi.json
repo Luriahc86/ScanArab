@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MufradatAR Backend",
-    "description": "\nKontrak API backend SiARAB / MufradatAR. Semua endpoint berada di bawah `/api/v1`.\n\n### Bentuk respons\n**Sukses**\n```json\n{\"status\": \"success\", \"code\": 200, \"message\": \"...\", \"data\": { ... }, \"meta\": {\"timestamp\": \"...\"}}\n```\n**Gagal** (semua error, termasuk validasi, rate limit, dan server error)\n```json\n{\"status\": \"error\", \"code\": 401, \"error_code\": \"TOKEN_INVALID\", \"message\": \"...\",\n \"errors\": null, \"meta\": {\"timestamp\": \"...\", \"request_id\": \"ab12cd34\"}}\n```\n- Pakai `error_code` untuk logika di aplikasi; `message` boleh langsung ditampilkan ke user.\n- `errors` hanya terisi pada `VALIDATION_ERROR`: daftar `{field, message}` per field yang salah.\n- Waktu (`scanned_at`, `created_at`, dll.) selalu UTC; ubah ke waktu lokal di HP.\n\n### Identitas pengguna\n- **Login**: kirim header `Authorization: Bearer <access_token>` (klik tombol **Authorize** di kanan atas untuk mencoba di halaman ini).\n- **Tamu**: buat sesi lewat `POST /session`, lalu kirim `session_id` (query untuk GET, form field untuk `/recognize`).\n- Token dari register/login sudah terikat ke satu sesi, jadi user yang login **tidak perlu** `POST /session`.\n\n### Wajib untuk FE\nSetiap pemanggilan API harus menangani respons gagal dan timeout jaringan,\nsupaya layar loading tidak berputar selamanya. Minimal: tampilkan `message`, dan untuk\n`TOKEN_INVALID` hapus token lalu kembali ke layar login.\n\n### Daftar kode error\n| error_code | HTTP | Pesan bawaan |\n|---|---|---|\n| `VALIDATION_ERROR` | 422 | Data yang dikirim tidak valid. |\n| `BAD_REQUEST` | 400 | Permintaan tidak valid. |\n| `NOT_FOUND` | 404 | Endpoint tidak ditemukan. |\n| `METHOD_NOT_ALLOWED` | 405 | Metode HTTP tidak didukung untuk endpoint ini. |\n| `RATE_LIMITED` | 429 | Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi. |\n| `INTERNAL_ERROR` | 500 | Terjadi kesalahan di server. Coba lagi nanti. |\n| `DATABASE_UNAVAILABLE` | 503 | Server sedang tidak bisa mengakses database. Coba lagi nanti. |\n| `AUTH_REQUIRED` | 401 | Silakan login terlebih dahulu. |\n| `TOKEN_INVALID` | 401 | Sesi login sudah berakhir. Silakan login kembali. |\n| `INVALID_CREDENTIALS` | 401 | Email/username atau password salah. |\n| `ACCOUNT_INACTIVE` | 403 | Akun sedang tidak aktif. |\n| `EMAIL_TAKEN` | 409 | Email sudah terdaftar. |\n| `USERNAME_TAKEN` | 409 | Username sudah dipakai. |\n| `WRONG_CURRENT_PASSWORD` | 400 | Password lama tidak cocok. |\n| `PASSWORD_UNCHANGED` | 400 | Password baru harus berbeda dari password lama. |\n| `INVALID_RESET_TOKEN` | 400 | Token reset tidak valid, sudah dipakai, atau sudah kedaluwarsa. |\n| `ADMIN_REQUIRED` | 403 | Halaman ini khusus admin. |\n| `USER_NOT_FOUND` | 404 | Akun tidak ditemukan. |\n| `ADMIN_ACCOUNT_LOCKED` | 403 | Akun admin tidak bisa diubah atau dinonaktifkan dari dashboard. |\n| `SESSION_NOT_FOUND` | 404 | Session tidak ditemukan atau sudah kedaluwarsa. |\n| `SESSION_INVALID` | 400 | Session tidak ditemukan atau sudah kedaluwarsa. |\n| `SESSION_FORBIDDEN` | 403 | Session ini milik akun lain. Silakan login dengan akun pemiliknya. |\n| `INVALID_IMAGE` | 400 | File yang dikirim harus berupa gambar (JPG/PNG). |\n| `IMAGE_TOO_LARGE` | 413 | Ukuran gambar terlalu besar. |\n| `NO_ARABIC_TEXT` | 422 | Tidak ada teks Arab yang terbaca. Coba foto lebih dekat dan terang. |\n| `OCR_UNAVAILABLE` | 503 | Layanan pengenalan teks sedang tidak tersedia. Coba lagi nanti. |\n| `OCR_TIMEOUT` | 504 | Pengenalan teks terlalu lama. Coba lagi. |\n| `TRANSLATION_UNAVAILABLE` | 503 | Terjemahan untuk teks ini belum tersedia. |\n| `HISTORY_NOT_FOUND` | 404 | Riwayat scan tidak ditemukan. |\n| `VOCAB_NOT_FOUND` | 404 | Kosakata tidak ditemukan. |\n| `QUIZ_NOT_ENOUGH_VOCAB` | 409 | Kosakata di server belum cukup untuk membuat kuis (minimal 4 kata). |\n| `QUIZ_NO_HISTORY` | 409 | Belum ada riwayat scan untuk dijadikan soal. Scan beberapa kata dulu. |\n",
+    "description": "\nKontrak API backend SiARAB / MufradatAR. Semua endpoint berada di bawah `/api/v1`.\n\n### Bentuk respons\n**Sukses**\n```json\n{\"status\": \"success\", \"code\": 200, \"message\": \"...\", \"data\": { ... }, \"meta\": {\"timestamp\": \"...\"}}\n```\n**Gagal** (semua error, termasuk validasi, rate limit, dan server error)\n```json\n{\"status\": \"error\", \"code\": 401, \"error_code\": \"TOKEN_INVALID\", \"message\": \"...\",\n \"errors\": null, \"meta\": {\"timestamp\": \"...\", \"request_id\": \"ab12cd34\"}}\n```\n- Pakai `error_code` untuk logika di aplikasi; `message` boleh langsung ditampilkan ke user.\n- `errors` hanya terisi pada `VALIDATION_ERROR`: daftar `{field, message}` per field yang salah.\n- Waktu (`scanned_at`, `created_at`, dll.) selalu UTC; ubah ke waktu lokal di HP.\n\n### Identitas pengguna\n- **Login**: kirim header `Authorization: Bearer <access_token>` (klik tombol **Authorize** di kanan atas untuk mencoba di halaman ini).\n- **Tamu**: buat sesi lewat `POST /session`, lalu kirim `session_id` (query untuk GET, form field untuk `/recognize`).\n- Token dari register/login sudah terikat ke satu sesi, jadi user yang login **tidak perlu** `POST /session`.\n\n### Wajib untuk FE\nSetiap pemanggilan API harus menangani respons gagal dan timeout jaringan,\nsupaya layar loading tidak berputar selamanya. Minimal: tampilkan `message`, dan untuk\n`TOKEN_INVALID` hapus token lalu kembali ke layar login.\n\n### Daftar kode error\n| error_code | HTTP | Pesan bawaan |\n|---|---|---|\n| `VALIDATION_ERROR` | 422 | Data yang dikirim tidak valid. |\n| `BAD_REQUEST` | 400 | Permintaan tidak valid. |\n| `NOT_FOUND` | 404 | Endpoint tidak ditemukan. |\n| `METHOD_NOT_ALLOWED` | 405 | Metode HTTP tidak didukung untuk endpoint ini. |\n| `RATE_LIMITED` | 429 | Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi. |\n| `INTERNAL_ERROR` | 500 | Terjadi kesalahan di server. Coba lagi nanti. |\n| `DATABASE_UNAVAILABLE` | 503 | Server sedang tidak bisa mengakses database. Coba lagi nanti. |\n| `AUTH_REQUIRED` | 401 | Silakan login terlebih dahulu. |\n| `TOKEN_INVALID` | 401 | Sesi login sudah berakhir. Silakan login kembali. |\n| `INVALID_CREDENTIALS` | 401 | Email/username atau password salah. |\n| `ACCOUNT_INACTIVE` | 403 | Akun sedang tidak aktif. |\n| `EMAIL_TAKEN` | 409 | Email sudah terdaftar. |\n| `USERNAME_TAKEN` | 409 | Username sudah dipakai. |\n| `WRONG_CURRENT_PASSWORD` | 400 | Password lama tidak cocok. |\n| `PASSWORD_UNCHANGED` | 400 | Password baru harus berbeda dari password lama. |\n| `INVALID_RESET_TOKEN` | 400 | Token reset tidak valid, sudah dipakai, atau sudah kedaluwarsa. |\n| `ADMIN_REQUIRED` | 403 | Halaman ini khusus admin. |\n| `USER_NOT_FOUND` | 404 | Akun tidak ditemukan. |\n| `ADMIN_ACCOUNT_LOCKED` | 403 | Akun admin tidak bisa diubah atau dinonaktifkan dari dashboard. |\n| `SESSION_NOT_FOUND` | 404 | Session tidak ditemukan atau sudah kedaluwarsa. |\n| `SESSION_INVALID` | 400 | Session tidak ditemukan atau sudah kedaluwarsa. |\n| `SESSION_FORBIDDEN` | 403 | Session ini milik akun lain. Silakan login dengan akun pemiliknya. |\n| `INVALID_IMAGE` | 400 | File yang dikirim harus berupa gambar (JPG/PNG). |\n| `IMAGE_TOO_LARGE` | 413 | Ukuran gambar terlalu besar. |\n| `NO_ARABIC_TEXT` | 422 | Tidak ada teks Arab yang terbaca. Coba foto lebih dekat dan terang. |\n| `OCR_UNAVAILABLE` | 503 | Layanan pengenalan teks sedang tidak tersedia. Coba lagi nanti. |\n| `OCR_TIMEOUT` | 504 | Pengenalan teks terlalu lama. Coba lagi. |\n| `TRANSLATION_UNAVAILABLE` | 503 | Terjemahan untuk teks ini belum tersedia. |\n| `TRANSLATION_TIMEOUT` | 504 | Layanan terjemahan terlalu lama merespons. Coba lagi. |\n| `TRANSLATION_INVALID_RESPONSE` | 502 | Respons layanan terjemahan tidak valid. |\n| `HISTORY_NOT_FOUND` | 404 | Riwayat scan tidak ditemukan. |\n| `VOCAB_NOT_FOUND` | 404 | Kosakata tidak ditemukan. |\n| `QUIZ_NOT_ENOUGH_VOCAB` | 409 | Kosakata di server belum cukup untuk membuat kuis (minimal 4 kata). |\n| `QUIZ_NO_HISTORY` | 409 | Belum ada riwayat scan untuk dijadikan soal. Scan beberapa kata dulu. |\n",
     "version": "1.0.0"
   },
   "paths": {
@@ -1905,7 +1905,7 @@
             }
           },
           "504": {
-            "description": "OCR_TIMEOUT",
+            "description": "OCR_TIMEOUT, TRANSLATION_TIMEOUT",
             "content": {
               "application/json": {
                 "schema": {
@@ -1919,6 +1919,44 @@
                       "code": 504,
                       "error_code": "OCR_TIMEOUT",
                       "message": "Pengenalan teks terlalu lama. Coba lagi.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  },
+                  "TRANSLATION_TIMEOUT": {
+                    "summary": "Layanan terjemahan terlalu lama merespons. Coba lagi.",
+                    "value": {
+                      "status": "error",
+                      "code": 504,
+                      "error_code": "TRANSLATION_TIMEOUT",
+                      "message": "Layanan terjemahan terlalu lama merespons. Coba lagi.",
+                      "meta": {
+                        "timestamp": "2026-10-04T08:00:00Z",
+                        "request_id": "ab12cd34"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "TRANSLATION_INVALID_RESPONSE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "TRANSLATION_INVALID_RESPONSE": {
+                    "summary": "Respons layanan terjemahan tidak valid.",
+                    "value": {
+                      "status": "error",
+                      "code": 502,
+                      "error_code": "TRANSLATION_INVALID_RESPONSE",
+                      "message": "Respons layanan terjemahan tidak valid.",
                       "meta": {
                         "timestamp": "2026-10-04T08:00:00Z",
                         "request_id": "ab12cd34"
@@ -6527,7 +6565,7 @@
         "properties": {
           "image": {
             "type": "string",
-            "format": "binary",
+            "contentMediaType": "application/octet-stream",
             "title": "Image",
             "description": "Foto JPG/PNG berisi tulisan Arab"
           },
@@ -7265,6 +7303,17 @@
               "كِتَابٌ"
             ]
           },
+          "harakat_status": {
+            "type": "string",
+            "enum": [
+              "vocalized",
+              "no_diacritics",
+              "fallback_unvocalized"
+            ],
+            "title": "Harakat Status",
+            "description": "Status vokalisasi: diakritik diprediksi, tidak tersedia, atau fallback ke word_raw karena huruf dasar tidak cocok.",
+            "default": "no_diacritics"
+          },
           "translation": {
             "type": "string",
             "title": "Translation",
@@ -7312,6 +7361,29 @@
             ],
             "title": "Scan Id",
             "description": "id riwayat; null kalau tidak disimpan"
+          },
+          "translation_status": {
+            "type": "string",
+            "enum": [
+              "translated",
+              "disabled",
+              "unavailable"
+            ],
+            "title": "Translation Status",
+            "description": "Status terjemahan; unavailable berarti OCR tetap berhasil tetapi terjemahan belum tersedia.",
+            "default": "translated"
+          },
+          "translation_error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation Error Code",
+            "description": "Kode error provider bila OCR berhasil tetapi terjemahan gagal."
           }
         },
         "type": "object",
