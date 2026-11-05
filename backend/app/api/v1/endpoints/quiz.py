@@ -1,6 +1,6 @@
-# Endpoint kuis kosakata. Soal pilihan ganda dibuat acak dari kamus vocab_cache (atau
-# hanya dari kata yang pernah di-scan user), jawaban dinilai ulang di server berdasarkan
-# word_id, lalu disimpan ke quiz_attempt untuk ringkasan performa dan statistik.
+# Endpoint kuis. Soal Pilihan Ganda dan Matching Gambar diambil acak dari bank soal yang
+# diisi admin (tabel quiz_question, lihat endpoints/admin_questions.py). Jawaban dinilai
+# ulang di server, lalu disimpan ke quiz_attempt untuk ringkasan performa dan statistik.
 #
 # [FE] Alur layar Quiz Pilihan Ganda:
 #      1. GET /quiz/vocab?limit=10                 -> dapat daftar soal
@@ -11,24 +11,34 @@
 #      4. Layar Quiz ("Performa Terakhir") dan Home ("Progress Quiz") ambil dari
 #         GET /quiz/summary.
 #      Kalau user keluar di tengah kuis, cukup jangan panggil submit; tidak ada yang tersimpan.
-# [FE] Error 409 QUIZ_NOT_ENOUGH_VOCAB / QUIZ_NO_HISTORY: tampilkan message-nya dan ajak
-#      user scan kata dulu, jangan tampilkan layar kuis kosong.
+# [FE] Alur layar Matching Kata-Gambar:
+#      1. GET /quiz/matching?limit=4  -> pairs (tulisan Arab) + images (diacak terpisah)
+#      2. POST /quiz/matching/submit berisi {question_id, selected_image_id} per pasangan.
+# [FE] Error 409 QUIZ_NOT_ENOUGH_QUESTIONS: bank soal belum diisi admin (minimal 4 soal
+#      per jenis). QUIZ_NO_HISTORY: belum ada soal yang cocok dengan kata hasil scan.
+#      Tampilkan message-nya, jangan tampilkan layar kuis kosong.
 
 import random
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session as DBSession
 
 from app.api.deps import SCOPE_ERRORS, Scope, get_scope
 from app.core.database import get_db
 from app.core.errors import AppError
-from app.crud import crud_quiz, crud_vocabulary
+from app.crud import crud_question, crud_quiz, crud_vocabulary
 from app.models.quiz_attempt import QuizAttempt
+from app.models.quiz_question import QuizQuestion
 from app.models.scan_history import ScanHistory
-from app.models.vocab_cache import VocabCache
 from app.schemas.common import ApiResponse, error_responses
 from app.schemas.quiz import (
+    MatchingAnswerResult,
+    MatchingImageOut,
+    MatchingPairOut,
+    MatchingQuizOut,
+    MatchingSubmitOut,
+    MatchingSubmitRequest,
     QuizAnswerResult,
     QuizOut,
     QuizQuestionOut,
@@ -37,6 +47,8 @@ from app.schemas.quiz import (
     QuizSubmitRequest,
     QuizSummaryOut,
 )
+from app.services.question_image_service import image_url
+from app.utils.arabic_text import strip_harakat
 from app.utils.clock import local_day_start_utc, local_now
 from app.utils.response import success_response
 
@@ -47,16 +59,16 @@ RECENT_WINDOW = 10
 QUESTION_TYPES = ("arabic_to_indonesian", "indonesian_to_arabic")
 
 
-def _answer_of(vocab: VocabCache, question_type: str) -> str:
-    return vocab.meaning if question_type == "arabic_to_indonesian" else vocab.harakat_text
+def _answer_of(question: QuizQuestion, question_type: str) -> str:
+    return question.meaning if question_type == "arabic_to_indonesian" else question.arabic
 
 
 def _same_answer(a: str, b: str) -> bool:
     return a.strip().casefold() == b.strip().casefold()
 
 
-def _build_question(number: int, vocab: VocabCache, question_type: str, pool: list[VocabCache]):
-    answer = _answer_of(vocab, question_type)
+def _build_question(number: int, bank: QuizQuestion, question_type: str, pool: list[QuizQuestion]):
+    answer = _answer_of(bank, question_type)
 
     distractors: list[str] = []
     for other in random.sample(pool, len(pool)):
@@ -75,10 +87,10 @@ def _build_question(number: int, vocab: VocabCache, question_type: str, pool: li
     is_arabic_prompt = question_type == "arabic_to_indonesian"
     return QuizQuestionOut(
         question_id=number,
-        word_id=vocab.word_id,
+        word_id=bank.id,
         question_type=question_type,
-        prompt=vocab.harakat_text if is_arabic_prompt else vocab.meaning,
-        phonetic_transliteration=vocab.phonetic if is_arabic_prompt else None,
+        prompt=bank.arabic if is_arabic_prompt else bank.meaning,
+        phonetic_transliteration=bank.transliteration if is_arabic_prompt else None,
         options=options,
         correct_answer=answer,
     )
@@ -93,7 +105,7 @@ def _stats(answered: int, correct: int) -> QuizStats:
     "/quiz/vocab",
     response_model=ApiResponse[QuizOut],
     summary="Buat soal kuis pilihan ganda",
-    responses=error_responses("QUIZ_NOT_ENOUGH_VOCAB", "QUIZ_NO_HISTORY", *SCOPE_ERRORS),
+    responses=error_responses("QUIZ_NOT_ENOUGH_QUESTIONS", "QUIZ_NO_HISTORY", *SCOPE_ERRORS),
 )
 def get_quiz_vocab(
     limit: int = Query(5, ge=1, le=20, description="Jumlah soal"),
@@ -101,36 +113,37 @@ def get_quiz_vocab(
         "mixed", description="mixed = jenis soal diacak per nomor"
     ),
     source: Literal["all", "history"] = Query(
-        "all", description="all = seluruh kamus, history = hanya kata yang pernah di-scan user"
+        "all", description="all = seluruh bank soal, history = hanya soal yang katanya pernah di-scan user"
     ),
     scope: Scope = Depends(get_scope),
     db: DBSession = Depends(get_db),
 ):
-    pool = crud_vocabulary.all_words(db)
+    pool = crud_question.multiple_choice_pool(db)
     if len(pool) < OPTION_COUNT:
-        raise AppError("QUIZ_NOT_ENOUGH_VOCAB")
+        raise AppError("QUIZ_NOT_ENOUGH_QUESTIONS")
 
     if source == "history":
         scanned_ids = crud_vocabulary.scanned_word_ids(db, scope.filter(ScanHistory.session_id))
-        targets = [vocab for vocab in pool if vocab.word_id in scanned_ids]
+        scanned_words = {vocab.word for vocab in crud_vocabulary.get_by_ids(db, list(scanned_ids)).values()}
+        targets = [bank for bank in pool if strip_harakat(bank.arabic) in scanned_words]
         if not targets:
             raise AppError("QUIZ_NO_HISTORY")
     else:
         targets = pool
 
     questions: list[QuizQuestionOut] = []
-    for vocab in random.sample(targets, len(targets)):
+    for bank in random.sample(targets, len(targets)):
         chosen_type = random.choice(QUESTION_TYPES) if question_type == "mixed" else question_type
-        question = _build_question(len(questions) + 1, vocab, chosen_type, pool)
+        question = _build_question(len(questions) + 1, bank, chosen_type, pool)
         if question is not None:
             questions.append(question)
         if len(questions) == limit:
             break
 
     if not questions:
-        raise AppError("QUIZ_NOT_ENOUGH_VOCAB")
+        raise AppError("QUIZ_NOT_ENOUGH_QUESTIONS")
 
-    # Jumlah soal bisa lebih sedikit dari limit kalau kata di kamus/riwayat belum banyak.
+    # Jumlah soal bisa lebih sedikit dari limit kalau bank soal/riwayat belum banyak.
     data = QuizOut(questions=questions)
     return success_response("Soal kuis berhasil dibuat", data.model_dump(mode="json"))
 
@@ -139,21 +152,25 @@ def get_quiz_vocab(
     "/quiz/submit",
     response_model=ApiResponse[QuizSubmitOut],
     summary="Kirim jawaban kuis dan dapatkan nilai",
-    responses=error_responses("VOCAB_NOT_FOUND", *SCOPE_ERRORS),
+    responses=error_responses("QUESTION_NOT_FOUND", *SCOPE_ERRORS),
 )
 def submit_quiz(
     payload: QuizSubmitRequest,
     scope: Scope = Depends(get_scope),
     db: DBSession = Depends(get_db),
 ):
-    vocab_by_id = crud_vocabulary.get_by_ids(db, list({a.word_id for a in payload.answers}))
-    missing = sorted({a.word_id for a in payload.answers} - vocab_by_id.keys())
+    requested = {a.word_id for a in payload.answers}
+    bank_by_id = {
+        qid: q for qid, q in crud_question.get_by_ids(db, list(requested)).items()
+        if q.type == "multiple_choice"
+    }
+    missing = sorted(requested - bank_by_id.keys())
     if missing:
-        raise AppError("VOCAB_NOT_FOUND", message=f"Kosakata dengan word_id {missing} tidak ditemukan.")
+        raise AppError("QUESTION_NOT_FOUND", message=f"Soal dengan word_id {missing} tidak ditemukan.")
 
     results: list[QuizAnswerResult] = []
     for answer in payload.answers:
-        correct_answer = _answer_of(vocab_by_id[answer.word_id], answer.question_type)
+        correct_answer = _answer_of(bank_by_id[answer.word_id], answer.question_type)
         is_correct = _same_answer(answer.selected_answer, correct_answer)
 
         crud_quiz.create_attempt(
@@ -181,6 +198,82 @@ def submit_quiz(
         results=results,
     )
     return success_response("Jawaban kuis tersimpan", data.model_dump(mode="json"))
+
+
+@router.get(
+    "/quiz/matching",
+    response_model=ApiResponse[MatchingQuizOut],
+    summary="Buat soal Matching Kata-Gambar",
+    responses=error_responses("QUIZ_NOT_ENOUGH_QUESTIONS", *SCOPE_ERRORS),
+)
+def get_quiz_matching(
+    request: Request,
+    limit: int = Query(4, ge=OPTION_COUNT, le=10, description="Jumlah pasangan"),
+    scope: Scope = Depends(get_scope),
+    db: DBSession = Depends(get_db),
+):
+    pool = crud_question.matching_pool(db)
+    if len(pool) < OPTION_COUNT:
+        raise AppError("QUIZ_NOT_ENOUGH_QUESTIONS")
+
+    chosen = random.sample(pool, min(limit, len(pool)))
+    images = [MatchingImageOut(image_id=q.id, image_url=image_url(request, q.image_path)) for q in chosen]
+    random.shuffle(images)
+
+    data = MatchingQuizOut(
+        pairs=[MatchingPairOut(question_id=q.id, arabic=q.arabic, transliteration=q.transliteration) for q in chosen],
+        images=images,
+    )
+    return success_response("Soal matching berhasil dibuat", data.model_dump(mode="json"))
+
+
+@router.post(
+    "/quiz/matching/submit",
+    response_model=ApiResponse[MatchingSubmitOut],
+    summary="Kirim jawaban Matching Kata-Gambar dan dapatkan nilai",
+    responses=error_responses("QUESTION_NOT_FOUND", *SCOPE_ERRORS),
+)
+def submit_quiz_matching(
+    payload: MatchingSubmitRequest,
+    scope: Scope = Depends(get_scope),
+    db: DBSession = Depends(get_db),
+):
+    requested = {a.question_id for a in payload.answers}
+    found = {
+        qid for qid, q in crud_question.get_by_ids(db, list(requested)).items()
+        if q.type == "matching_image"
+    }
+    missing = sorted(requested - found)
+    if missing:
+        raise AppError("QUESTION_NOT_FOUND", message=f"Soal dengan question_id {missing} tidak ditemukan.")
+
+    results: list[MatchingAnswerResult] = []
+    for answer in payload.answers:
+        is_correct = answer.selected_image_id == answer.question_id
+        crud_quiz.create_attempt(
+            db,
+            session_id=scope.session.session_id,
+            question_type="matching_image",
+            selected_answer=str(answer.selected_image_id),
+            correct_answer=str(answer.question_id),
+            is_correct=is_correct,
+        )
+        results.append(MatchingAnswerResult(
+            question_id=answer.question_id,
+            selected_image_id=answer.selected_image_id,
+            correct_image_id=answer.question_id,
+            is_correct=is_correct,
+        ))
+    db.commit()
+
+    correct = sum(r.is_correct for r in results)
+    data = MatchingSubmitOut(
+        total=len(results),
+        correct=correct,
+        score=round(correct * 100 / len(results)),
+        results=results,
+    )
+    return success_response("Jawaban matching tersimpan", data.model_dump(mode="json"))
 
 
 @router.get(

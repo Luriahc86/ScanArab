@@ -47,7 +47,9 @@ grep -rn "\[FE\]" app      # ganti FE dengan ML atau NEXT
 | `POST /translate` | Terjemah teks Arab | ✅ |
 | `GET /history`, `GET/DELETE /history/{id}` | Riwayat scan | ✅ |
 | `GET /vocabulary`, `GET /vocabulary/{id}` | Kamus kosakata | ✅ |
-| `GET /quiz/vocab`, `POST /quiz/submit`, `GET /quiz/summary` | Kuis pilihan ganda | ✅ |
+| `GET /quiz/vocab`, `POST /quiz/submit`, `GET /quiz/summary` | Kuis pilihan ganda (soal dari bank soal admin) | ✅ |
+| `GET /quiz/matching`, `POST /quiz/matching/submit` | Kuis Matching Kata-Gambar | ✅ |
+| `GET/POST /admin/questions`, `GET/PATCH/DELETE /admin/questions/{id}`, `PUT /admin/questions/{id}/image` | Bank soal admin (maks 70, target 40) | ✅ gambar disimpan di `UPLOAD_DIR`, disajikan di `/uploads/...` |
 | `GET /stats/me` | Statistik belajar mingguan | ✅ |
 | Bookmark | Menunggu keputusan FE | ⏳ lihat `endpoints/bookmark.py` |
 

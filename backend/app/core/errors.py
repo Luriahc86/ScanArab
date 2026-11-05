@@ -77,8 +77,13 @@ ERROR_CATALOG: dict[str, tuple[int, str]] = {
     # Data belajar
     "HISTORY_NOT_FOUND": (404, "Riwayat scan tidak ditemukan."),
     "VOCAB_NOT_FOUND": (404, "Kosakata tidak ditemukan."),
-    "QUIZ_NOT_ENOUGH_VOCAB": (409, "Kosakata di server belum cukup untuk membuat kuis (minimal 4 kata)."),
-    "QUIZ_NO_HISTORY": (409, "Belum ada riwayat scan untuk dijadikan soal. Scan beberapa kata dulu."),
+    "QUIZ_NOT_ENOUGH_QUESTIONS": (409, "Bank soal belum cukup untuk membuat kuis (minimal 4 soal)."),
+    "QUIZ_NO_HISTORY": (409, "Belum ada soal yang cocok dengan kata hasil scan. Scan beberapa kata dulu."),
+
+    # Bank soal admin
+    "QUESTION_NOT_FOUND": (404, "Soal tidak ditemukan."),
+    "QUESTION_BANK_FULL": (409, "Bank soal sudah penuh (maksimal 70 soal). Hapus soal lama dulu."),
+    "QUESTION_IMAGE_NOT_ALLOWED": (400, "Gambar hanya bisa diunggah untuk soal Matching Gambar."),
 }
 
 # Untuk HTTPException bawaan FastAPI/Starlette yang tidak memakai AppError (misal route

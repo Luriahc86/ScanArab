@@ -8,5 +8,6 @@ from app.models import (
     VocabCache,
     ScanHistory,
     QuizAttempt,
+    QuizQuestion,
     UsageStats,
 )
