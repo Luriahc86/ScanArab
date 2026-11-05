@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
 
     # Service ML (OCR). Kosong = mode tiruan (mock), lihat app/services/ocr_service.py.
+    QARI_OCR_URL: str = os.getenv("QARI_OCR_URL", "").rstrip("/")
+    QARI_OCR_TIMEOUT_SEC: float = float(os.getenv("QARI_OCR_TIMEOUT_SEC", "30"))
     ML_SERVICE_URL: str = os.getenv("ML_SERVICE_URL", "").rstrip("/")
     ML_API_KEY: str = os.getenv("ML_API_KEY", "")
     ML_TIMEOUT_SECONDS: float = float(os.getenv("ML_TIMEOUT_SECONDS", "30"))
@@ -33,6 +35,8 @@ class Settings(BaseSettings):
     # Translation
     HF_API_TOKEN: str = os.getenv("HF_API_TOKEN", "")
     NLLB_API_URL: str = "https://api-inference.huggingface.co/models/facebook/nllb-200-distilled-600M"
+    NLLB_TRANSLATION_URL: str = os.getenv("NLLB_TRANSLATION_URL", "").rstrip("/")
+    NLLB_TIMEOUT_SEC: float = float(os.getenv("NLLB_TIMEOUT_SEC", "15"))
 
     # Database
     DATABASE_URL: str = os.getenv("DATABASE_URL", "")

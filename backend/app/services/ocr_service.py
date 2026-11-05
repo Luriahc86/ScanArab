@@ -1,3 +1,6 @@
+# HTTP client for QARI-OCR (POST /recognize). QARI_OCR_URL takes precedence over the
+# legacy ML_SERVICE_URL compatibility route below; this backend never loads model weights.
+#
 # Klien ke service ML (OCR teks Arab). Model dibuat sendiri oleh tim ML dan berjalan
 # sebagai server terpisah (butuh GPU); backend hanya meneruskan foto dan membaca hasilnya.
 # Selama ML_SERVICE_URL kosong, layanan ini berjalan dalam mode tiruan (mock) yang
@@ -35,6 +38,7 @@
 # ================================================================================
 
 import random
+import time
 from typing import Any, Dict
 
 import httpx
@@ -62,7 +66,11 @@ _MOCK_RESULTS = [
 class OcrService:
     @property
     def is_mock(self) -> bool:
-        return not settings.ML_SERVICE_URL
+        return not (settings.QARI_OCR_URL or settings.ML_SERVICE_URL)
+
+    @property
+    def uses_qari(self) -> bool:
+        return bool(settings.QARI_OCR_URL)
 
     def _headers(self) -> dict[str, str]:
         return {"X-API-Key": settings.ML_API_KEY} if settings.ML_API_KEY else {}
@@ -70,18 +78,22 @@ class OcrService:
     async def extract_text(self, image_bytes: bytes, filename: str, content_type: str) -> Dict[str, Any]:
         if self.is_mock:
             picked = random.choice(_MOCK_RESULTS)
-            return self._normalize({**picked, "part_of_speech": "noun", "confidence": 0.95})
+            return self._normalize_legacy({**picked, "part_of_speech": "noun", "confidence": 0.95})
 
-        url = f"{settings.ML_SERVICE_URL}/predict"
+        service_url = settings.QARI_OCR_URL if self.uses_qari else settings.ML_SERVICE_URL
+        endpoint = "/recognize" if self.uses_qari else "/predict"
+        timeout_seconds = settings.QARI_OCR_TIMEOUT_SEC if self.uses_qari else settings.ML_TIMEOUT_SECONDS
+        url = f"{service_url}{endpoint}"
+        started_at = time.perf_counter()
         try:
-            async with httpx.AsyncClient(timeout=settings.ML_TIMEOUT_SECONDS) as client:
+            async with httpx.AsyncClient(timeout=timeout_seconds) as client:
                 res = await client.post(
                     url,
                     files={"image": (filename, image_bytes, content_type)},
                     headers=self._headers(),
                 )
         except httpx.TimeoutException:
-            logger.error(f"Service ML tidak menjawab dalam {settings.ML_TIMEOUT_SECONDS} detik")
+            logger.error(f"Service OCR tidak menjawab dalam {timeout_seconds} detik")
             raise AppError("OCR_TIMEOUT")
         except httpx.HTTPError as e:
             logger.error(f"Service ML tidak bisa dihubungi ({type(e).__name__}): {e}")
@@ -92,14 +104,16 @@ class OcrService:
             raise AppError("OCR_UNAVAILABLE")
 
         try:
-            return self._normalize(res.json())
+            raw = res.json()
+            if self.uses_qari:
+                return self._normalize_qari(raw, time.perf_counter() - started_at)
+            return self._normalize_legacy(raw)
         except (ValueError, TypeError, KeyError) as e:
             logger.error(f"Respons service ML tidak sesuai kontrak ({e}): {res.text[:200]}")
             raise AppError("OCR_UNAVAILABLE")
 
     @staticmethod
-    def _normalize(raw: Dict[str, Any]) -> Dict[str, Any]:
-     def _normalize_qari(raw: Dict[str, Any], http_latency_sec: float) -> Dict[str, Any]:
+    def _normalize_qari(raw: Dict[str, Any], http_latency_sec: float) -> Dict[str, Any]:
         word = strip_harakat(str(raw["word"]).strip())
         harakat = str(raw.get("harakat") or "").strip()
         confidence = float(raw["confidence"])
@@ -122,7 +136,6 @@ class OcrService:
 
     @staticmethod
     def _normalize_legacy(raw: Dict[str, Any]) -> Dict[str, Any]:
-
         harakat = str(raw["harakat"]).strip()
         return {
             "harakat": harakat,
@@ -131,6 +144,8 @@ class OcrService:
             "phonetic": raw.get("phonetic") or "",
             "part_of_speech": raw.get("part_of_speech") or "",
             "confidence": float(raw["confidence"]),
+            "http_latency_sec": None,
+            "inference_latency_sec": None,
         }
 
     async def check_health(self) -> str:
@@ -139,7 +154,9 @@ class OcrService:
             return "mock"
         try:
             async with httpx.AsyncClient(timeout=3.0) as client:
-                res = await client.get(f"{settings.ML_SERVICE_URL}/health", headers=self._headers())
+                service_url = settings.QARI_OCR_URL if self.uses_qari else settings.ML_SERVICE_URL
+                health_endpoint = "/ready" if self.uses_qari else "/health"
+                res = await client.get(f"{service_url}{health_endpoint}", headers=self._headers())
             return "ready" if res.status_code == 200 else "unavailable"
         except httpx.HTTPError:
             return "unavailable"

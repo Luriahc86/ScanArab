@@ -19,3 +19,11 @@ class RecognizeResponseData(BaseModel):
     confidence_score: float = Field(description="Tingkat keyakinan OCR 0.0 - 1.0", examples=[0.92])
     source_cached: bool = Field(default=False, description="true = arti diambil dari kamus server")
     scan_id: Optional[int] = Field(default=None, description="id riwayat; null kalau tidak disimpan")
+    translation_status: Literal["translated", "disabled", "unavailable"] = Field(
+        default="translated",
+        description="Status terjemahan; unavailable berarti OCR tetap berhasil tetapi terjemahan belum tersedia.",
+    )
+    translation_error_code: Optional[str] = Field(
+        default=None,
+        description="Kode error provider bila OCR berhasil tetapi terjemahan gagal.",
+    )

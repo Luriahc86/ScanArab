@@ -20,6 +20,7 @@
 import time
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials
 from loguru import logger
 from sqlalchemy.orm import Session as DBSession
@@ -32,11 +33,11 @@ from app.core.limiter import limiter
 from app.crud import crud_history, crud_stats, crud_vocabulary
 from app.schemas.common import ApiResponse, error_responses
 from app.schemas.recognize import RecognizeResponseData
-from app.services.image_service import is_valid_image
+from app.services.image_service import is_valid_image, preprocess_image_for_ocr
 from app.services.ocr_service import ocr_service
 from app.services.translation_service import (
     TRANSLATION_UNAVAILABLE,
-    translate_arabic_to_indonesian,
+    translate_arabic_to_indonesian_with_metadata,
 )
 from app.utils.response import success_response
 
@@ -49,7 +50,8 @@ router = APIRouter()
     summary="Scan foto: kenali teks Arab lalu terjemahkan",
     responses=error_responses(
         "INVALID_IMAGE", "IMAGE_TOO_LARGE", "NO_ARABIC_TEXT",
-        "OCR_UNAVAILABLE", "OCR_TIMEOUT", "RATE_LIMITED", *SCOPE_ERRORS,
+        "OCR_UNAVAILABLE", "OCR_TIMEOUT", "TRANSLATION_TIMEOUT",
+        "TRANSLATION_INVALID_RESPONSE", "RATE_LIMITED", *SCOPE_ERRORS,
     ),
 )
 @limiter.limit(settings.RATE_LIMIT_RECOGNIZE)
@@ -61,7 +63,7 @@ async def recognize_arabic_image(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: DBSession = Depends(get_db)
 ):
-    start_time = time.time()
+    started_at = time.perf_counter()
 
     scope = resolve_scope(db, credentials, session_id, required=False)
 
@@ -77,8 +79,16 @@ async def recognize_arabic_image(
         logger.warning(f"File {len(image_bytes)} byte tidak bisa dibaca sebagai gambar")
         raise AppError("INVALID_IMAGE")
 
+    # Image Preprocessing pada Sisi Server (Pillow & OpenCV)
+    processed_image_bytes, img_meta = preprocess_image_for_ocr(
+        image_bytes,
+        max_dim=settings.IMAGE_MAX_DIMENSION,
+        jpeg_quality=settings.IMAGE_JPEG_QUALITY,
+        enhance_contrast=settings.IMAGE_ENHANCE_CONTRAST,
+    )
+
     ocr_result = await ocr_service.extract_text(
-        image_bytes, image.filename or "scan.jpg", image.content_type
+        processed_image_bytes, image.filename or "scan.jpg", img_meta["content_type"]
     )
 
     harakat = ocr_result["harakat"]
@@ -88,7 +98,7 @@ async def recognize_arabic_image(
         logger.info("OCR tidak menemukan teks Arab pada citra yang dikirim")
         raise AppError("NO_ARABIC_TEXT")
 
-    word_raw = ocr_result["word_raw"] or harakat
+    word_raw = word_raw or harakat
     phonetic = ocr_result["phonetic"]
     part_of_speech = ocr_result["part_of_speech"] or "noun"
     confidence = ocr_result["confidence"]
@@ -96,10 +106,6 @@ async def recognize_arabic_image(
     cached_vocab = crud_vocabulary.get_by_word(db, word_raw)
     source_cached = cached_vocab is not None
     is_new_word = False
-
-    if source_cached:
-        translation = cached_vocab.meaning
-
     translation_status = "disabled" if not enable_translation else "translated"
     translation_input_variant = "disabled" if not enable_translation else "word_raw"
     translation_error_code = None
@@ -110,14 +116,26 @@ async def recognize_arabic_image(
         translation = cached_vocab.meaning
         translation_status = "translated"
         translation_input_variant = "vocabulary_cache"
-
         phonetic = phonetic or (cached_vocab.phonetic or "")
         part_of_speech = cached_vocab.part_of_speech or part_of_speech
         crud_vocabulary.register_hit(db, cached_vocab)
     else:
         translation = ""
         if enable_translation:
-            translation = await translate_arabic_to_indonesian(harakat)
+            try:
+                translation_result = await translate_arabic_to_indonesian_with_metadata(word_raw)
+                translation = translation_result.translated_text
+                translation_http_latency_sec = translation_result.http_latency_sec
+                translation_inference_latency_sec = translation_result.inference_latency_sec
+            except AppError as error:
+                if error.error_code not in {
+                    "TRANSLATION_UNAVAILABLE",
+                    "TRANSLATION_TIMEOUT",
+                    "TRANSLATION_INVALID_RESPONSE",
+                }:
+                    raise
+                translation_status = "unavailable"
+                translation_error_code = error.error_code
 
         if translation and translation != TRANSLATION_UNAVAILABLE:
             cached_vocab = crud_vocabulary.create_word(
@@ -134,8 +152,18 @@ async def recognize_arabic_image(
             #        dengan vocab = null. Kalau perlu tetap tampil di riwayat, scan_history
             #        butuh kolom word_raw/harakat sendiri.
             translation = ""
+            if enable_translation and translation_status == "translated":
+                translation_status = "unavailable"
+                translation_error_code = "TRANSLATION_UNAVAILABLE"
 
-    latency_ms = int((time.time() - start_time) * 1000)
+    total_latency_sec = time.perf_counter() - started_at
+    latency_ms = int(total_latency_sec * 1000)
+    upstream_http_sec = sum(
+        value for value in (
+            ocr_result.get("http_latency_sec"),
+            translation_http_latency_sec,
+        ) if value is not None
+    )
     scan_id = None
 
     if scope is not None:
@@ -165,19 +193,36 @@ async def recognize_arabic_image(
         phonetic_transliteration=phonetic,
         confidence_score=confidence,
         source_cached=source_cached,
-        scan_id=scan_id
+        scan_id=scan_id,
+        translation_status=translation_status,
+        translation_error_code=translation_error_code,
     )
 
-    return success_response(
-        "Teks berhasil dikenali",
+    response = success_response(
+        "Teks berhasil dikenali" if translation_status != "unavailable"
+        else "Teks berhasil dikenali, tetapi terjemahan belum tersedia",
         data.model_dump(),
         meta={
             "latency_ms": latency_ms,
+            "latency": {
+                "backend_end_to_end_sec": round(total_latency_sec, 6),
+                "backend_processing_sec": round(max(total_latency_sec - upstream_http_sec, 0.0), 6),
+                "ocr_http_sec": ocr_result.get("http_latency_sec"),
+                "ocr_inference_sec": ocr_result.get("inference_latency_sec"),
+                "translation_http_sec": translation_http_latency_sec,
+                "translation_inference_sec": translation_inference_latency_sec,
+            },
             "saved": scan_id is not None,
             "ocr_mode": "mock" if ocr_service.is_mock else "ml",
-
             "translation_input_variant": translation_input_variant,
             "image_dimensions": list(img_meta["processed_dimensions"]),
             "image_bytes_saved": img_meta["bytes_saved"],
         }
     )
+    if translation_status == "unavailable":
+        # OCR is usable even when its downstream translation service is not. The 207
+        # response makes that partial result explicit instead of silently returning "".
+        response["status"] = "partial_success"
+        response["code"] = 207
+        return JSONResponse(status_code=207, content=response)
+    return response
