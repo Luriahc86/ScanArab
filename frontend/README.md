@@ -55,3 +55,36 @@ Tes itu memerlukan `-PSCANARAB_ALLOW_MUTATION_TESTS=true` dan hanya boleh dijala
 Lihat [FRONTEND_INTEGRATION.md](FRONTEND_INTEGRATION.md) untuk pemetaan API, konfigurasi frontend,
 keterbatasan bank soal/matching/email, serta hasil validasi. Laporan membedakan pengujian kontrak dari request ke backend nyata.
 
+## Checklist kebutuhan backend — 5 November 2026
+
+Pemeriksaan membandingkan versi saat laporan frontend dibuat (`78e67d4`) dengan checkout lokal
+`90cc7ac`, yang mencakup update backend `65059ae`. Update tersebut hanya mengubah dua file
+scan; tidak menambahkan endpoint baru. Status berikut berdasarkan pembacaan kode dan OpenAPI,
+bukan bukti keberhasilan pada server. Versi deployment atau perubahan yang belum masuk checkout
+ini belum diperiksa.
+
+- [x] Kesalahan indentasi pada endpoint scan yang dilaporkan sebelumnya sudah diperbaiki.
+- [x] Import `Literal` pada model respons scan sudah ditambahkan.
+- [ ] Scan berhasil dari aplikasi sampai respons server: masih ada referensi `img_meta` yang belum didefinisikan; koneksi runtime belum terverifikasi.
+- [ ] CRUD bank soal admin untuk Pilihan Ganda dan Matching Gambar: belum tersedia.
+- [ ] Total bank gabungan serta aturan 40–70 soal: metadata dan pembatasan belum tersedia.
+- [ ] Unggah/edit gambar soal, URL gambar, dan retry upload berdasarkan ID soal: belum tersedia.
+- [ ] Kuis matching bergambar dan submit ID pasangan: belum tersedia.
+- [ ] Hapus akun permanen, jika dibutuhkan: `DELETE /admin/users/{id}` masih hanya menonaktifkan akun.
+- [ ] Pengiriman email reset atau error saat layanan email tidak tersedia: belum diimplementasikan; token masih dicatat ke log.
+- [ ] Upload foto profil: belum tersedia; UI tetap menggunakan inisial.
+- [ ] Kunci idempotensi untuk scan/submit kuis: belum tersedia.
+
+Login dengan `user.role`, daftar akun admin, dan penonaktifan user sudah tersedia **sebelum update
+terbaru** serta sudah dipetakan di frontend. Judul commit menyebut akun admin, tetapi Git tidak
+membuktikan keberadaan atau role akun di database. Akun admin/user belum diverifikasi melalui login.
+API tambah/edit akun yang ada tidak menambah kebutuhan UI: panel admin tetap hanya melihat dan
+menonaktifkan user sesuai lingkup frontend.
+
+**Verifikasi terbaru:** 66 file Python dalam `backend/app` lolos pemeriksaan sintaks baca-saja.
+GET health pada port lokal 8000 dan 8001 sama-sama gagal terhubung. Build Android, tes backend,
+login, dan pengujian emulator tidak dijalankan ulang pada tinjauan dokumentasi ini.
+
+Rincian bukti, perbedaan dokumentasi backend dengan implementasi, dan pekerjaan frontend berikutnya
+ada di [pembaruan backend dalam laporan integrasi](FRONTEND_INTEGRATION.md#pembaruan-backend-5-november-2026).
+
