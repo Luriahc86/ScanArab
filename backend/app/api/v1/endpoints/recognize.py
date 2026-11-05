@@ -82,7 +82,6 @@ async def recognize_arabic_image(
     )
 
     harakat = ocr_result["harakat"]
-    if not harakat:
     harakat_status = ocr_result.get("harakat_status", "no_diacritics")
     word_raw = ocr_result["word_raw"]
     if not word_raw and not harakat:

@@ -1,7 +1,7 @@
 # Skema Pydantic untuk hasil pengenalan teks Arab dari foto (endpoint /recognize).
 # Bungkus respons standarnya memakai ApiResponse di app/schemas/common.py.
 
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
