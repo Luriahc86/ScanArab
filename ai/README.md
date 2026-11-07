@@ -30,6 +30,9 @@ ai/
 For a local end-to-end run: start the persistent QARI model server, QARI API, NLLB API,
 then the backend. The request path is `Android -> backend -> QARI-OCR -> NLLB-200 -> backend`.
 
+For setup steps after pulling the `DEV` branch, including required packages, local model files,
+and the four-terminal local stack, see [SETUP_AFTER_PULL_DEV.md](SETUP_AFTER_PULL_DEV.md).
+
 ## Repository hygiene
 
 - Commit source, tests, scripts, configuration examples, and documentation only.
