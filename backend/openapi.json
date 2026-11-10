@@ -1734,7 +1734,7 @@
     "/api/v1/recognize": {
       "post": {
         "tags": [
-          "OCR & Recognition"
+          "Translation"
         ],
         "summary": "Scan foto: kenali teks Arab lalu terjemahkan",
         "operationId": "recognize_arabic_image_api_v1_recognize_post",
