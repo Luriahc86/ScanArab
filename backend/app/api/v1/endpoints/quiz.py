@@ -19,9 +19,12 @@
 #      Tampilkan message-nya, jangan tampilkan layar kuis kosong.
 
 import random
-from typing import Literal
+import hashlib
+from uuid import uuid4
+from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Header, Query, Request
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DBSession
 
 from app.api.deps import SCOPE_ERRORS, Scope, get_scope
@@ -30,6 +33,7 @@ from app.core.errors import AppError
 from app.crud import crud_question, crud_quiz, crud_vocabulary
 from app.models.quiz_attempt import QuizAttempt
 from app.models.quiz_question import QuizQuestion
+from app.models.quiz_submission import QuizSubmission
 from app.models.scan_history import ScanHistory
 from app.schemas.common import ApiResponse, error_responses
 from app.schemas.quiz import (
@@ -39,6 +43,7 @@ from app.schemas.quiz import (
     MatchingQuizOut,
     MatchingSubmitOut,
     MatchingSubmitRequest,
+    MatchingLatestStats,
     QuizAnswerResult,
     QuizOut,
     QuizQuestionOut,
@@ -57,6 +62,30 @@ router = APIRouter()
 OPTION_COUNT = 4
 RECENT_WINDOW = 10
 QUESTION_TYPES = ("arabic_to_indonesian", "indonesian_to_arabic")
+
+
+def _claim_submission(db: DBSession, scope: Scope, kind: str, request_key: Optional[str], payload):
+    """Kunci unik membuat hasil dan percobaan disimpan sekali per sesi."""
+    if request_key is None:
+        return None, None
+    digest = hashlib.sha256(payload.model_dump_json().encode("utf-8")).hexdigest()
+    session_id = scope.session.session_id
+    record = QuizSubmission(session_id=session_id, kind=kind,
+                            request_key=request_key, payload_hash=digest)
+    try:
+        db.add(record)
+        db.flush()
+        return record, None
+    except IntegrityError:
+        db.rollback()
+        existing = db.query(QuizSubmission).filter_by(
+            session_id=session_id, kind=kind, request_key=request_key
+        ).one()
+        if existing.payload_hash != digest:
+            raise AppError("IDEMPOTENCY_CONFLICT")
+        if existing.result is None:
+            raise AppError("DATABASE_UNAVAILABLE")
+        return None, existing.result
 
 
 def _answer_of(question: QuizQuestion, question_type: str) -> str:
@@ -156,9 +185,13 @@ def get_quiz_vocab(
 )
 def submit_quiz(
     payload: QuizSubmitRequest,
+    idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key", min_length=1, max_length=64),
     scope: Scope = Depends(get_scope),
     db: DBSession = Depends(get_db),
 ):
+    record, cached = _claim_submission(db, scope, "vocab", idempotency_key, payload)
+    if cached is not None:
+        return success_response("Jawaban kuis tersimpan", cached)
     requested = {a.word_id for a in payload.answers}
     bank_by_id = {
         qid: q for qid, q in crud_question.get_by_ids(db, list(requested)).items()
@@ -188,8 +221,6 @@ def submit_quiz(
             correct_answer=correct_answer,
             is_correct=is_correct,
         ))
-    db.commit()
-
     correct = sum(r.is_correct for r in results)
     data = QuizSubmitOut(
         total=len(results),
@@ -197,6 +228,9 @@ def submit_quiz(
         score=round(correct * 100 / len(results)),
         results=results,
     )
+    if record is not None:
+        record.result = data.model_dump(mode="json")
+    db.commit()
     return success_response("Jawaban kuis tersimpan", data.model_dump(mode="json"))
 
 
@@ -227,6 +261,19 @@ def get_quiz_matching(
     return success_response("Soal matching berhasil dibuat", data.model_dump(mode="json"))
 
 
+@router.get("/guest/quiz/vocab", response_model=ApiResponse[QuizOut], summary="Soal pilihan ganda tanpa sesi")
+def guest_quiz_vocab(
+    limit: int = Query(10, ge=1, le=20),
+    db: DBSession = Depends(get_db),
+):
+    return get_quiz_vocab(limit=limit, question_type="arabic_to_indonesian", source="all", scope=None, db=db)
+
+
+@router.get("/guest/quiz/matching", response_model=ApiResponse[MatchingQuizOut], summary="Soal matching tanpa sesi")
+def guest_quiz_matching(request: Request, limit: int = Query(4, ge=4, le=10), db: DBSession = Depends(get_db)):
+    return get_quiz_matching(request=request, limit=limit, scope=None, db=db)
+
+
 @router.post(
     "/quiz/matching/submit",
     response_model=ApiResponse[MatchingSubmitOut],
@@ -235,9 +282,13 @@ def get_quiz_matching(
 )
 def submit_quiz_matching(
     payload: MatchingSubmitRequest,
+    idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key", min_length=1, max_length=64),
     scope: Scope = Depends(get_scope),
     db: DBSession = Depends(get_db),
 ):
+    record, cached = _claim_submission(db, scope, "matching", idempotency_key or f"auto-{uuid4().hex}", payload)
+    if cached is not None:
+        return success_response("Jawaban matching tersimpan", cached)
     requested = {a.question_id for a in payload.answers}
     found = {
         qid for qid, q in crud_question.get_by_ids(db, list(requested)).items()
@@ -264,15 +315,16 @@ def submit_quiz_matching(
             correct_image_id=answer.question_id,
             is_correct=is_correct,
         ))
-    db.commit()
-
-    correct = sum(r.is_correct for r in results)
+    correct = len({r.question_id for r in results if r.is_correct})
     data = MatchingSubmitOut(
         total=len(results),
         correct=correct,
         score=round(correct * 100 / len(results)),
         results=results,
     )
+    if record is not None:
+        record.result = data.model_dump(mode="json")
+    db.commit()
     return success_response("Jawaban matching tersimpan", data.model_dump(mode="json"))
 
 
@@ -291,11 +343,26 @@ def get_quiz_summary(scope: Scope = Depends(get_scope), db: DBSession = Depends(
     owner = scope.filter(QuizAttempt.session_id)
 
     recent = crud_quiz.recent_results(db, owner, RECENT_WINDOW)
+    multiple_choice = crud_quiz.recent_results(db, owner, RECENT_WINDOW, QUESTION_TYPES)
+    matching_submission = (
+        db.query(QuizSubmission)
+        .filter(scope.filter(QuizSubmission.session_id), QuizSubmission.kind == "matching", QuizSubmission.result.is_not(None))
+        .order_by(QuizSubmission.id.desc())
+        .first()
+    )
+    matching_latest = None
+    if matching_submission:
+        try:
+            matching_latest = MatchingLatestStats.model_validate(matching_submission.result)
+        except (ValueError, TypeError):
+            pass
     today_start = local_day_start_utc(local_now().date())
 
     data = QuizSummaryOut(
         overall=_stats(*crud_quiz.count_answers(db, owner)),
         recent=_stats(len(recent), sum(recent)),
         today=_stats(*crud_quiz.count_answers(db, owner, since=today_start)),
+        multiple_choice_recent=_stats(len(multiple_choice), sum(multiple_choice)),
+        matching_latest=matching_latest,
     )
     return success_response("Ringkasan kuis", data.model_dump(mode="json"))

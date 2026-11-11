@@ -27,6 +27,10 @@ def test_normalize_ocr_fields_labels_unvocalized_output() -> None:
     assert normalize_ocr_fields("كتاب", "كتاب") == ("كتاب", "كتاب", "no_diacritics")
 
 
+def test_no_arabic_can_be_returned_without_fabricating_text() -> None:
+    assert normalize_ocr_fields("", "") == ("", "", "no_diacritics")
+
+
 def test_invalid_confidence_is_not_silently_invented(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     image_path = tmp_path / "image.jpg"
     from PIL import Image

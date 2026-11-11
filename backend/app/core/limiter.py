@@ -14,6 +14,10 @@ def get_real_client_ip(request: Request) -> str:
     Mengambil IP riil klien dengan memprioritaskan header reverse-proxy bila berada di balik VPS/Cloudflare,
     dan fallback ke alamat remote socket bawaan.
     """
+    if settings.PUBLIC_SERVER_MODE:
+        # Uvicorn's trusted proxy middleware resolves the client IP; never trust
+        # arbitrary forwarded headers directly on the publicly exposed service.
+        return get_remote_address(request) or "127.0.0.1"
     # 1. Cloudflare header
     cf_ip = request.headers.get("CF-Connecting-IP")
     if cf_ip:

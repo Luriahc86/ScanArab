@@ -15,7 +15,7 @@
     <application
         android:name=".SiarabApp"
         android:usesCleartextTraffic="${usesCleartextTraffic}"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
@@ -26,6 +26,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:screenOrientation="portrait"
             android:label="@string/app_name"
             android:theme="@style/Theme.SIARAB.Splash"
             android:windowSoftInputMode="adjustResize">

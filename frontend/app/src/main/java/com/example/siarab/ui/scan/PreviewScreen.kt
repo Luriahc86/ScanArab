@@ -37,12 +37,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.data.loadScaledBitmap
 import com.example.siarab.ui.theme.Baloo2
+import com.example.siarab.ui.theme.ScanArabTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val Background = Color(0xFFFFF6DF)
 private val Teal = Color(0xFF2F8FF0)
-private val TextDark = Color(0xFF2B2560)
 
 // Batas sisi terpanjang foto pratinjau. Foto kamera asli bisa 4000px lebih
 // dan rawan OutOfMemory kalau di-decode utuh.
@@ -56,6 +55,7 @@ fun PreviewScreen(
     onUsePhotoClick: () -> Unit
 ) {
     val context = LocalContext.current
+    val colors = ScanArabTheme.colors
 
     val previewBitmap by produceState<ImageBitmap?>(null, photoUri) {
         value = photoUri?.let { uri ->
@@ -68,7 +68,7 @@ fun PreviewScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Background)
+            .background(colors.background)
     ) {
 
         Row(
@@ -88,14 +88,14 @@ fun PreviewScreen(
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = "Kembali",
-                    tint = TextDark
+                    tint = colors.textPrimary
                 )
             }
 
             Text(
                 fontFamily = Baloo2,
                 text = "Pratinjau Foto",
-                color = TextDark,
+                color = colors.textPrimary,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -107,7 +107,7 @@ fun PreviewScreen(
                 .weight(1f)
                 .padding(horizontal = 20.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFFF0E3C2)),
+                .background(colors.background),
             contentAlignment = Alignment.Center
         ) {
             val photo = previewBitmap
@@ -122,7 +122,7 @@ fun PreviewScreen(
             } else {
                 Text(
                     text = "Foto teks Arab",
-                    color = Color(0xFF6E6897),
+                    color = colors.textSecondary,
                     fontSize = 14.sp
                 )
             }
@@ -142,8 +142,8 @@ fun PreviewScreen(
                     .height(50.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFF0E3C2),
-                    contentColor = TextDark
+                    containerColor = colors.surfaceVariant,
+                    contentColor = colors.textPrimary
                 )
             ) {
                 Icon(

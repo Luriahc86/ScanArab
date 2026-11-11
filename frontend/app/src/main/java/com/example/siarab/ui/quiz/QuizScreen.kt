@@ -72,6 +72,7 @@ private val MatchingYellow = Color(0xFFD99A00)
 @Composable
 fun QuizScreen(
     darkTheme: Boolean,
+    guestMode: Boolean = false,
 
     onHomeClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
@@ -87,7 +88,10 @@ fun QuizScreen(
     errorMessage: String? = null,
     onRetry: () -> Unit = {},
     recentCorrect: Int = 0,
-    recentAnswered: Int = 0
+    recentAnswered: Int = 0,
+    matchingScore: Int? = null,
+    matchingCorrect: Int = 0,
+    matchingAttempts: Int = 0
 ) {
 
     // =========================================================
@@ -136,27 +140,17 @@ fun QuizScreen(
         // HEADER
         // =====================================================
 
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(125.dp)
-                .background(QuizGreen)
+                .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp)
         ) {
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = 18.dp,
-                        vertical = 16.dp
-                    )
-            ) {
-
+                if (guestMode) androidx.compose.material3.TextButton(onClick = onTakePhotoClick) { Text("Kembali ke scan") }
                 Text(
                     fontFamily = Baloo2,
                     text = "Quiz Kosa Kata",
-                    color = Color.White,
-                    fontSize = 17.sp,
+                    color = textPrimary,
+                    fontSize = 25.sp,
                     fontWeight = FontWeight.Bold
                 )
 
@@ -166,10 +160,9 @@ fun QuizScreen(
 
                 Text(
                     text = "Pilih jenis latihan untuk memulai",
-                    color = Color.White.copy(alpha = 0.85f),
-                    fontSize = 12.sp
+                    color = textSecondary,
+                    fontSize = 14.sp
                 )
-            }
         }
 
         // =====================================================
@@ -224,7 +217,7 @@ fun QuizScreen(
                 iconTint = MatchingYellow,
                 title = "Matching Gambar",
                 description = "Cocokkan kata Arab dengan gambar\nyang tepat",
-                firstInfo = "Belum tersedia",
+                firstInfo = "4 soal",
                 secondInfo = "~3 menit",
                 firstInfoBackground = softYellow,
                 secondInfoBackground = softGreen,
@@ -245,8 +238,8 @@ fun QuizScreen(
             // PERFORMA TERAKHIR
             // -------------------------------------------------
 
-            Text(
-                text = "10 Jawaban Terakhir",
+            if (!guestMode) Text(
+                text = "Statistik Kuis",
                 color = textPrimary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -256,12 +249,15 @@ fun QuizScreen(
                 )
             )
 
-            if (isLoading) CircularProgressIndicator()
-            ErrorMessage(errorMessage)
-            if (errorMessage != null) TextButton(onClick = onRetry, enabled = !isLoading) { Text("Coba lagi") }
-            if (!isLoading && errorMessage == null) PerformanceCard(
+            if (!guestMode && isLoading) com.example.siarab.ui.components.InlineLoading()
+            if (!guestMode) ErrorMessage(errorMessage)
+            if (!guestMode && errorMessage != null) TextButton(onClick = onRetry, enabled = !isLoading) { Text("Coba lagi") }
+            if (!guestMode && !isLoading && errorMessage == null) PerformanceCard(
                 recentCorrect = recentCorrect,
                 recentAnswered = recentAnswered,
+                matchingScore = matchingScore,
+                matchingCorrect = matchingCorrect,
+                matchingAttempts = matchingAttempts,
                 surfaceColor = surfaceColor,
                 surfaceVariantColor = surfaceVariantColor,
                 textSecondary = textSecondary,
@@ -273,7 +269,7 @@ fun QuizScreen(
         // GLOBAL BOTTOM BAR
         // =====================================================
 
-        SiARABBottomBar(
+        if (!guestMode) SiARABBottomBar(
             modifier = Modifier.fillMaxWidth(),
 
             selectedItem = "quiz",
@@ -471,6 +467,9 @@ private fun InfoChip(
 private fun PerformanceCard(
     recentCorrect: Int,
     recentAnswered: Int,
+    matchingScore: Int?,
+    matchingCorrect: Int,
+    matchingAttempts: Int,
     surfaceColor: Color,
     surfaceVariantColor: Color,
     textSecondary: Color,
@@ -493,6 +492,7 @@ private fun PerformanceCard(
             modifier = Modifier.weight(1f),
             title = "Pilihan Ganda",
             score = if (recentAnswered > 0) "$recentCorrect/$recentAnswered" else "—",
+            detail = "10 jawaban terakhir",
             progress = if (recentAnswered > 0) recentCorrect.toFloat() / recentAnswered else 0f,
             backgroundColor = surfaceVariantColor,
             textSecondary = textSecondary,
@@ -502,9 +502,9 @@ private fun PerformanceCard(
         PerformanceItem(
             modifier = Modifier.weight(1f),
             title = "Matching",
-            // Kuis matching belum dinilai/disimpan backend, jadi skornya belum ada.
-            score = "—",
-            progress = 0f,
+            score = matchingScore?.let { "$it%" } ?: "—",
+            detail = if (matchingScore != null) "$matchingCorrect/$matchingAttempts percobaan" else "Belum ada hasil",
+            progress = (matchingScore ?: 0).coerceIn(0, 100) / 100f,
             backgroundColor = surfaceVariantColor,
             textSecondary = textSecondary,
             progressBackground = progressBackground
@@ -522,6 +522,7 @@ private fun PerformanceItem(
     modifier: Modifier,
     title: String,
     score: String,
+    detail: String,
     progress: Float,
 
     backgroundColor: Color,
@@ -557,6 +558,8 @@ private fun PerformanceItem(
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold
         )
+
+        Text(text = detail, color = textSecondary, fontSize = 10.sp, lineHeight = 13.sp)
 
         Spacer(
             modifier = Modifier.height(6.dp)

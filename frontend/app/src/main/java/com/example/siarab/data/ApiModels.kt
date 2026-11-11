@@ -79,7 +79,7 @@ data class UserDto(
     val role: String? = null,
     @SerializedName("is_admin") val isAdmin: Boolean? = null,
     @SerializedName("created_at") val createdAt: String? = null
-)
+) : java.io.Serializable
 
 data class AuthData(
     @SerializedName("access_token") val accessToken: String,
@@ -172,10 +172,14 @@ data class QuizStatsDto(
     val accuracy: Int
 )
 
+data class MatchingLatestStatsDto(val correct: Int, val total: Int, val score: Int)
+
 data class QuizSummaryDto(
     val overall: QuizStatsDto,
     val recent: QuizStatsDto,
-    val today: QuizStatsDto
+    val today: QuizStatsDto,
+    @SerializedName("multiple_choice_recent") val multipleChoiceRecent: QuizStatsDto? = null,
+    @SerializedName("matching_latest") val matchingLatest: MatchingLatestStatsDto? = null
 )
 
 // ---------------- STATS ----------------

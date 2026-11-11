@@ -40,6 +40,7 @@ from app.services.translation_service import (
     translate_arabic_to_indonesian_with_metadata,
 )
 from app.utils.response import success_response
+from app.utils.arabic_text import is_arabic_script_text
 
 router = APIRouter()
 
@@ -60,12 +61,15 @@ async def recognize_arabic_image(
     image: UploadFile = File(..., description="Foto JPG/PNG berisi tulisan Arab"),
     session_id: str | None = Form(None, description="Khusus mode tamu"),
     enable_translation: bool = Form(True),
+    guest_mode: bool = Form(False, description="Scan tanpa menyimpan data ke database"),
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: DBSession = Depends(get_db)
 ):
     started_at = time.perf_counter()
 
-    scope = resolve_scope(db, credentials, session_id, required=False)
+    if guest_mode and (credentials is not None or session_id is not None):
+        raise AppError("GUEST_AUTH_CONFLICT")
+    scope = None if guest_mode else resolve_scope(db, credentials, session_id, required=False)
 
     if not (image.content_type or "").startswith("image/"):
         raise AppError("INVALID_IMAGE")
@@ -94,14 +98,47 @@ async def recognize_arabic_image(
     harakat = ocr_result["harakat"]
     harakat_status = ocr_result.get("harakat_status", "no_diacritics")
     word_raw = ocr_result["word_raw"]
-    if not word_raw and not harakat:
-        logger.info("OCR tidak menemukan teks Arab pada citra yang dikirim")
+    if not is_arabic_script_text(word_raw or harakat):
+        logger.info("OCR tidak menemukan teks Arab yang valid pada citra yang dikirim")
         raise AppError("NO_ARABIC_TEXT")
 
     word_raw = word_raw or harakat
     phonetic = ocr_result["phonetic"]
     part_of_speech = ocr_result["part_of_speech"] or "noun"
     confidence = ocr_result["confidence"]
+
+    # Explicit guest mode is stateless: do not read or write the shared cache,
+    # create history or stats, or log the recognized text.
+    if guest_mode:
+        translation = ""
+        translation_status = "disabled"
+        translation_error_code = None
+        if enable_translation:
+            try:
+                translated = await translate_arabic_to_indonesian_with_metadata(word_raw)
+                translation = translated.translated_text
+                translation_status = "translated" if translation and translation != TRANSLATION_UNAVAILABLE else "unavailable"
+            except AppError as error:
+                if error.error_code not in {"TRANSLATION_UNAVAILABLE", "TRANSLATION_TIMEOUT", "TRANSLATION_INVALID_RESPONSE"}:
+                    raise
+                translation_status = "unavailable"
+                translation_error_code = error.error_code
+        data = RecognizeResponseData(
+            word_raw=word_raw, harakat=harakat, harakat_status=harakat_status,
+            translation=translation if translation_status == "translated" else "",
+            part_of_speech=part_of_speech, phonetic_transliteration=phonetic,
+            confidence_score=confidence, source_cached=False, scan_id=None,
+            translation_status=translation_status, translation_error_code=translation_error_code,
+        )
+        response = success_response(
+            "Teks berhasil dikenali" if translation_status != "unavailable" else "Teks dikenali, tetapi terjemahan belum tersedia",
+            data.model_dump(), meta={"saved": False, "guest_mode": True, "ocr_mode": "mock" if ocr_service.is_mock else "ml"},
+        )
+        if translation_status == "unavailable":
+            response["status"] = "partial_success"
+            response["code"] = 207
+            return JSONResponse(status_code=207, content=response)
+        return response
 
     cached_vocab = crud_vocabulary.get_by_word(db, word_raw)
     source_cached = cached_vocab is not None

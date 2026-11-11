@@ -1,5 +1,5 @@
 # Skema Pydantic bank soal admin (Pilihan Ganda dan Matching Gambar), termasuk ringkasan
-# jumlah soal gabungan untuk aturan 40-70.
+# jumlah soal gabungan untuk target minimum dan batas maksimum.
 
 from datetime import datetime
 from typing import Literal, Optional
@@ -12,7 +12,7 @@ from app.utils.arabic_text import contains_arabic
 QuestionType = Literal["multiple_choice", "matching_image"]
 
 MIN_QUESTIONS = 40
-MAX_QUESTIONS = 70
+MAX_QUESTIONS = 200
 
 
 def _require_arabic(value: Optional[str]) -> Optional[str]:

@@ -200,7 +200,7 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            if (isLoading) CircularProgressIndicator()
+            if (isLoading) com.example.siarab.ui.components.InlineLoading()
             ErrorMessage(errorMessage)
             if (errorMessage != null) TextButton(onClick = onRetry, enabled = !isLoading) { Text("Coba lagi") }
             if (!isLoading && errorMessage == null) LearningSummaryCard(summary, colors)

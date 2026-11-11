@@ -147,9 +147,9 @@ fun ProfileScreen(
             userName = userName,
             email = email,
             summary = summary,
+            summaryLoading = summaryLoading,
             summaryAvailable = !summaryLoading && summaryError == null
         )
-        if (summaryLoading) CircularProgressIndicator()
         ErrorMessage(summaryError)
         if (summaryError != null) TextButton(onClick = onRetry, enabled = !summaryLoading) { Text("Coba lagi") }
 
@@ -431,6 +431,7 @@ private fun ProfileHeader(
     userName: String,
     email: String,
     summary: LearningSummary,
+    summaryLoading: Boolean,
     summaryAvailable: Boolean
 ) {
 
@@ -527,11 +528,17 @@ private fun ProfileHeader(
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
-                ProfileStat(
-                    modifier = Modifier.weight(1f),
-                    value = if (summaryAvailable) summary.uniqueWords.toString() else "-",
-                    label = "Kosa Kata"
-                )
+                if (summaryLoading) {
+                    Box(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp), color = Color.White, strokeWidth = 2.dp)
+                    }
+                } else {
+                    ProfileStat(
+                        modifier = Modifier.weight(1f),
+                        value = if (summaryAvailable) summary.uniqueWords.toString() else "-",
+                        label = "Kosa Kata"
+                    )
+                }
 
 
             }

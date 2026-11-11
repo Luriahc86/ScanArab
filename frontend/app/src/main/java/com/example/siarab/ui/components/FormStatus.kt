@@ -76,6 +76,13 @@ fun ButtonLoading(
 }
 
 @Composable
+fun InlineLoading(modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(modifier = Modifier.size(28.dp), color = Teal, strokeWidth = 3.dp)
+    }
+}
+
+@Composable
 fun LoadingOrError(
     isLoading: Boolean,
     errorMessage: String?,
@@ -88,7 +95,10 @@ fun LoadingOrError(
         contentAlignment = Alignment.Center
     ) {
         if (isLoading) {
-            CircularProgressIndicator(color = Teal)
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                CircularProgressIndicator(color = Teal)
+                Text("Memuat...", color = textColor, fontSize = 14.sp)
+            }
         } else if (errorMessage != null) {
             Column(
                 modifier = Modifier.padding(24.dp),

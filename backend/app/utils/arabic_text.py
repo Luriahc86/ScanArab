@@ -22,3 +22,14 @@ def contains_harakat(text: str) -> bool:
 
 def contains_arabic(text: str) -> bool:
     return bool(_ARABIC_PATTERN.search(text))
+
+
+def is_arabic_script_text(text: str) -> bool:
+    """Require an Arabic letter and reject letters in other scripts; allow marks and punctuation."""
+    has_arabic_letter = False
+    for char in text:
+        if unicodedata.category(char).startswith("L"):
+            if "ARABIC" not in unicodedata.name(char, ""):
+                return False
+            has_arabic_letter = True
+    return has_arabic_letter

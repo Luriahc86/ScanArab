@@ -1,12 +1,15 @@
 package com.example.siarab.data
 
 import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.PATCH
 import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
@@ -55,9 +58,36 @@ interface ScanArabApi {
     @DELETE("admin/users/{user_id}")
     suspend fun deactivateUser(@Path("user_id") id: Int): Response<ApiEnvelope<UserDto>>
 
+    @POST("admin/users")
+    suspend fun createAdminUser(@Body body: AdminUserCreateBody): Response<ApiEnvelope<UserDto>>
+
+    @PATCH("admin/users/{user_id}")
+    suspend fun updateAdminUser(@Path("user_id") id: Int, @Body body: AdminUserUpdateBody): Response<ApiEnvelope<UserDto>>
+
+    @GET("admin/questions")
+    suspend fun adminQuestions(
+        @Query("type") type: String,
+        @Query("page") page: Int,
+        @Query("limit") limit: Int,
+        @Query("search") search: String? = null
+    ): Response<ApiEnvelope<AdminQuestionPageDto>>
+
+    @POST("admin/questions")
+    suspend fun createQuestion(@Body body: QuestionCreateBody): Response<ApiEnvelope<AdminQuestionDto>>
+
+    @PATCH("admin/questions/{question_id}")
+    suspend fun updateQuestion(@Path("question_id") id: Int, @Body body: QuestionUpdateBody): Response<ApiEnvelope<AdminQuestionDto>>
+
+    @DELETE("admin/questions/{question_id}")
+    suspend fun deleteQuestion(@Path("question_id") id: Int): Response<ApiEnvelope<AdminQuestionDto>>
+
+    @Multipart
+    @PUT("admin/questions/{question_id}/image")
+    suspend fun uploadQuestionImage(@Path("question_id") id: Int, @Part image: MultipartBody.Part): Response<ApiEnvelope<AdminQuestionDto>>
+
     @Multipart
     @POST("recognize")
-    suspend fun recognize(@Part image: MultipartBody.Part): Response<ApiEnvelope<RecognizeData>>
+    suspend fun recognize(@Part image: MultipartBody.Part, @Part("guest_mode") guestMode: RequestBody, @Header("X-ScanArab-Anonymous") anonymous: String? = null): Response<ApiEnvelope<RecognizeData>>
 
     @GET("history")
     suspend fun history(
@@ -80,7 +110,19 @@ interface ScanArabApi {
     ): Response<ApiEnvelope<QuizDto>>
 
     @POST("quiz/submit")
-    suspend fun submitQuiz(@Body body: QuizSubmitBody): Response<ApiEnvelope<QuizSubmitDto>>
+    suspend fun submitQuiz(@Body body: QuizSubmitBody, @Header("Idempotency-Key") requestKey: String): Response<ApiEnvelope<QuizSubmitDto>>
+
+    @GET("quiz/matching")
+    suspend fun matchingQuiz(@Query("limit") limit: Int): Response<ApiEnvelope<MatchingQuizDto>>
+
+    @GET("guest/quiz/vocab")
+    suspend fun guestQuizVocab(@Query("limit") limit: Int): Response<ApiEnvelope<QuizDto>>
+
+    @GET("guest/quiz/matching")
+    suspend fun guestMatchingQuiz(@Query("limit") limit: Int): Response<ApiEnvelope<MatchingQuizDto>>
+
+    @POST("quiz/matching/submit")
+    suspend fun submitMatching(@Body body: MatchingSubmitBody, @Header("Idempotency-Key") requestKey: String): Response<ApiEnvelope<MatchingResultDto>>
 
     @GET("quiz/summary")
     suspend fun quizSummary(): Response<ApiEnvelope<QuizSummaryDto>>

@@ -34,8 +34,12 @@ Requirements:
    most likely standard Arabic vocalization from the word and its visible context.
 4. Keep the letters, words, order, and punctuation in word and harakat identical; only
    diacritic marks may differ. Never translate or rewrite the text.
-5. If a reading is genuinely ambiguous, choose the most likely reading and lower confidence.
-6. Do not describe the image or output markdown. Output JSON only.
+5. Only transcribe Arabic-script text actually visible in the image. Never translate,
+   transliterate, or convert Latin-script Indonesian or English into Arabic.
+6. If there is no visible Arabic-script text, return exactly
+   {"word":"", "harakat":"", "confidence":0.0}. Do not guess or invent text.
+7. If a reading is genuinely ambiguous, choose the most likely reading and lower confidence.
+8. Do not describe the image or output markdown. Output JSON only.
 """
 
 HARAKAT_PROMPT = """Add Arabic tashkeel to the exact Arabic transcription below.
@@ -94,8 +98,10 @@ def normalize_ocr_fields(word_text: str, harakat_text: str) -> tuple[str, str, s
     word = remove_harakat(word_text)
     harakat = harakat_text.strip() or word_text.strip()
     normalize_base = lambda value: re.sub(r"\s+", " ", remove_harakat(value)).strip()
+    if not word and not harakat:
+        return "", "", "no_diacritics"
     if not word:
-        raise InvalidInferenceResponse("The model returned an empty OCR word.")
+        raise InvalidInferenceResponse("The model returned an empty OCR word with non-empty harakat.")
     if normalize_base(word) != normalize_base(harakat):
         return word, word, "fallback_unvocalized"
     status = "vocalized" if contains_harakat(harakat) else "no_diacritics"
@@ -128,13 +134,19 @@ def extract_harakat_output(text: str) -> str | None:
 
 
 def preprocess_image(image_path: str | Path) -> Path:
-    """Preserve the validated experiment preprocessing in a temporary JPEG beside input."""
+    """Scale images proportionally to a 300-pixel longest side for OCR."""
     source = Path(image_path)
     output = source.with_name(f"{source.name}_resized.jpg")
     try:
         with Image.open(source) as image:
             rgb = image.convert("RGB")
-            rgb.thumbnail((300, 300), Image.Resampling.LANCZOS)
+            longest = max(rgb.size)
+            if longest < 300:
+                scale = 300 / longest
+                size = tuple(max(1, round(dimension * scale)) for dimension in rgb.size)
+                rgb = rgb.resize(size, Image.Resampling.LANCZOS)
+            else:
+                rgb.thumbnail((300, 300), Image.Resampling.LANCZOS)
             rgb.save(output, "JPEG", quality=90)
     except (OSError, UnidentifiedImageError) as exc:
         raise InvalidImage("The uploaded file is not a valid image.") from exc
@@ -212,7 +224,7 @@ class QariService:
             # The vision OCR call can omit tashkeel for unvocalized images. Ask the same
             # persistent model for a text-only diacritization pass, then validate that it
             # changed diacritics only. A failed or invalid pass must not lose valid OCR.
-            if harakat_status == "no_diacritics":
+            if word and harakat_status == "no_diacritics":
                 try:
                     harakat_content, harakat_latency = self._chat_completion(
                         [{"role": "user", "content": HARAKAT_PROMPT.format(word=word)}],

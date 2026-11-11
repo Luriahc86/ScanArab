@@ -90,7 +90,7 @@ def test_crud_and_summary(admin, created):
     summary = client.get(BASE, headers=admin).json()["data"]["summary"]
     assert summary["total_questions"] == before["total_questions"] + 1
     assert summary["multiple_choice"] == before["multiple_choice"] + 1
-    assert (summary["minimum_questions"], summary["maximum_questions"]) == (40, 70)
+    assert (summary["minimum_questions"], summary["maximum_questions"]) == (40, 200)
 
     res = client.patch(f"{BASE}/{q['id']}", json={"meaning": "Kitab", "transliteration": ""}, headers=admin)
     assert res.json()["data"]["meaning"] == "Kitab"

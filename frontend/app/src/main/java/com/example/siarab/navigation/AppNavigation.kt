@@ -15,10 +15,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
-import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +33,8 @@ import kotlinx.coroutines.withContext
 
 import com.example.siarab.data.ApiResult
 import com.example.siarab.data.QuizAnswerBody
+import com.example.siarab.ui.quiz.scoreGuestMultipleChoice
+import com.example.siarab.ui.quiz.scoreGuestMatching
 import com.example.siarab.data.ServiceLocator
 import com.example.siarab.data.StoredUser
 import com.example.siarab.data.loadImageForUpload
@@ -60,6 +65,7 @@ import com.example.siarab.ui.scan.PreviewScreen
 import com.example.siarab.ui.scan.ProcessingScreen
 import com.example.siarab.ui.scan.ResultScreen
 import com.example.siarab.ui.scan.ScanScreen
+import com.example.siarab.ui.scan.GalleryCropScreen
 
 import com.example.siarab.ui.history.HistoryItem
 import com.example.siarab.ui.history.HistoryScreen
@@ -77,6 +83,21 @@ import com.example.siarab.ui.profile.HelpScreen
 
 import com.example.siarab.ui.statistics.StatisticsScreen
 import com.example.siarab.ui.splash.SplashScreen
+
+@Composable
+internal fun StartupGate(
+    repository: com.example.siarab.data.ScanArabRepository,
+    darkTheme: Boolean,
+    splashFinished: Boolean,
+    sessionReady: Boolean,
+    onSplashFinished: () -> Unit,
+    onSessionReady: (StoredUser?) -> Unit,
+) {
+    Box(Modifier.fillMaxSize()) {
+        if (!sessionReady) SessionCheckScreen(repository, onSessionReady)
+        if (!splashFinished) SplashScreen(darkTheme, onSplashFinished)
+    }
+}
 
 
 // =============================================================
@@ -124,11 +145,14 @@ fun AppNavigation(
 
     val context = LocalContext.current
     val repository = remember { ServiceLocator.repository }
+    var splashFinished by rememberSaveable { mutableStateOf(false) }
     var startupRoute by remember { mutableStateOf<String?>(null) }
-    if (startupRoute == null) {
-        SessionCheckScreen(repository) { user ->
-            startupRoute = if (user == null) "login" else if (user.isAdmin) "admin" else "home"
-        }
+    if (!splashFinished || startupRoute == null) {
+        StartupGate(repository, darkTheme, splashFinished, startupRoute != null,
+            onSplashFinished = { splashFinished = true },
+            onSessionReady = { user ->
+                startupRoute = if (user == null) "login" else if (user.isAdmin) "admin" else "home"
+            })
         return
     }
     val navController = rememberNavController()
@@ -157,6 +181,8 @@ fun AppNavigation(
     var capturedPhotoUri by remember {
         mutableStateOf<Uri?>(null)
     }
+    var galleryPhotoUri by remember { mutableStateOf<Uri?>(null) }
+    var guestMode by rememberSaveable { mutableStateOf(false) }
 
     var scanResult by remember {
         mutableStateOf<ScanResult?>(null)
@@ -183,6 +209,7 @@ fun AppNavigation(
     var recentQuizAnswered by remember {
         mutableIntStateOf(0)
     }
+    var matchingLatest by remember { mutableStateOf<com.example.siarab.data.MatchingLatestStatsDto?>(null) }
 
     var summaryLoading by remember {
         mutableStateOf(true)
@@ -216,17 +243,7 @@ fun AppNavigation(
         }
     }
 
-    // Pilih foto dari galeri; alurnya sama dengan foto dari kamera.
-    val galleryLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        if (uri != null) {
-            capturedPhotoUri = uri
-            navController.navigate("preview")
-        }
-    }
-
-    NavHost(
+    InstantNavHost(
         navController = navController,
         startDestination = startupRoute!!
     ) {
@@ -242,6 +259,7 @@ fun AppNavigation(
         composable("login") {
 
             val scope = rememberCoroutineScope()
+            LaunchedEffect(Unit) { guestMode = false }
 
             var isLoading by remember { mutableStateOf(false) }
             var error by remember { mutableStateOf<String?>(null) }
@@ -276,6 +294,10 @@ fun AppNavigation(
 
                 onForgotPasswordClick = {
                     navController.navigate("forgot_password")
+                },
+                onGuestClick = {
+                    guestMode = true
+                    navController.navigate("scan")
                 }
             )
         }
@@ -432,7 +454,7 @@ fun AppNavigation(
             AdminAccountsScreen(repository, onBack = { navController.popBackStack() })
         }
         composable("admin_questions") {
-            AdminQuestionsScreen(onBack = { navController.popBackStack() })
+            AdminQuestionsScreen(repository, onBack = { navController.popBackStack() })
         }
 
 
@@ -532,8 +554,11 @@ fun AppNavigation(
         composable("scan") {
 
             ScanScreen(
+                darkTheme = darkTheme,
+                guestMode = guestMode,
 
                 onBackClick = {
+                    guestMode = false
                     navController.popBackStack()
                 },
 
@@ -544,11 +569,12 @@ fun AppNavigation(
                     navController.navigate("preview")
                 },
 
-                onGalleryClick = {
-                    galleryLauncher.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                    )
+                onGallerySelected = { uri ->
+                    galleryPhotoUri = uri
+                    navController.navigate("gallery_crop")
                 },
+
+                onGalleryClick = {},
 
                 onHomeClick = {
                     navController.navigateTab("home")
@@ -559,7 +585,7 @@ fun AppNavigation(
                 },
 
                 onQuizClick = {
-                    navController.navigateTab("quiz")
+                    if (guestMode) navController.navigate("quiz") else navController.navigateTab("quiz")
                 },
 
                 onProfileClick = {
@@ -568,6 +594,21 @@ fun AppNavigation(
             )
         }
 
+
+        // =====================================================
+        // GALLERY CROP
+        // =====================================================
+
+        composable("gallery_crop") {
+            GalleryCropScreen(
+                photoUri = galleryPhotoUri,
+                onBackClick = { navController.popBackStack() },
+                onCropped = { uri ->
+                    capturedPhotoUri = uri
+                    navController.navigate("preview")
+                }
+            )
+        }
 
         // =====================================================
         // PREVIEW
@@ -621,7 +662,7 @@ fun AppNavigation(
                     return@LaunchedEffect
                 }
 
-                when (val result = repository.recognize(imageBytes)) {
+                when (val result = repository.recognize(imageBytes, guestMode = guestMode)) {
                     is ApiResult.Success -> {
                         scanResult = result.data.toScanResult()
 
@@ -674,6 +715,7 @@ fun AppNavigation(
                 translation = result?.translation.orEmpty(),
                 confidencePercent = result?.confidencePercent ?: 0,
                 savedToHistory = result?.savedToHistory ?: false,
+                guestMode = guestMode,
 
                 onBackClick = {
                     navController.backToScan()
@@ -720,13 +762,15 @@ fun AppNavigation(
             var quizError by remember { mutableStateOf<String?>(null) }
             var attempt by remember { mutableIntStateOf(0) }
             LaunchedEffect(attempt) {
+                if (guestMode) { quizLoading = false; return@LaunchedEffect }
                 quizLoading = true
                 quizError = null
                 try {
                     when (val result = repository.quizSummary()) {
                         is ApiResult.Success -> {
-                            recentQuizCorrect = result.data.recent.correct
-                            recentQuizAnswered = result.data.recent.answered
+                            recentQuizCorrect = result.data.multipleChoiceRecent?.correct ?: 0
+                            recentQuizAnswered = result.data.multipleChoiceRecent?.answered ?: 0
+                            matchingLatest = result.data.matchingLatest
                         }
                         is ApiResult.Failure -> quizError = result.message
                     }
@@ -735,11 +779,15 @@ fun AppNavigation(
 
             QuizScreen(
                 darkTheme = darkTheme,
+                guestMode = guestMode,
                 isLoading = quizLoading,
                 errorMessage = quizError,
                 onRetry = { attempt++ },
                 recentCorrect = recentQuizCorrect,
                 recentAnswered = recentQuizAnswered,
+                matchingScore = matchingLatest?.score,
+                matchingCorrect = matchingLatest?.correct ?: 0,
+                matchingAttempts = matchingLatest?.total ?: 0,
 
                 onHomeClick = {
                     navController.navigateTab("home")
@@ -750,7 +798,7 @@ fun AppNavigation(
                 },
 
                 onTakePhotoClick = {
-                    navController.navigateTab("scan")
+                    if (guestMode) navController.popBackStack() else navController.navigateTab("scan")
                 },
 
                 onQuizClick = {
@@ -780,23 +828,26 @@ fun AppNavigation(
 
             PilihanGandaScreen(
                 darkTheme = darkTheme,
+                guestMode = guestMode,
 
                 loadQuestions = {
-                    repository.quizQuestions(limit = 10)
+                    (if (guestMode) repository.guestQuizQuestions(limit = 10) else repository.quizQuestions(limit = 10))
                         .map { questions -> questions.map { it.toPilihanGanda() } }
                 },
 
-                onQuizFinished = { answers ->
+                onQuizFinished = { answers, requestKey ->
                     val body = answers.mapNotNull { (question, selected) ->
                         question.wordId?.let { wordId ->
                             QuizAnswerBody(wordId, question.questionType, selected)
                         }
                     }
 
-                    if (body.size != answers.size || body.isEmpty()) {
+                    if (guestMode && answers.isNotEmpty()) {
+                        ApiResult.Success(scoreGuestMultipleChoice(answers))
+                    } else if (body.size != answers.size || body.isEmpty()) {
                         ApiResult.Failure("INVALID_ANSWERS", "Data soal tidak lengkap. Hasil belum disimpan.")
                     } else {
-                        repository.submitQuiz(body)
+                        repository.submitQuiz(body, requestKey)
                     }
                 },
 
@@ -830,12 +881,21 @@ fun AppNavigation(
         // =====================================================
         // MATCHING KATA GAMBAR
         // =====================================================
-        // API belum menyediakan pasangan ID gambar; tampilkan status ketersediaan.
 
         composable("matching_kata_gambar") {
 
             MatchingKataGambarScreen(
                 darkTheme = darkTheme,
+                guestMode = guestMode,
+                loadQuestions = { if (guestMode) repository.guestMatchingQuiz() else repository.matchingQuiz() },
+                submitAnswers = { answers, requestKey ->
+                    if (guestMode) {
+                        if (answers.isEmpty()) ApiResult.Failure("INVALID_ANSWERS", "Belum ada jawaban.")
+                        else {
+                            ApiResult.Success(scoreGuestMatching(answers))
+                        }
+                    } else repository.submitMatching(answers, requestKey)
+                },
 
                 onBackClick = {
                     navController.popBackStack()
@@ -901,7 +961,14 @@ fun AppNavigation(
                 items = items,
                 hasMore = page < totalPages,
                 onLoadMore = { if (!isLoading) { isLoading = true; page++ } },
-                onSearch = { search = it; page = 1 },
+                onSearch = {
+                    if (search != it) {
+                        search = it
+                        page = 1
+                        items = emptyList()
+                        totalPages = 1
+                    }
+                },
                 isLoading = isLoading,
                 errorMessage = error,
 
@@ -967,7 +1034,7 @@ fun AppNavigation(
             }
             if (loading || item == null) {
                 AdminPage("Detail Riwayat", onBack = { navController.popBackStack() }) {
-                    if (loading) CircularProgressIndicator()
+                    if (loading) com.example.siarab.ui.components.InlineLoading()
                     ErrorMessage(error)
                     if (!loading) TextButton(onClick = { attempt++ }) { Text("Coba lagi") }
                 }
@@ -1312,10 +1379,6 @@ fun AppNavigation(
 
                 onProfileClick = {
                     navController.navigateTab("profile")
-                },
-
-                onContactClick = {
-                    toast("Kontak dukungan belum tersedia.")
                 }
             )
         }

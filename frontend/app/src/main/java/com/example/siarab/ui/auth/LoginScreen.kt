@@ -29,6 +29,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -86,7 +88,8 @@ fun LoginScreen(
 
     onLoginClick: (identifier: String, password: String) -> Unit = { _, _ -> },
     onRegisterClick: () -> Unit = {},
-    onForgotPasswordClick: () -> Unit = {}
+    onForgotPasswordClick: () -> Unit = {},
+    onGuestClick: () -> Unit = {}
 ) {
 
     // =========================================================
@@ -103,6 +106,16 @@ fun LoginScreen(
 
     var passwordVisible by remember {
         mutableStateOf(false)
+    }
+    var showGuestDialog by remember { mutableStateOf(false) }
+    if (showGuestDialog) {
+        AlertDialog(
+            onDismissRequest = { showGuestDialog = false },
+            title = { Text("Halo Tamu ScanArab") },
+            text = { Text("Anda akan memasuki mode tamu. Interaksi yang dilakukan tidak akan tersimpan. Jika ingin menyimpan hasil, silakan login atau buat akun ya, Sobat.") },
+            dismissButton = { TextButton(onClick = { showGuestDialog = false }) { Text("Kembali ke login") } },
+            confirmButton = { TextButton(onClick = { showGuestDialog = false; onGuestClick() }) { Text("Oke") } }
+        )
     }
 
     // =========================================================
@@ -482,6 +495,15 @@ fun LoginScreen(
                     Spacer(
                         modifier = Modifier.height(18.dp)
                     )
+
+                    Text(
+                        text = "Lanjut sebagai tamu",
+                        color = SiarabTeal,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.align(Alignment.CenterHorizontally).clickable(enabled = !isLoading) { showGuestDialog = true }
+                    )
+                    Spacer(modifier = Modifier.height(18.dp))
 
                     // =================================================
                     // DIVIDER

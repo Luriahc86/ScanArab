@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -36,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
@@ -63,6 +65,7 @@ fun ResultScreen(
     confidencePercent: Int = 0,
     // POST /recognize otomatis menyimpan ke riwayat kalau user login.
     savedToHistory: Boolean = false,
+    guestMode: Boolean = false,
 
     onBackClick: () -> Unit = {},
     onListenClick: () -> Unit = {},
@@ -87,10 +90,11 @@ fun ResultScreen(
         // =========================================================
         // HEADER
         // =========================================================
+        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(214.dp)
+                .heightIn(min = 214.dp)
                 .background(
                     color = Teal
                 )
@@ -128,8 +132,8 @@ fun ResultScreen(
 
             Column(
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 23.dp),
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 76.dp, bottom = 23.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
 
@@ -137,8 +141,11 @@ fun ResultScreen(
                 Text(
                     fontFamily = BalooBhaijaan2,
                     text = arabic,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
                     color = White,
                     fontSize = 42.sp,
+                    lineHeight = 56.sp,
                     fontWeight = FontWeight.Bold
                 )
 
@@ -149,6 +156,8 @@ fun ResultScreen(
                 // Transliteration
                 Text(
                     text = transliteration,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
                     color = White.copy(alpha = 0.80f),
                     fontSize = 13.sp
                 )
@@ -161,6 +170,8 @@ fun ResultScreen(
                 Text(
                     fontFamily = Baloo2,
                     text = translation,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
                     color = White,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
@@ -174,8 +185,6 @@ fun ResultScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
         ) {
 
@@ -367,10 +376,11 @@ fun ResultScreen(
             }
         }
 
+        }
         // =========================================================
         // BOTTOM NAVIGATION
         // =========================================================
-        SiARABBottomBar(
+        if (!guestMode) SiARABBottomBar(
             darkTheme = darkTheme,
             selectedItem = "",
             onHomeClick = onHomeClick,

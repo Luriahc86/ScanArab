@@ -223,6 +223,9 @@ def forgot_password(
     payload: ForgotPasswordRequest,
     db: DBSession = Depends(get_db)
 ):
+    if settings.PUBLIC_SERVER_MODE:
+        # Email delivery is not implemented yet; do not claim mail was sent or log tokens.
+        raise AppError("PASSWORD_RESET_UNAVAILABLE")
     # [FE] Respons selalu sukses walau email tidak terdaftar (supaya orang lain tidak bisa
     #      mengecek email siapa saja yang terdaftar). Tampilkan layar "cek email kamu".
     # [NEXT] notification_service belum benar-benar mengirim email; token baru dicetak di

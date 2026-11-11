@@ -60,10 +60,18 @@ class QuizStats(BaseModel):
     accuracy: int = Field(description="Persentase benar 0-100")
 
 
+class MatchingLatestStats(BaseModel):
+    correct: int
+    total: int
+    score: int = Field(ge=0, le=100, description="Nilai sesi matching terakhir")
+
+
 class QuizSummaryOut(BaseModel):
     overall: QuizStats
     recent: QuizStats = Field(description="Performa dari 10 jawaban terakhir")
     today: QuizStats = Field(description="Jawaban hari ini (zona waktu WIB)")
+    multiple_choice_recent: QuizStats = Field(description="Sepuluh jawaban terakhir Pilihan Ganda")
+    matching_latest: Optional[MatchingLatestStats] = Field(default=None, description="Nilai sesi Matching terakhir yang tersimpan")
 
 
 class MatchingPairOut(BaseModel):
@@ -91,7 +99,10 @@ class MatchingAnswerIn(BaseModel):
 
 
 class MatchingSubmitRequest(BaseModel):
-    answers: list[MatchingAnswerIn] = Field(min_length=1, max_length=10)
+    answers: list[MatchingAnswerIn] = Field(
+        min_length=1, max_length=10000,
+        description="Semua percobaan termasuk jawaban salah dan percobaan ulang.",
+    )
 
 
 class MatchingAnswerResult(BaseModel):
@@ -102,7 +113,7 @@ class MatchingAnswerResult(BaseModel):
 
 
 class MatchingSubmitOut(BaseModel):
-    total: int
-    correct: int
-    score: int = Field(description="Nilai 0-100")
+    total: int = Field(description="Jumlah seluruh percobaan")
+    correct: int = Field(description="Jumlah pasangan unik yang berhasil dijawab benar")
+    score: int = Field(description="Pasangan benar dibagi seluruh percobaan, dikali 100")
     results: list[MatchingAnswerResult]

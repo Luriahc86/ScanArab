@@ -3,12 +3,19 @@ package com.example.siarab.ui.scan
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.graphics.RectF
+import android.graphics.Matrix
+import android.graphics.ImageFormat
+import android.widget.Toast
+import android.util.Log
+import android.view.OrientationEventListener
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.ImageProxy
 import androidx.camera.view.CameraController
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
@@ -49,10 +56,12 @@ import androidx.compose.material.icons.rounded.FlashOff
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.NoPhotography
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,7 +83,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -93,6 +105,8 @@ import com.example.siarab.ui.theme.SkyBlue
 import com.example.siarab.ui.theme.SunnyYellow
 import com.example.siarab.ui.theme.SunnyYellowDeep
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 
 private val ScanBackground = Color(0xFF100E22)
@@ -106,8 +120,11 @@ private val MutedOnDark = Color(0xFFC9C4E6)
  */
 @Composable
 fun ScanScreen(
+    guestMode: Boolean = false,
+    darkTheme: Boolean = true,
     onBackClick: () -> Unit = {},
     onCaptureClick: (Uri) -> Unit = {},
+    onGallerySelected: (Uri) -> Unit = onCaptureClick,
     onGalleryClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
@@ -116,6 +133,10 @@ fun ScanScreen(
 ) {
 
     val context = LocalContext.current
+    val panelColor = if (darkTheme) NightInk.copy(alpha = 0.96f) else Color(0xFFFFF6DF)
+    val panelText = if (darkTheme) Color.White else Color(0xFF2B2560)
+    val panelMuted = if (darkTheme) MutedOnDark else Color(0xFF6E6897)
+    val controlBackground = if (darkTheme) Color.White.copy(alpha = 0.12f) else Color(0xFFF0E3C2)
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
 
@@ -130,6 +151,20 @@ fun ScanScreen(
 
     var torchOn by remember { mutableStateOf(false) }
     var isCapturing by remember { mutableStateOf(false) }
+    var cameraPreview by remember { mutableStateOf<PreviewView?>(null) }
+    var frameBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    var deviceRotation by remember { mutableStateOf(0) }
+    DisposableEffect(context) {
+        val listener = object : OrientationEventListener(context) {
+            override fun onOrientationChanged(orientation: Int) {
+                if (orientation != ORIENTATION_UNKNOWN) {
+                    deviceRotation = ((orientation + 45) / 90 * 90) % 360
+                }
+            }
+        }
+        if (listener.canDetectOrientation()) listener.enable()
+        onDispose { listener.disable() }
+    }
 
     // Kilatan putih singkat saat memotret
     val shutterFlash = remember { Animatable(0f) }
@@ -151,12 +186,12 @@ fun ScanScreen(
             hasCameraPermission = granted
         }
 
-    // Foto dari galeri diproses lewat alur yang sama dengan kamera
+    // Foto galeri dipotong secara manual sebelum masuk ke pratinjau.
     val galleryLauncher =
         rememberLauncherForActivityResult(
             contract = ActivityResultContracts.PickVisualMedia()
         ) { uri ->
-            if (uri != null) onCaptureClick(uri)
+            if (uri != null) onGallerySelected(uri)
         }
 
     LaunchedEffect(Unit) {
@@ -175,6 +210,18 @@ fun ScanScreen(
 
     fun takePhoto() {
         if (isCapturing) return
+        val preview = cameraPreview
+        val bounds = frameBounds
+        val sensorToView = preview?.sensorToViewTransform?.let { Matrix(it) }
+        if (preview == null || bounds == null || sensorToView == null) {
+            Toast.makeText(context, "Kamera belum siap, coba lagi.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val location = IntArray(2)
+        preview.getLocationInWindow(location)
+        val scanRect = RectF(bounds.left - location[0], bounds.top - location[1],
+            bounds.right - location[0], bounds.bottom - location[1])
+        val rotationAtShutter = deviceRotation
         isCapturing = true
 
         scope.launch {
@@ -182,29 +229,43 @@ fun ScanScreen(
             shutterFlash.animateTo(0f, tween(260))
         }
 
-        val photoFile = File(
-            context.cacheDir,
-            "siarab_${System.currentTimeMillis()}.jpg"
-        )
-
-        val outputOptions =
-            ImageCapture.OutputFileOptions.Builder(photoFile).build()
-
         cameraController.takePicture(
-            outputOptions,
             ContextCompat.getMainExecutor(context),
-            object : ImageCapture.OnImageSavedCallback {
-
-                override fun onImageSaved(
-                    outputFileResults: ImageCapture.OutputFileResults
-                ) {
-                    isCapturing = false
-                    onCaptureClick(Uri.fromFile(photoFile))
+            object : ImageCapture.OnImageCapturedCallback() {
+                override fun onCaptureSuccess(image: ImageProxy) {
+                    val captured = try {
+                        require(image.format == ImageFormat.JPEG) { "Unsupported camera image format" }
+                        val buffer = image.planes[0].buffer.duplicate()
+                        val jpeg = ByteArray(buffer.remaining()).also { buffer.get(it) }
+                        jpeg to Matrix(image.imageInfo.sensorToBufferTransformMatrix)
+                    } catch (error: Exception) {
+                        Log.e("ScanCamera", "Camera image could not be read", error)
+                        isCapturing = false
+                        Toast.makeText(context, "Foto gagal dibaca, silakan coba lagi.", Toast.LENGTH_LONG).show()
+                        return
+                    } finally {
+                        image.close()
+                    }
+                    scope.launch {
+                        val croppedFile = File.createTempFile("siarab_crop_", ".jpg", context.cacheDir)
+                        val result = withContext(Dispatchers.IO) {
+                            runCatching { cropCameraFrame(captured.first, sensorToView, captured.second, scanRect, croppedFile, rotationAtShutter) }
+                        }
+                        isCapturing = false
+                        if (result.isSuccess) {
+                            onCaptureClick(Uri.fromFile(croppedFile))
+                        } else {
+                            Log.e("ScanCamera", "Camera frame crop failed", result.exceptionOrNull())
+                            croppedFile.delete()
+                            Toast.makeText(context, "Foto gagal dipotong, silakan coba lagi.", Toast.LENGTH_LONG).show()
+                        }
+                    }
                 }
 
                 override fun onError(exception: ImageCaptureException) {
                     isCapturing = false
-                    exception.printStackTrace()
+                    Log.e("ScanCamera", "Camera capture failed", exception)
+                    Toast.makeText(context, "Foto gagal diambil, silakan coba lagi.", Toast.LENGTH_LONG).show()
                 }
             }
         )
@@ -213,7 +274,7 @@ fun ScanScreen(
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(ScanBackground)
+            .background(if (darkTheme) ScanBackground else Color(0xFFFFF6DF))
     ) {
 
         // Kotak scan responsif: 84% lebar layar, maks 380dp, rasio 4:3
@@ -234,6 +295,7 @@ fun ScanScreen(
                     PreviewView(ctx).apply {
                         scaleType = PreviewView.ScaleType.FILL_CENTER
                         controller = cameraController
+                        cameraPreview = this
                     }
                 },
                 update = { previewView ->
@@ -252,6 +314,8 @@ fun ScanScreen(
                     .align(Alignment.Center)
                     .offset(y = frameCenterYOffset)
                     .size(frameWidth, frameHeight)
+                    .testTag("scan_frame")
+                    .onGloballyPositioned { frameBounds = it.boundsInWindow() }
             )
 
             // Petunjuk di bawah kotak scan
@@ -286,6 +350,7 @@ fun ScanScreen(
 
             PermissionState(
                 modifier = Modifier.align(Alignment.Center),
+                darkTheme = darkTheme,
                 onAllowClick = {
                     permissionLauncher.launch(Manifest.permission.CAMERA)
                 }
@@ -300,6 +365,8 @@ fun ScanScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.TopCenter)
+                .background(panelColor)
+                .testTag("scan_header")
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -307,6 +374,7 @@ fun ScanScreen(
             GlassIconButton(
                 icon = Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = "Kembali",
+                darkTheme = darkTheme,
                 onClick = onBackClick
             )
 
@@ -314,7 +382,7 @@ fun ScanScreen(
 
             Text(
                 text = "Scan Kosa Kata",
-                color = Color.White,
+                color = panelText,
                 fontFamily = Baloo2,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.ExtraBold
@@ -325,6 +393,7 @@ fun ScanScreen(
             GlassIconButton(
                 icon = if (torchOn) Icons.Rounded.FlashOn else Icons.Rounded.FlashOff,
                 contentDescription = if (torchOn) "Matikan senter" else "Nyalakan senter",
+                darkTheme = darkTheme,
                 active = torchOn,
                 enabled = hasCameraPermission,
                 onClick = { torchOn = !torchOn }
@@ -339,8 +408,9 @@ fun ScanScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
+                .testTag("scan_controls")
                 .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-                .background(NightInk.copy(alpha = 0.88f))
+                .background(panelColor)
                 .padding(top = 16.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -349,7 +419,7 @@ fun ScanScreen(
                 text =
                     if (isCapturing) "Memotret…"
                     else "Pastikan teks terang & tidak buram",
-                color = MutedOnDark,
+                color = panelMuted,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -367,6 +437,9 @@ fun ScanScreen(
                 LabeledControl(
                     icon = Icons.Rounded.PhotoLibrary,
                     label = "Galeri",
+                    iconColor = panelText,
+                    labelColor = panelMuted,
+                    background = controlBackground,
                     onClick = {
                         onGalleryClick()
                         galleryLauncher.launch(
@@ -383,7 +456,8 @@ fun ScanScreen(
                 )
 
                 // Penyeimbang visual agar tombol rana tetap di tengah
-                Spacer(modifier = Modifier.width(56.dp))
+                if (guestMode) LabeledControl(icon = Icons.AutoMirrored.Rounded.HelpOutline, label = "Kuis", iconColor = panelText, labelColor = panelMuted, background = controlBackground, onClick = onQuizClick)
+                else Spacer(modifier = Modifier.width(56.dp))
             }
         }
 
@@ -549,6 +623,7 @@ private fun ShutterButton(
         modifier = Modifier
             .scale(scale)
             .size(width = 80.dp, height = 84.dp)
+            .testTag("scan_shutter")
             .clip(RoundedCornerShape(26.dp))
             .background(if (enabled) SunnyYellowDeep else Color.Gray)
             .clickable(
@@ -585,6 +660,9 @@ private fun ShutterButton(
 private fun LabeledControl(
     icon: ImageVector,
     label: String,
+    iconColor: Color,
+    labelColor: Color,
+    background: Color,
     onClick: () -> Unit
 ) {
     Column(
@@ -598,13 +676,13 @@ private fun LabeledControl(
             modifier = Modifier
                 .size(48.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color.White.copy(alpha = 0.12f)),
+                .background(background),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color.White,
+                tint = iconColor,
                 modifier = Modifier.size(24.dp)
             )
         }
@@ -613,7 +691,7 @@ private fun LabeledControl(
 
         Text(
             text = label,
-            color = MutedOnDark,
+            color = labelColor,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold
         )
@@ -624,6 +702,7 @@ private fun LabeledControl(
 private fun GlassIconButton(
     icon: ImageVector,
     contentDescription: String,
+    darkTheme: Boolean,
     active: Boolean = false,
     enabled: Boolean = true,
     onClick: () -> Unit
@@ -632,7 +711,7 @@ private fun GlassIconButton(
         modifier = Modifier
             .size(44.dp)
             .clip(CircleShape)
-            .background(if (active) SunnyYellow else GlassColor)
+            .background(if (active) SunnyYellow else if (darkTheme) GlassColor else Color(0xFFF0E3C2))
             .clickable(
                 enabled = enabled,
                 role = Role.Button,
@@ -645,9 +724,9 @@ private fun GlassIconButton(
             contentDescription = contentDescription,
             tint =
                 when {
-                    !enabled -> Color.White.copy(alpha = 0.4f)
+                    !enabled -> (if (darkTheme) Color.White else NightInk).copy(alpha = 0.4f)
                     active -> NightInk
-                    else -> Color.White
+                    else -> if (darkTheme) Color.White else NightInk
                 },
             modifier = Modifier.size(22.dp)
         )
@@ -662,6 +741,7 @@ private fun GlassIconButton(
 @Composable
 private fun PermissionState(
     modifier: Modifier = Modifier,
+    darkTheme: Boolean,
     onAllowClick: () -> Unit
 ) {
     Column(
@@ -673,7 +753,7 @@ private fun PermissionState(
             modifier = Modifier
                 .size(72.dp)
                 .clip(RoundedCornerShape(22.dp))
-                .background(Color.White.copy(alpha = 0.10f)),
+                .background(if (darkTheme) Color.White.copy(alpha = 0.10f) else Color(0xFFF0E3C2)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -688,7 +768,7 @@ private fun PermissionState(
 
         Text(
             text = "Kamera belum diizinkan",
-            color = Color.White,
+            color = if (darkTheme) Color.White else NightInk,
             fontFamily = Baloo2,
             fontSize = 22.sp,
             fontWeight = FontWeight.ExtraBold
@@ -698,7 +778,7 @@ private fun PermissionState(
 
         Text(
             text = "ScanArab butuh kamera untuk membaca teks Arab. Kamu juga bisa memilih foto dari galeri.",
-            color = MutedOnDark,
+            color = if (darkTheme) MutedOnDark else Color(0xFF6E6897),
             fontSize = 14.sp,
             lineHeight = 20.sp,
             textAlign = TextAlign.Center

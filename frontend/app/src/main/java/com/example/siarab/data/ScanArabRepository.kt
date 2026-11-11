@@ -74,6 +74,46 @@ class ScanArabRepository(
     suspend fun deactivateUser(id: Int): ApiResult<UserDto> =
         authed { apiCall { api.deactivateUser(id) }.requireData() }
 
+    suspend fun createAdminUser(body: AdminUserCreateBody): ApiResult<UserDto> =
+        authed { apiCall { api.createAdminUser(body) }.requireData() }
+
+    suspend fun updateAdminUser(id: Int, body: AdminUserUpdateBody): ApiResult<UserDto> =
+        authed { apiCall { api.updateAdminUser(id, body) }.requireData() }
+
+    suspend fun adminQuestions(type: String, page: Int = 1, search: String? = null): ApiResult<AdminQuestionPageDto> =
+        authed { apiCall { api.adminQuestions(type, page, 20, search?.trim()?.ifBlank { null }) }.requireData() }
+
+    suspend fun deleteAdminQuestion(id: Int): ApiResult<Unit> =
+        authed { apiCall { api.deleteQuestion(id) }.ignoreData() }
+
+    suspend fun saveAdminQuestion(
+        id: Int?, type: String, arabic: String, meaning: String,
+        transliteration: String, imageBytes: ByteArray? = null
+    ): ApiResult<QuestionSaveResult> {
+        if (imageBytes != null && imageBytes.size > 5 * 1024 * 1024) {
+            return ApiResult.Failure("IMAGE_TOO_LARGE", "Ukuran gambar maksimal 5 MB.")
+        }
+        val saved = authed {
+            apiCall {
+                if (id == null) api.createQuestion(QuestionCreateBody(
+                    type, arabic.trim(), meaning.trim().ifBlank { null }, transliteration.trim().ifBlank { null }
+                )) else api.updateQuestion(id, QuestionUpdateBody(
+                    arabic.trim(), meaning.trim().ifBlank { null }, transliteration.trim()
+                ))
+            }.requireData()
+        }
+        if (saved is ApiResult.Failure) return saved
+        val question = (saved as ApiResult.Success).data
+        if (imageBytes == null) return ApiResult.Success(QuestionSaveResult(question))
+        val part = MultipartBody.Part.createFormData(
+            "image", "question.png", imageBytes.toRequestBody("image/png".toMediaTypeOrNull())
+        )
+        return when (val uploaded = authed { apiCall { api.uploadQuestionImage(question.id, part) }.requireData() }) {
+            is ApiResult.Success -> ApiResult.Success(QuestionSaveResult(uploaded.data))
+            is ApiResult.Failure -> ApiResult.Success(QuestionSaveResult(question, uploaded))
+        }
+    }
+
     suspend fun refreshProfile(): ApiResult<StoredUser> =
         authed { apiCall { api.me() }.requireData() }.mapUser()
 
@@ -103,7 +143,8 @@ class ScanArabRepository(
     suspend fun recognize(
         imageBytes: ByteArray,
         fileName: String = "scan.jpg",
-        mimeType: String = "image/jpeg"
+        mimeType: String = "image/jpeg",
+        guestMode: Boolean = false
     ): ApiResult<RecognizeData> {
         if (imageBytes.size > 5 * 1024 * 1024) {
             return ApiResult.Failure("IMAGE_TOO_LARGE", "Ukuran gambar maksimal 5 MB.")
@@ -113,7 +154,9 @@ class ScanArabRepository(
             fileName,
             imageBytes.toRequestBody(mimeType.toMediaTypeOrNull())
         )
-        return when (val result = authed { apiCall { api.recognize(part) }.requireData() }) {
+        val mode = guestMode.toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val request: suspend () -> ApiResult<RecognizeData> = { apiCall { api.recognize(part, mode, if (guestMode) "true" else null) }.requireData() }
+        return when (val result = if (guestMode) request() else authed { request() }) {
             is ApiResult.Failure -> result
             is ApiResult.Success -> ApiResult.Success(result.data.copy(ocrMode = result.meta?.get("ocr_mode") as? String))
         }
@@ -143,8 +186,20 @@ class ScanArabRepository(
             apiCall { api.quizVocab(limit, "arabic_to_indonesian", "all") }.requireData()
         }.map { it.questions }
 
-    suspend fun submitQuiz(answers: List<QuizAnswerBody>): ApiResult<QuizSubmitDto> =
-        authed { apiCall { api.submitQuiz(QuizSubmitBody(answers)) }.requireData() }
+    suspend fun guestQuizQuestions(limit: Int = 10): ApiResult<List<QuizQuestionDto>> =
+        apiCall { api.guestQuizVocab(limit) }.requireData().map { it.questions }
+
+    suspend fun guestMatchingQuiz(limit: Int = 4): ApiResult<MatchingQuizDto> =
+        apiCall { api.guestMatchingQuiz(limit) }.requireData()
+
+    suspend fun submitQuiz(answers: List<QuizAnswerBody>, requestKey: String): ApiResult<QuizSubmitDto> =
+        authed { apiCall { api.submitQuiz(QuizSubmitBody(answers), requestKey) }.requireData() }
+
+    suspend fun matchingQuiz(limit: Int = 4): ApiResult<MatchingQuizDto> =
+        authed { apiCall { api.matchingQuiz(limit) }.requireData() }
+
+    suspend fun submitMatching(answers: List<MatchingAnswerBody>, requestKey: String): ApiResult<MatchingResultDto> =
+        authed { apiCall { api.submitMatching(MatchingSubmitBody(answers), requestKey) }.requireData() }
 
     suspend fun stats(weekOffset: Int = 0): ApiResult<StatsDto> =
         authed { apiCall { api.stats(weekOffset) }.requireData() }

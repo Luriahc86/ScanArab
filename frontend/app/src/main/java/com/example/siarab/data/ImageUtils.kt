@@ -37,14 +37,16 @@ fun loadScaledBitmap(context: Context, uri: Uri, maxSize: Int): Bitmap? = runCat
         BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sampleSize })
     } ?: return null
 
-    val degrees = resolver.openInputStream(uri)?.use {
-        when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-            else -> 0f
-        }
-    } ?: 0f
+    val degrees = runCatching {
+        resolver.openInputStream(uri)?.use {
+            when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+        } ?: 0f
+    }.getOrDefault(0f)
 
     val longest = max(decoded.width, decoded.height)
     val scale = if (longest > maxSize) maxSize.toFloat() / longest else 1f
@@ -92,6 +94,15 @@ fun loadImageForUpload(context: Context, uri: Uri): ByteArray? {
     val bitmap = loadScaledBitmap(context, uri, UploadMaxSize) ?: return null
     return ByteArrayOutputStream().use { out ->
         bitmap.compress(Bitmap.CompressFormat.JPEG, UploadJpegQuality, out)
+        out.toByteArray()
+    }
+}
+
+// PNG mempertahankan transparansi gambar soal matching.
+fun loadMatchingImageForUpload(context: Context, uri: Uri): ByteArray? {
+    val bitmap = loadScaledBitmap(context, uri, UploadMaxSize) ?: return null
+    return ByteArrayOutputStream().use { out ->
+        if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) return null
         out.toByteArray()
     }
 }

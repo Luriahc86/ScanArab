@@ -15,6 +15,10 @@ local.properties
 **/captures/
 .externalNativeBuild/
 .cxx/
+*.jks
+*.keystore
+.release-signing/
+server-backups/
 
 # Python & Backend
 __pycache__/

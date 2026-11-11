@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.width
 import com.example.siarab.ui.components.ButtonLoading
 import com.example.siarab.ui.components.ErrorMessage
+import com.example.siarab.ui.model.formatPersonName
+import com.example.siarab.ui.model.personNameError
 import com.example.siarab.ui.theme.Baloo2
 
 // =============================================================
@@ -265,7 +267,7 @@ fun RegisterScreen(
                 value = name,
 
                 onValueChange = {
-                    name = it
+                    name = formatPersonName(it)
                 },
 
                 modifier = Modifier.fillMaxWidth(),
@@ -540,7 +542,9 @@ fun RegisterScreen(
             // =================================================
 
             // Cek ringan di HP dulu; aturan lengkap tetap divalidasi backend.
+            val nameValidation = personNameError(name)
             val localError = when {
+                name.isNotEmpty() && nameValidation != null -> nameValidation
                 password.isNotEmpty() && password.length !in 8..72 ->
                     "Kata sandi harus 8–72 karakter."
                 name.trim().length > 100 -> "Nama maksimal 100 karakter."
@@ -561,6 +565,7 @@ fun RegisterScreen(
 
                 enabled = !isLoading &&
                         localError == null &&
+                        nameValidation == null &&
                         email.isNotBlank() &&
                         password.isNotBlank() &&
                         confirmPassword.isNotBlank(),

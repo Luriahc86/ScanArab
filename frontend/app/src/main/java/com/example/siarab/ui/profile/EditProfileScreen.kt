@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.ButtonLoading
 import com.example.siarab.ui.components.ErrorMessage
+import com.example.siarab.ui.model.formatPersonName
+import com.example.siarab.ui.model.personNameError
 import com.example.siarab.ui.components.SiARABBottomBar
 import com.example.siarab.ui.theme.Baloo2
 
@@ -290,12 +292,11 @@ fun EditProfileScreen(
                 OutlinedTextField(
                     value = name,
                     onValueChange = {
-                        name = it
+                        name = formatPersonName(it)
                     },
 
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(46.dp),
+                        .fillMaxWidth(),
 
                     singleLine = true,
 
@@ -354,11 +355,9 @@ fun EditProfileScreen(
                     },
 
                     readOnly = true,
-                    enabled = false,
 
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(46.dp),
+                        .fillMaxWidth(),
 
                     singleLine = true,
 
@@ -400,7 +399,7 @@ fun EditProfileScreen(
             // =================================================
 
             ErrorMessage(
-                message = errorMessage,
+                message = personNameError(name) ?: errorMessage,
                 modifier = Modifier.padding(bottom = 12.dp)
             )
 
@@ -412,7 +411,7 @@ fun EditProfileScreen(
                     )
                 },
 
-                enabled = !isLoading && name.isNotBlank() && name.trim().length <= 100,
+                enabled = !isLoading && personNameError(name) == null,
 
                 modifier = Modifier
                     .fillMaxWidth()

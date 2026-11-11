@@ -2,6 +2,8 @@ package com.example.siarab.ui.profile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -114,6 +116,7 @@ fun ChangePasswordScreen(
     var confirmVisible by remember {
         mutableStateOf(false)
     }
+    var validationError by remember { mutableStateOf<String?>(null) }
 
     // =========================================================
     // THEME COLORS
@@ -140,11 +143,6 @@ fun ChangePasswordScreen(
     // =========================================================
     // VALIDATION
     // =========================================================
-
-    val passwordValid =
-        oldPassword.isNotBlank() && oldPassword.length <= 72 &&
-                newPassword.length in 8..72 &&
-                confirmPassword == newPassword
 
     // =========================================================
     // ROOT
@@ -235,6 +233,7 @@ fun ChangePasswordScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
 
@@ -334,20 +333,25 @@ fun ChangePasswordScreen(
             // =================================================
 
             ErrorMessage(
-                message = errorMessage,
+                message = validationError ?: errorMessage,
                 modifier = Modifier.padding(bottom = 12.dp)
             )
 
             Button(
                 onClick = {
-                    onSaveClick(
-                        oldPassword,
-                        newPassword,
-                        confirmPassword
-                    )
+                    validationError = when {
+                        oldPassword.isBlank() -> "Masukkan password lama."
+                        oldPassword.toByteArray(Charsets.UTF_8).size > 72 -> "Password lama maksimal 72 byte."
+                        newPassword.length < 8 -> "Password baru minimal 8 karakter."
+                        newPassword.toByteArray(Charsets.UTF_8).size > 72 -> "Password baru maksimal 72 byte."
+                        confirmPassword != newPassword -> "Konfirmasi password baru belum cocok."
+                        oldPassword == newPassword -> "Password baru harus berbeda dari password lama."
+                        else -> null
+                    }
+                    if (validationError == null) onSaveClick(oldPassword, newPassword, confirmPassword)
                 },
 
-                enabled = passwordValid && !isLoading,
+                enabled = !isLoading,
 
                 modifier = Modifier
                     .fillMaxWidth()
@@ -442,8 +446,7 @@ private fun PasswordInput(
             onValueChange = onValueChange,
 
             modifier = Modifier
-                .fillMaxWidth()
-                .height(46.dp),
+                .fillMaxWidth(),
 
             singleLine = true,
 

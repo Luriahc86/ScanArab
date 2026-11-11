@@ -10,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.MailOutline
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -40,9 +39,7 @@ fun HelpScreen(
     onHistoryClick: () -> Unit,
     onTakePhotoClick: () -> Unit,
     onQuizClick: () -> Unit,
-    onProfileClick: () -> Unit,
-
-    onContactClick: () -> Unit = {}
+    onProfileClick: () -> Unit
 ) {
 
     var searchQuery by remember {
@@ -93,13 +90,6 @@ fun HelpScreen(
             Color(0xFF2D2956)
         } else {
             Color.White.copy(alpha = 0.22f)
-        }
-
-    val contactBackground =
-        if (darkTheme) {
-            Color(0xFF1D2F5E)
-        } else {
-            Color(0xFFE4F0FD)
         }
 
     val green = Color(0xFF2F8FF0)
@@ -287,11 +277,7 @@ fun HelpScreen(
                 FAQItem(
                     question = "Bagaimana cara memindai teks Arab?",
 
-                    answer =
-                        "Buka menu Scan, arahkan kamera ke teks Arab, " +
-                                "lalu tekan tombol capture. Pastikan teks " +
-                                "cukup terang dan terlihat jelas di dalam " +
-                                "bingkai scan.",
+                    answer = "Buka menu Scan, arahkan kamera ke tulisan Arab, lalu tempatkan tulisan di dalam kotak scan. Ambil foto, periksa pratinjaunya, dan tekan Gunakan Foto. Pastikan tulisan terlihat jelas dan tidak buram.",
 
                     initiallyExpanded = true,
 
@@ -303,6 +289,8 @@ fun HelpScreen(
                 FAQItem(
                     question = "Apakah bisa digunakan tanpa internet?",
 
+                    answer = "Fitur yang memerlukan server, seperti scan dan terjemahan, membutuhkan koneksi internet. Pastikan perangkat terhubung.",
+
                     primaryText = primaryTextColor,
                     secondaryText = secondaryTextColor,
                     border = borderColor
@@ -310,6 +298,8 @@ fun HelpScreen(
 
                 FAQItem(
                     question = "Bagaimana cara menyimpan hasil scan?",
+
+                    answer = "Saat kamu masuk ke akun, hasil scan yang berhasil diproses akan disimpan otomatis ke Riwayat. Buka menu Riwayat untuk melihatnya kembali.",
 
                     primaryText = primaryTextColor,
                     secondaryText = secondaryTextColor,
@@ -339,15 +329,9 @@ fun HelpScreen(
             ) {
 
                 FAQItem(
-                    question = "Bagaimana cara mengubah foto profil?",
-
-                    primaryText = primaryTextColor,
-                    secondaryText = secondaryTextColor,
-                    border = borderColor
-                )
-
-                FAQItem(
                     question = "Apakah data belajar saya aman?",
+
+                    answer = "Akses akun dilindungi dengan password. Password disimpan dalam bentuk hash dan komunikasi aplikasi dengan server menggunakan HTTPS. Jangan bagikan password akunmu kepada orang lain.",
 
                     primaryText = primaryTextColor,
                     secondaryText = secondaryTextColor,
@@ -379,117 +363,19 @@ fun HelpScreen(
                 FAQItem(
                     question = "Mengapa AR tidak berfungsi di perangkat saya?",
 
-                    primaryText = primaryTextColor,
-                    secondaryText = secondaryTextColor,
-                    border = borderColor
-                )
-
-                FAQItem(
-                    question = "Bagaimana cara melaporkan bug?",
+                    answer = "Saat ini fitur yang tersedia adalah pemindaian teks Arab melalui kamera dan pengenalan teks oleh server. Jika pemindaian tidak berjalan, periksa izin kamera, koneksi internet, dan pastikan tulisan terlihat jelas.",
 
                     primaryText = primaryTextColor,
                     secondaryText = secondaryTextColor,
                     border = borderColor
                 )
+
             }
 
             Spacer(
                 modifier = Modifier.height(13.dp)
             )
 
-            // =================================================
-            // CONTACT SUPPORT
-            // =================================================
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(
-                        RoundedCornerShape(12.dp)
-                    )
-                    .background(contactBackground)
-                    .padding(
-                        horizontal = 16.dp,
-                        vertical = 14.dp
-                    ),
-
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(
-                            RoundedCornerShape(9.dp)
-                        )
-                        .background(green),
-
-                    contentAlignment = Alignment.Center
-                ) {
-
-                    Icon(
-                        imageVector = Icons.Rounded.MailOutline,
-                        contentDescription = "Hubungi support",
-                        tint = Color.White,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-
-                Spacer(
-                    modifier = Modifier.width(11.dp)
-                )
-
-                Column(
-                    modifier = Modifier.weight(1f)
-                ) {
-
-                    Text(
-                        text = "Masih ada pertanyaan?",
-                        color = primaryTextColor,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Spacer(
-                        modifier = Modifier.height(2.dp)
-                    )
-
-                    Text(
-                        text = "Hubungi tim support kami",
-                        color = secondaryTextColor,
-                        fontSize = 12.sp
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .clip(
-                            RoundedCornerShape(9.dp)
-                        )
-                        .background(green)
-                        .clickable {
-                            onContactClick()
-                        }
-                        .padding(
-                            horizontal = 13.dp,
-                            vertical = 8.dp
-                        ),
-
-                    contentAlignment = Alignment.Center
-                ) {
-
-                    Text(
-                        text = "Hubungi",
-                        color = Color.White,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-
-            Spacer(
-                modifier = Modifier.height(8.dp)
-            )
         }
 
         // =====================================================

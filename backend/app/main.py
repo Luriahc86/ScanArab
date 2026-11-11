@@ -30,6 +30,12 @@ setup_logging()
 async def lifespan(app: FastAPI):
     logger.info(f"{settings.PROJECT_NAME} sedang dinyalakan")
 
+    if settings.PUBLIC_SERVER_MODE:
+        if settings.SECRET_KEY_IS_EPHEMERAL or settings.RESET_TOKEN_IN_RESPONSE or not settings.RATE_LIMIT_ENABLED:
+            raise RuntimeError("Konfigurasi keamanan backend publik belum siap.")
+        if not settings.PUBLIC_BASE_URL.startswith("https://"):
+            raise RuntimeError("PUBLIC_BASE_URL harus memakai HTTPS pada server publik.")
+
     if settings.SECRET_KEY_IS_EPHEMERAL:
         logger.warning(
             "SECRET_KEY belum diisi di .env. Kunci acak sementara dipakai, "
@@ -44,11 +50,13 @@ async def lifespan(app: FastAPI):
         seed_if_empty()
     except Exception as e:
         logger.error(f"Database belum siap: {e}. Endpoint yang memakai database akan gagal.")
+        if settings.PUBLIC_SERVER_MODE:
+            raise
 
     if ocr_service.is_mock:
         logger.warning(MOCK_WARNING)
     else:
-        logger.info(f"OCR memakai service ML di {settings.ML_SERVICE_URL}")
+        logger.info(f"OCR memakai service ML di {settings.QARI_OCR_URL or settings.ML_SERVICE_URL}")
 
     logger.info("Aplikasi siap menerima permintaan")
     yield

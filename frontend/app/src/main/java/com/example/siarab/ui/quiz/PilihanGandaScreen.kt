@@ -60,9 +60,10 @@ fun PilihanGandaScreen(
     onTakePhotoClick: () -> Unit,
     onQuizClick: () -> Unit,
     onProfileClick: () -> Unit,
+    guestMode: Boolean = false,
 
     loadQuestions: suspend () -> ApiResult<List<PilihanGandaQuestion>>,
-    onQuizFinished: suspend (List<Pair<PilihanGandaQuestion, String>>) -> ApiResult<QuizSubmitDto>
+    onQuizFinished: suspend (List<Pair<PilihanGandaQuestion, String>>, String) -> ApiResult<QuizSubmitDto>
 
 ) {
 
@@ -138,13 +139,14 @@ fun PilihanGandaScreen(
     var submitting by remember { mutableStateOf(false) }
     var submitError by remember { mutableStateOf<String?>(null) }
     var savedResult by remember { mutableStateOf<QuizSubmitDto?>(null) }
+    var requestKey by remember { mutableStateOf(java.util.UUID.randomUUID().toString()) }
     val submitAnswers by rememberUpdatedState(onQuizFinished)
     LaunchedEffect(finished, submitAttempt) {
         if (finished && savedResult == null) {
             submitting = true
             submitError = null
             try {
-                when (val result = submitAnswers(answers.toList())) {
+                when (val result = submitAnswers(answers.toList(), requestKey)) {
                     is ApiResult.Success -> savedResult = result.data
                     is ApiResult.Failure -> submitError = result.message
                 }
@@ -153,17 +155,13 @@ fun PilihanGandaScreen(
     }
 
     // =========================================================
-    // LOCK BACK SELAMA QUIZ
+    // NAVIGASI KEMBALI
     // =========================================================
 
-    // Saat soal masih dimuat / gagal dimuat, tombol kembali tetap berfungsi
-    // supaya user tidak terkunci di layar ini.
-    val quizInProgress =
-        (!finished && !isLoading && loadError == null) || submitting
-
-    BackHandler(enabled = quizInProgress) {
-        // Tidak melakukan apa-apa.
-    }
+    // Keluar sebelum selesai membuang state layar tanpa mengirim hasil.
+    // Tunggu pengiriman hasil yang sudah dimulai agar statusnya tidak ambigu.
+    BackHandler(enabled = !finished && !isLoading && loadError == null) { onBackClick() }
+    BackHandler(enabled = submitting) { }
 
     // =========================================================
     // COLORS
@@ -258,12 +256,14 @@ fun PilihanGandaScreen(
                         Text(if (submitting) "Menyimpan hasil..." else "Hasil belum terkonfirmasi tersimpan.", color = secondaryText)
                         if (submitting) CircularProgressIndicator()
                         ErrorMessage(submitError)
+                        if (submitError != null) Text("Jawaban tetap tersedia. Periksa koneksi ke laptop, lalu coba simpan lagi.", color = secondaryText)
                         if (submitError != null) Button(enabled = !submitting, onClick = {
                             if (!submitting) { submitting = true; submitAttempt++ }
                         }) { Text("Coba simpan lagi") }
                     }
                 } else QuizResultContent(
                     darkTheme = darkTheme,
+                    guestMode = guestMode,
                     correctCount = saved.correct,
                     totalQuestions = saved.total,
                     serverScore = saved.score,
@@ -273,6 +273,7 @@ fun PilihanGandaScreen(
                         correctCount = 0
                         wrongCount = 0
                         answers.clear()
+                        requestKey = java.util.UUID.randomUUID().toString()
                         savedResult = null
                         submitError = null
                         finished = false
@@ -317,6 +318,7 @@ fun PilihanGandaScreen(
                                 .clip(
                                     RoundedCornerShape(10.dp)
                                 )
+                                .clickable(onClick = onBackClick)
                                 .background(
                                     Color.White.copy(
                                         alpha = 0.18f
@@ -567,7 +569,7 @@ fun PilihanGandaScreen(
                         ) {
 
                             Text(
-                                text = answer,
+                                text = displayQuizAnswer(answer),
                                 color =
                                     when {
                                         answered &&
@@ -691,7 +693,7 @@ fun PilihanGandaScreen(
                                 Text(
                                     text =
                                         "Jawaban yang benar: " +
-                                                question.correctAnswer,
+                                                displayQuizAnswer(question.correctAnswer),
                                     color = secondaryText,
                                     fontSize = 12.sp
                                 )
@@ -743,7 +745,7 @@ fun PilihanGandaScreen(
                                         currentQuestion <
                                         quizQuestions.lastIndex
                                     )
-                                        "Soal Berikutnya →"
+                                        "Soal Berikutnya"
                                     else
                                         "Lihat Hasil",
                                 color = Color.White,
@@ -764,36 +766,36 @@ fun PilihanGandaScreen(
         // BOTTOM NAV
         // =========================================================
 
-        SiARABBottomBar(
+        if (!guestMode) SiARABBottomBar(
             selectedItem = "quiz",
             darkTheme = darkTheme,
 
             onHomeClick = {
-                if (!quizInProgress) {
+                if (!submitting) {
                     onHomeClick()
                 }
             },
 
             onHistoryClick = {
-                if (!quizInProgress) {
+                if (!submitting) {
                     onHistoryClick()
                 }
             },
 
             onTakePhotoClick = {
-                if (!quizInProgress) {
+                if (!submitting) {
                     onTakePhotoClick()
                 }
             },
 
             onQuizClick = {
-                if (!quizInProgress) {
+                if (!submitting) {
                     onQuizClick()
                 }
             },
 
             onProfileClick = {
-                if (!quizInProgress) {
+                if (!submitting) {
                     onProfileClick()
                 }
             }
@@ -809,6 +811,7 @@ fun PilihanGandaScreen(
 @Composable
 private fun QuizResultContent(
     darkTheme: Boolean,
+    guestMode: Boolean,
     correctCount: Int,
     totalQuestions: Int,
     serverScore: Int,
@@ -905,7 +908,7 @@ private fun QuizResultContent(
 
                     Text(
                         fontFamily = Baloo2,
-                        text = "Hasil tersimpan",
+                        text = if (guestMode) "Hasil tidak disimpan" else "Hasil tersimpan",
                         color = Color.White,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold

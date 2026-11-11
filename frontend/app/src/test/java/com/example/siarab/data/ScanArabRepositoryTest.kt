@@ -6,6 +6,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.SocketPolicy
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -41,6 +44,42 @@ class ScanArabRepositoryTest {
     private fun json(code: Int, body: String) =
         MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(body)
 
+    @Test
+    fun guestScanSendsGuestFlagWithoutAuthentication() = runBlocking {
+        storage.save("old-token", "session", StoredUser(1, "test@example.com", "test", "Test User"))
+        server.enqueue(json(200, """{"status":"success","data":{"word_raw":"كتاب","harakat":"كِتَاب","translation":"Buku","confidence_score":0.9,"scan_id":null}}"""))
+        assertTrue(repository.recognize(byteArrayOf(1, 2, 3), guestMode = true) is ApiResult.Success)
+        val request = server.takeRequest()
+        assertEquals("/api/v1/recognize", request.path)
+        assertNull(request.getHeader("Authorization"))
+        assertNull(request.getHeader("X-ScanArab-Anonymous"))
+        val body = request.body.readUtf8()
+        assertTrue(body.contains("guest_mode"))
+        assertTrue(body.contains("true"))
+    }
+
+    @Test
+    fun guestQuizFetchesWithoutStoredAccountToken() = runBlocking {
+        storage.save("old-token", "session", StoredUser(1, "test@example.com", "test", "Test User"))
+        server.enqueue(json(200, """{"status":"success","data":{"questions":[]}}"""))
+        server.enqueue(json(200, """{"status":"success","data":{"pairs":[],"images":[]}}"""))
+        assertTrue(repository.guestQuizQuestions() is ApiResult.Success)
+        assertTrue(repository.guestMatchingQuiz() is ApiResult.Success)
+        for (path in listOf("/api/v1/guest/quiz/vocab?limit=10", "/api/v1/guest/quiz/matching?limit=4")) {
+            val request = server.takeRequest()
+            assertEquals(path, request.path)
+            assertNull(request.getHeader("Authorization"))
+        }
+    }
+
+    @Test
+    fun guestKeepsOcrResultWhenTranslationUnavailable() = runBlocking {
+        server.enqueue(json(207, """{"status":"partial_success","data":{"word_raw":"كتاب","harakat":"كتاب","translation":"","confidence_score":0.9,"scan_id":null}}"""))
+        val result = repository.recognize(byteArrayOf(1), guestMode = true)
+        assertTrue(result is ApiResult.Success)
+        assertEquals("كتاب", (result as ApiResult.Success).data.wordRaw)
+    }
+
     private val authJson = """
         {"status":"success","code":200,"message":"Login berhasil","data":{
           "access_token":"tok-123","token_type":"bearer","expires_in":604800,
@@ -49,6 +88,36 @@ class ScanArabRepositoryTest {
                   "is_active":true,"role":"user","created_at":"2026-10-14T01:00:00"}},
          "meta":{"timestamp":"2026-10-14T01:00:00Z"}}
     """.trimIndent()
+
+    @Test
+    fun readOnlyRequestRetriesOnceWhenConnectionDrops() = runBlocking {
+        storage.save("tok", "sid", StoredUser(1, "a@b.com", "abc", null))
+        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START))
+        server.enqueue(json(200, """{"status":"success","data":{"id":1,"email":"a@b.com","username":"abc","role":"user","is_active":true}}"""))
+        assertTrue(repository.refreshProfile() is ApiResult.Success)
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun imageReadAlsoRetriesAfterConnectionDrops() {
+        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START))
+        server.enqueue(MockResponse().setBody("gambar"))
+        val client = OkHttpClient.Builder().resilientReads().retryOnConnectionFailure(false).build()
+        client.newCall(Request.Builder().url(server.url("/uploads/test.png")).build()).execute().use {
+            assertTrue(it.isSuccessful)
+            assertEquals("gambar", it.body!!.string())
+        }
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun quizSubmitDoesNotAutomaticallyReplayAfterDisconnect() = runBlocking {
+        storage.save("tok", "sid", StoredUser(1, "a@b.com", "abc", null))
+        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START))
+        server.enqueue(json(200, """{"status":"success","data":{"total":1,"correct":1,"score":100}}"""))
+        assertTrue(repository.submitQuiz(listOf(QuizAnswerBody(1, "arabic_to_indonesian", "Buku")), "same-round") is ApiResult.Failure)
+        assertEquals(1, server.requestCount)
+    }
 
     @Test
     fun login_success_savesTokenAndSendsItAfterwards() = runBlocking {
@@ -292,7 +361,7 @@ class ScanArabRepositoryTest {
         assertEquals(listOf("Buku", "Pena", "Meja", "Kursi"), question.options)
         assertEquals("/api/v1/quiz/vocab?limit=10&question_type=arabic_to_indonesian&source=all", server.takeRequest().path)
         server.enqueue(json(500, """{"status":"error","message":"Belum tersimpan"}"""))
-        assertTrue(repository.submitQuiz(listOf(QuizAnswerBody(42, question.questionType, "Buku"))) is ApiResult.Failure)
+        assertTrue(repository.submitQuiz(listOf(QuizAnswerBody(42, question.questionType, "Buku")), "test-round") is ApiResult.Failure)
         val request = server.takeRequest()
         assertEquals("POST", request.method)
         assertEquals("/api/v1/quiz/submit", request.path)

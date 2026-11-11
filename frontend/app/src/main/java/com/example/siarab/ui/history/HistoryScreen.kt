@@ -53,6 +53,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.LoadingOrError
+import com.example.siarab.ui.components.ErrorMessage
+import com.example.siarab.ui.components.InlineLoading
 import com.example.siarab.ui.components.SiARABBottomBar
 import com.example.siarab.ui.theme.Baloo2
 import com.example.siarab.ui.theme.BalooBhaijaan2
@@ -191,7 +193,7 @@ fun HistoryScreen(
                 .fillMaxWidth()
         ) {
 
-            if (isLoading || errorMessage != null) {
+            if ((isLoading || errorMessage != null) && filteredHistory.isEmpty()) {
 
                 LoadingOrError(
                     isLoading = isLoading,
@@ -221,9 +223,6 @@ fun HistoryScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
 
-                    if (hasMore) item(key = "load_more") {
-                        TextButton(onClick = onLoadMore, enabled = !isLoading, modifier = Modifier.fillMaxWidth()) { Text("Muat halaman berikutnya") }
-                    }
                     items(
                         items = filteredHistory,
                         key = { it.id }
@@ -243,6 +242,16 @@ fun HistoryScreen(
                                 onHistoryItemClick(item)
                             }
                         )
+                    }
+                    if (isLoading) item(key = "load_more_loading") { InlineLoading() }
+                    else if (errorMessage != null) item(key = "load_more_error") {
+                        Column {
+                            ErrorMessage(errorMessage)
+                            TextButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text("Coba lagi") }
+                        }
+                    }
+                    else if (hasMore) item(key = "load_more") {
+                        TextButton(onClick = onLoadMore, modifier = Modifier.fillMaxWidth()) { Text("Muat halaman berikutnya") }
                     }
                 }
             }

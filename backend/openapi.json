@@ -3654,6 +3654,18 @@
         ],
         "parameters": [
           {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "minLength": 1, "maxLength": 64 },
+                { "type": "null" }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
             "name": "session_id",
             "in": "query",
             "required": false,
@@ -4183,6 +4195,18 @@
           }
         ],
         "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "minLength": 1, "maxLength": 64 },
+                { "type": "null" }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
           {
             "name": "session_id",
             "in": "query",
@@ -9233,16 +9257,18 @@
         "properties": {
           "total": {
             "type": "integer",
-            "title": "Total"
+            "title": "Total",
+            "description": "Jumlah seluruh percobaan"
           },
           "correct": {
             "type": "integer",
-            "title": "Correct"
+            "title": "Correct",
+            "description": "Jumlah pasangan unik yang berhasil dijawab benar"
           },
           "score": {
             "type": "integer",
             "title": "Score",
-            "description": "Nilai 0-100"
+            "description": "Pasangan benar dibagi seluruh percobaan, dikali 100"
           },
           "results": {
             "items": {
@@ -9268,9 +9294,10 @@
               "$ref": "#/components/schemas/MatchingAnswerIn"
             },
             "type": "array",
-            "maxItems": 10,
+            "maxItems": 10000,
             "minItems": 1,
-            "title": "Answers"
+            "title": "Answers",
+            "description": "Semua percobaan termasuk jawaban salah dan percobaan ulang."
           }
         },
         "type": "object",

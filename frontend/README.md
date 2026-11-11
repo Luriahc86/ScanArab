@@ -33,11 +33,15 @@ Semua panggilan API lewat `data/ScanArabRepository.kt`. Alamat server diatur saa
 
 | Menjalankan di | Alamat |
 |---|---|
-| Emulator (bawaan) | `http://10.0.2.2:8000/api/v1/` (otomatis, tidak perlu diubah) |
-| HP fisik (satu Wi-Fi dengan laptop) | tambahkan `SCANARAB_API_URL=http://<ip-laptop>:8000/api/v1/` ke `gradle.properties` |
+| Emulator (bawaan) | `http://10.0.2.2:8001/api/v1/` (otomatis, sesuai `start_all.ps1`) |
+| Emulator atau HP via `run_android.cmd` | `http://127.0.0.1:8001/api/v1/` melalui `adb reverse` |
+| HP fisik via Wi-Fi | set `SCANARAB_API_URL=http://<ip-laptop>:8001/api/v1/` dan jalankan backend dengan host `0.0.0.0` |
 
-Backend dijalankan dengan `uvicorn app.main:app --host 0.0.0.0 --port 8000` (lihat `backend/README.md`).
+Backend pada `start_all.ps1` mendengarkan di `0.0.0.0:8001` untuk akses HP melalui jaringan lokal. APK untuk akses LAN harus dibangun dengan `-PSCANARAB_API_URL=http://<ip-laptop>:8001/api/v1/`; HP dan laptop harus berada di jaringan yang saling dapat menjangkau. Izinkan port 8001 pada firewall Windows untuk jaringan lokal (lihat `backend/README.md`).
+
+APK LAN dapat dibangun dengan `gradlew.bat :app:assembleDebug -PSCANARAB_API_URL=http://<ip-laptop>:8001/api/v1/`, lalu dipasang sebagai pembaruan ScanArab Dev. Setelah dipasang, aplikasi memakai koneksi LAN langsung tanpa ADB. Jika IP laptop berubah, bangun ulang APK dengan alamat baru. `run_android.cmd` tetap merupakan launcher untuk pengujian melalui ADB dan membangun APK dengan alamat loopback.
 Build debug mengizinkan HTTP biasa; build release hanya HTTPS.
+Build debug memakai ID `com.example.siarab.debug` dan tampil sebagai **ScanArab Dev**, sehingga dapat dipasang berdampingan dengan aplikasi `com.example.siarab` yang sudah ada di HP tanpa menghapus data aplikasi lama.
 
 ### Menjalankan test
 
@@ -46,7 +50,7 @@ Build debug mengizinkan HTTP biasa; build release hanya HTTPS.
 ./gradlew testDebugUnitTest
 
 # Ditambah pemeriksaan GET baca-saja pada backend sungguhan yang sudah tersedia
-./gradlew testDebugUnitTest -PSCANARAB_TEST_API_URL=http://localhost:8000/api/v1/
+./gradlew testDebugUnitTest -PSCANARAB_TEST_API_URL=http://localhost:8001/api/v1/
 ```
 
 Tes perjalanan pengguna yang menambah/mengubah/menghapus data tidak berjalan hanya dengan URL tersebut.
@@ -87,4 +91,44 @@ login, dan pengujian emulator tidak dijalankan ulang pada tinjauan dokumentasi i
 
 Rincian bukti, perbedaan dokumentasi backend dengan implementasi, dan pekerjaan frontend berikutnya
 ada di [pembaruan backend dalam laporan integrasi](FRONTEND_INTEGRATION.md#pembaruan-backend-5-november-2026).
+
+## Pembaruan form admin (10 November 2026)
+
+Bagian tinjauan 5 November di atas merupakan catatan historis. Form admin sekarang
+terhubung ke API: daftar/cari/tambah/edit/hapus soal pilihan ganda dan matching,
+unggah gambar matching, serta daftar/cari/tambah/edit/nonaktifkan/aktifkan akun user.
+Akun admin tetap dilindungi. Jika upload gambar gagal setelah teks tersimpan,
+tombol Simpan mengulang upload menggunakan ID soal yang sama.
+
+Verifikasi: 35 tes unit lulus (termasuk 6 tes kontrak admin), 2 tes live opsional
+dilewati; assembleDebug dan compileDebugAndroidTestKotlin berhasil. Tes UI perangkat
+belum dijalankan karena tidak ada perangkat ADB terhubung.
+
+APK LAN dibangun dengan `-PSCANARAB_API_URL=http://10.128.150.194:8001/api/v1/`.
+Untuk memperbarui tanpa USB, unduh dari
+`http://10.128.150.194:8001/uploads/scanarab-dev-admin.apk` lalu instal sebagai
+pembaruan **ScanArab Dev**. Backend harus menyala dan HP harus dapat menjangkau
+IP laptop tersebut. Jika IP laptop berubah, URL build perlu disesuaikan.
+
+## Pembaruan Matching Gambar (10 November 2026)
+
+Matching memakai `GET /quiz/matching` dan `POST /quiz/matching/submit` untuk
+empat pasangan per ronde. Gambar dimuat dari `/uploads` di backend yang sama,
+pasangan yang benar dikunci, sementara jawaban salah bisa dicoba lagi. Nilai
+adalah jumlah pasangan benar dibagi seluruh percobaan, dikali 100; jumlah
+percobaan dan nilai ditampilkan setelah server mengonfirmasi penyimpanan.
+Keluar sebelum selesai membuang progres lokal.
+Saat submit gagal, gunakan tombol coba simpan lagi. Kunci per ronde mencegah
+hasil kuis ganda pada backend yang mendukung idempotensi.
+
+APK pembaruan LAN: `http://10.128.150.194:8001/uploads/scanarab-dev-matching.apk`.
+
+## Penanganan koneksi kuis (10 November 2026)
+
+Permintaan GET yang gagal karena koneksi dicoba satu kali lagi; POST tidak
+diulang otomatis. Pengiriman kuis pilihan ganda dan matching memakai header
+`Idempotency-Key` yang tetap sama saat pengguna menekan coba simpan lagi.
+Backend menyimpan hasil dan kunci dalam satu transaksi per sesi, sehingga
+pengulangan yang sama tidak menambah percobaan lagi. Menutup aplikasi sebelum
+penyimpanan berhasil tidak menjamin jawaban yang masih di memori bisa dipulihkan.
 

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -329,7 +330,7 @@ private fun StatisticCard(
 
     Column(
         modifier = modifier
-            .height(127.dp)
+            .heightIn(min = 127.dp)
             .clip(
                 RoundedCornerShape(14.dp)
             )

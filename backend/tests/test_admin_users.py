@@ -23,7 +23,7 @@ def _reset_rate_limit():
 def _register() -> dict:
     name = f"u{uuid.uuid4().hex[:10]}"
     res = client.post("/api/v1/auth/register", json={
-        "email": f"{name}@contoh.com", "username": name, "password": PASSWORD,
+        "email": f"{name}@contoh.com", "username": name, "password": PASSWORD, "full_name": "Test User",
     })
     assert res.status_code == 201
     return res.json()["data"]
@@ -65,7 +65,7 @@ def test_admin_crud_flow():
     name = f"n{uuid.uuid4().hex[:10]}"
 
     res = client.post("/api/v1/admin/users", headers=headers, json={
-        "email": f"{name}@contoh.com", "username": name, "password": PASSWORD, "role": "admin",
+        "email": f"{name}@contoh.com", "username": name, "password": PASSWORD, "role": "admin", "full_name": "Test User",
     })
     assert res.status_code == 201
     created = res.json()["data"]
@@ -73,7 +73,7 @@ def test_admin_crud_flow():
     assert "hashed_password" not in created
 
     res = client.post("/api/v1/admin/users", headers=headers, json={
-        "email": f"{name}@contoh.com", "username": f"x{name}", "password": PASSWORD,
+        "email": f"{name}@contoh.com", "username": f"x{name}", "password": PASSWORD, "full_name": "Test User",
     })
     assert res.json()["error_code"] == "EMAIL_TAKEN"
 
@@ -107,7 +107,7 @@ def test_admin_cannot_change_admin_accounts():
     res = client.delete(f"/api/v1/admin/users/{me['id']}", headers=headers)
     assert res.json()["error_code"] == "ADMIN_ACCOUNT_LOCKED"
 
-    res = client.patch(f"/api/v1/admin/users/{me['id']}", headers=headers, json={"full_name": "x"})
+    res = client.patch(f"/api/v1/admin/users/{me['id']}", headers=headers, json={"full_name": "Example"})
     assert res.json()["error_code"] == "ADMIN_ACCOUNT_LOCKED"
 
 

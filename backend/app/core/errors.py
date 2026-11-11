@@ -40,6 +40,7 @@ ERROR_CATALOG: dict[str, tuple[int, str]] = {
     "RATE_LIMITED": (429, "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi."),
     "INTERNAL_ERROR": (500, "Terjadi kesalahan di server. Coba lagi nanti."),
     "DATABASE_UNAVAILABLE": (503, "Server sedang tidak bisa mengakses database. Coba lagi nanti."),
+    "PASSWORD_RESET_UNAVAILABLE": (503, "Layanan pemulihan kata sandi belum tersedia. Hubungi pengelola aplikasi."),
 
     # Autentikasi & akun
     "AUTH_REQUIRED": (401, "Silakan login terlebih dahulu."),
@@ -65,7 +66,8 @@ ERROR_CATALOG: dict[str, tuple[int, str]] = {
     # Scan / OCR
     "INVALID_IMAGE": (400, "File yang dikirim harus berupa gambar (JPG/PNG)."),
     "IMAGE_TOO_LARGE": (413, "Ukuran gambar terlalu besar."),
-    "NO_ARABIC_TEXT": (422, "Tidak ada teks Arab yang terbaca. Coba foto lebih dekat dan terang."),
+    "NO_ARABIC_TEXT": (422, "Teks Arab tidak ditemukan. Pastikan kotak scan berisi tulisan Arab yang jelas."),
+    "GUEST_AUTH_CONFLICT": (400, "Mode tamu tidak dapat digunakan bersama sesi akun."),
     "OCR_UNAVAILABLE": (503, "Layanan pengenalan teks sedang tidak tersedia. Coba lagi nanti."),
     "OCR_TIMEOUT": (504, "Pengenalan teks terlalu lama. Coba lagi."),
 
@@ -81,7 +83,8 @@ ERROR_CATALOG: dict[str, tuple[int, str]] = {
     "QUIZ_NO_HISTORY": (409, "Belum ada riwayat scan untuk dijadikan soal. Scan beberapa kata dulu."),
     "QUIZ_NOT_ENOUGH_QUESTIONS": (409, "Bank soal belum cukup untuk membuat kuis (minimal 4 soal)."),
     "QUESTION_NOT_FOUND": (404, "Soal tidak ditemukan."),
-    "QUESTION_BANK_FULL": (409, "Bank soal sudah penuh (maksimal 70 soal). Hapus soal lama dulu."),
+    "IDEMPOTENCY_CONFLICT": (409, "Permintaan kuis berbeda memakai kode penyimpanan yang sama."),
+    "QUESTION_BANK_FULL": (409, "Bank soal sudah penuh (maksimal 200 soal). Hapus soal lama dulu."),
     "QUESTION_IMAGE_NOT_ALLOWED": (400, "Gambar hanya bisa diunggah untuk soal Matching Gambar."),
 }
 

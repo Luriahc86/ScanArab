@@ -125,6 +125,30 @@ NLLB_TIMEOUT_SEC=15
 
 ### Jalankan service
 
+Untuk membuka keempat service sekaligus dari root repository di Windows:
+
+```powershell
+.\start_all.ps1
+```
+
+Script menyalakan PostgreSQL melalui Docker Compose dan menunggu health check selesai, lalu membuka jendela PowerShell terpisah untuk llama-server QARI, API QARI, NLLB, dan backend. Biarkan jendela tersebut terbuka selama pengujian; tutup untuk menghentikan keempat proses tersebut. PostgreSQL tetap berjalan di Docker.
+
+Jika port suatu service sudah dipakai, launcher menampilkan PID pemakainya dan melewati startup service tersebut untuk mencegah error port bentrok saat dijalankan ulang. Proses yang sudah berjalan tetap aktif; pesan ini tidak menggantikan pemeriksaan health/readiness.
+
+Untuk aplikasi Kotlin, buka **Command Prompt terpisah** di root repository setelah emulator atau HP Android tersambung:
+
+```cmd
+run_android.cmd
+```
+
+Jika terminal yang digunakan adalah PowerShell (`PS>`), panggil script dengan path relatif. Dari root repository gunakan `.\run_android.cmd`; jika sudah berada di folder `frontend`, gunakan `..\run_android.cmd`.
+
+Script Android membutuhkan ADB dari Android SDK dan satu emulator atau HP yang terhubung lewat USB atau Wireless debugging. Script memakai `adb reverse` agar aplikasi dapat mengakses backend lokal pada port 8001, lalu membangun, memasang, dan membuka aplikasi debug.
+
+Untuk pemakaian HP tanpa ADB, gunakan APK yang dibangun dengan URL IP jaringan laptop. Launcher `start_all.ps1` kini membuka backend pada `0.0.0.0:8001`; backend dapat dijangkau melalui jaringan lokal ketika aturan firewall mengizinkannya. Lihat konfigurasi LAN di [README frontend](../../frontend/README.md). APK dengan URL loopback dari `run_android.cmd` memerlukan ADB dan harus diperbarui ke APK LAN untuk pemakaian tanpa koneksi debugging.
+
+Alternatif menjalankan setiap service secara manual:
+
 ```powershell
 # Terminal 1 — llama-server QARI; proses ini blocking, jangan ditutup
 cd ai\qari_ocr

@@ -1,5 +1,9 @@
 package com.example.siarab.ui.splash
 
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.MediaPlayer
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -26,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -50,6 +55,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.siarab.R
 import com.example.siarab.ui.components.drawSparkle
 import com.example.siarab.ui.theme.Baloo2
 import com.example.siarab.ui.theme.CoralPop
@@ -94,6 +104,39 @@ fun SplashScreen(
 ) {
     val colors = if (darkTheme) DarkScanArabColors else LightScanArabColors
     val finish by rememberUpdatedState(onFinished)
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(context, lifecycleOwner) {
+        val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        // Use the media volume; avoid interrupting music already being played.
+        val player = if (audio.getStreamVolume(AudioManager.STREAM_MUSIC) > 0 && !audio.isMusicActive) {
+            val candidate = MediaPlayer()
+            try {
+                candidate.setAudioAttributes(AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build())
+                context.resources.openRawResourceFd(R.raw.splash_melody).use { file ->
+                    candidate.setDataSource(file.fileDescriptor, file.startOffset, file.length)
+                }
+                candidate.prepare()
+                candidate.setVolume(0.45f, 0.45f)
+                candidate.start()
+                candidate
+            } catch (_: Exception) {
+                candidate.release()
+                null
+            }
+        } else null
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) runCatching { player?.pause() }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            player?.release()
+        }
+    }
 
     val tile = remember { Animatable(0f) }
     val brackets = remember { List(4) { Animatable(0f) } }

@@ -4,7 +4,8 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from app.utils.person_name import normalize_person_name
 
 PASSWORD_MIN_LENGTH = 8
 PASSWORD_MAX_LENGTH = 72
@@ -14,8 +15,13 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     username: str = Field(min_length=3, max_length=50)
     password: str = Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH)
-    full_name: Optional[str] = Field(default=None, max_length=100)
+    full_name: str = Field(max_length=100)
     device_info: Optional[str] = Field(default=None, max_length=255)
+
+    @field_validator("full_name")
+    @classmethod
+    def validate_name(cls, value: str) -> str:
+        return normalize_person_name(value)
 
 
 class LoginRequest(BaseModel):
@@ -46,6 +52,11 @@ class LogoutRequest(BaseModel):
 class UpdateProfileRequest(BaseModel):
     full_name: Optional[str] = Field(default=None, max_length=100)
     username: Optional[str] = Field(default=None, min_length=3, max_length=50)
+
+    @field_validator("full_name")
+    @classmethod
+    def validate_name(cls, value: Optional[str]) -> Optional[str]:
+        return normalize_person_name(value) if value is not None else None
 
 
 class UserOut(BaseModel):

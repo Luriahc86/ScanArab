@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.siarab.ui.components.SiARABBottomBar
@@ -118,6 +120,7 @@ fun HistoryDetailScreen(
         // HEADER
         // =====================================================
 
+        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
         DetailHeader(
             arabic = arabic,
             transliteration = transliteration,
@@ -132,8 +135,6 @@ fun HistoryDetailScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
                 .padding(
                     start = 16.dp,
                     end = 16.dp,
@@ -207,6 +208,7 @@ fun HistoryDetailScreen(
             }
         }
 
+        }
         // =====================================================
         // GLOBAL BOTTOM BAR
         // =====================================================
@@ -244,7 +246,7 @@ private fun DetailHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(225.dp)
+            .heightIn(min = 225.dp)
             .background(DetailGreen)
     ) {
 
@@ -301,8 +303,8 @@ private fun DetailHeader(
 
         Column(
             modifier = Modifier
-                .align(Alignment.Center)
-                .padding(top = 18.dp),
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, top = 56.dp, bottom = 20.dp),
 
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -312,6 +314,9 @@ private fun DetailHeader(
                 text = arabic,
                 color = Color.White,
                 fontSize = 48.sp,
+                lineHeight = 64.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
                 fontWeight = FontWeight.Bold
             )
 
@@ -321,6 +326,8 @@ private fun DetailHeader(
 
             Text(
                 text = transliteration,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
                 color = Color.White.copy(alpha = 0.78f),
                 fontSize = 13.sp
             )
@@ -332,6 +339,8 @@ private fun DetailHeader(
             Text(
                 fontFamily = Baloo2,
                 text = translation,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
                 color = Color.White,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
@@ -432,26 +441,24 @@ private fun DetailRow(
     textSecondary: Color
 ) {
 
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(34.dp),
-
-        verticalAlignment = Alignment.CenterVertically
+            .padding(vertical = 8.dp)
     ) {
 
         Text(
             text = label,
             color = textSecondary,
-            fontSize = 12.sp,
-            modifier = Modifier.weight(1f)
+            fontSize = 12.sp
         )
 
         Text(
             text = value,
             color = textPrimary,
             fontSize = 12.sp,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.fillMaxWidth().padding(top = 3.dp)
         )
     }
 }

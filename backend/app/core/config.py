@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     RESET_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("RESET_TOKEN_EXPIRE_MINUTES", "30"))
     SESSION_EXPIRE_DAYS: int = int(os.getenv("SESSION_EXPIRE_DAYS", "30"))
     RESET_TOKEN_IN_RESPONSE: bool = os.getenv("RESET_TOKEN_IN_RESPONSE", "false").lower() == "true"
+    PUBLIC_SERVER_MODE: bool = os.getenv("PUBLIC_SERVER_MODE", "false").lower() == "true"
+    PUBLIC_BASE_URL: str = os.getenv("PUBLIC_BASE_URL", "").rstrip("/")
 
     # Rate limiting
     RATE_LIMIT_ENABLED: bool = os.getenv("RATE_LIMIT_ENABLED", "true").lower() == "true"

@@ -9,5 +9,6 @@ from app.models import (
     ScanHistory,
     QuizAttempt,
     QuizQuestion,
+    QuizSubmission,
     UsageStats,
 )

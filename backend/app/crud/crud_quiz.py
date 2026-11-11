@@ -43,10 +43,12 @@ def count_answers(db: DBSession, owner_filter, since: Optional[datetime] = None)
     return answered or 0, correct or 0
 
 
-def recent_results(db: DBSession, owner_filter, limit: int) -> list[bool]:
+def recent_results(db: DBSession, owner_filter, limit: int, question_types: tuple[str, ...] | None = None) -> list[bool]:
+    query = db.query(QuizAttempt.is_correct).filter(owner_filter)
+    if question_types is not None:
+        query = query.filter(QuizAttempt.question_type.in_(question_types))
     rows = (
-        db.query(QuizAttempt.is_correct)
-        .filter(owner_filter)
+        query
         .order_by(QuizAttempt.answered_at.desc(), QuizAttempt.id.desc())
         .limit(limit)
         .all()

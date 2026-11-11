@@ -108,6 +108,18 @@ fun AboutScreen(
             .background(backgroundColor)
     ) {
 
+        // Fixed navigation stays available while the page scrolls.
+        Box(Modifier.fillMaxWidth().background(green).padding(start = 18.dp, top = 14.dp, bottom = 8.dp)) {
+            Box(
+                modifier = Modifier.size(34.dp).clip(RoundedCornerShape(10.dp))
+                    .background(Color.White.copy(alpha = 0.18f)).clickable { onBackClick() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Kembali",
+                    tint = Color.White, modifier = Modifier.size(20.dp))
+            }
+        }
+
         // =====================================================
         // SCROLL AREA
         // HEADER + CONTENT IKUT SCROLL
@@ -131,51 +143,12 @@ fun AboutScreen(
                     .fillMaxWidth()
                     .background(green)
                     .padding(
-                        top = 14.dp,
+                        top = 4.dp,
                         bottom = 20.dp
                     ),
 
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-
-                // -------------------------------------------------
-                // BACK BUTTON
-                // -------------------------------------------------
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 18.dp)
-                ) {
-
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(
-                                RoundedCornerShape(10.dp)
-                            )
-                            .background(
-                                Color.White.copy(alpha = 0.18f)
-                            )
-                            .clickable {
-                                onBackClick()
-                            },
-
-                        contentAlignment = Alignment.Center
-                    ) {
-
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Kembali",
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-
-                Spacer(
-                    modifier = Modifier.height(4.dp)
-                )
 
                 // -------------------------------------------------
                 // LOGO

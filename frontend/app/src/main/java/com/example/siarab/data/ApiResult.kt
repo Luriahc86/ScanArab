@@ -3,6 +3,7 @@ package com.example.siarab.data
 import com.google.gson.Gson
 import retrofit2.Response
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 import kotlinx.coroutines.CancellationException
 
@@ -60,9 +61,12 @@ internal suspend fun <T> apiCall(call: suspend () -> Response<ApiEnvelope<T>>): 
             "Server terlalu lama merespons. Coba lagi."
         )
     } catch (e: IOException) {
+        if (e is InterruptedIOException && e.message?.contains("timeout", ignoreCase = true) == true) {
+            return ApiResult.Failure(ErrorCodes.TIMEOUT, "Server terlalu lama merespons. Coba lagi.")
+        }
         return ApiResult.Failure(
             ErrorCodes.NETWORK_ERROR,
-            "Tidak bisa terhubung ke server. Periksa koneksi internet kamu."
+            "Tidak bisa terhubung ke server. Periksa koneksi HP dan laptop, lalu coba lagi."
         )
     } catch (e: Exception) {
         return ApiResult.Failure(
@@ -73,7 +77,7 @@ internal suspend fun <T> apiCall(call: suspend () -> Response<ApiEnvelope<T>>): 
 
     if (response.isSuccessful) {
         val body = response.body()
-        if (body == null || body.status != "success") {
+        if (body == null || (body.status != "success" && !(response.code() == 207 && body.status == "partial_success"))) {
             return ApiResult.Failure(ErrorCodes.UNKNOWN, body?.message ?: "Respons server tidak lengkap. Coba lagi.")
         }
         return ApiResult.Success(body.data, body.meta)

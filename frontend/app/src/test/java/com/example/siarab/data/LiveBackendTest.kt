@@ -90,7 +90,7 @@ class LiveBackendTest {
         val answers = questions.mapIndexed { i, q ->
             QuizAnswerBody(q.wordId, q.questionType, if (i % 2 == 0) q.correctAnswer else "salah")
         }
-        val submit = repo.submitQuiz(answers).ok()
+        val submit = repo.submitQuiz(answers, java.util.UUID.randomUUID().toString()).ok()
         assertEquals(10, submit.total)
         assertEquals(50, submit.score)
 

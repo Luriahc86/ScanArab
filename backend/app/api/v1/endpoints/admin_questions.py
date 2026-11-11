@@ -3,8 +3,8 @@
 #
 # [FE] Halaman Manajemen Soal:
 #      - GET /admin/questions?type=multiple_choice|matching_image -> isi tab. data.summary
-#        berisi total gabungan kedua jenis (bukan total satu halaman) beserta batas 40/70.
-#      - Tambah soal ke-71 ditolak dengan 409 QUESTION_BANK_FULL. Angka 40 hanya target
+#        berisi total gabungan kedua jenis (bukan total satu halaman) beserta batas 40/200.
+#      - Tambah soal ke-201 ditolak dengan 409 QUESTION_BANK_FULL. Angka 40 hanya target
 #        minimum untuk ditampilkan, tidak memblokir apa pun.
 #      - Matching Gambar: POST soal dulu, lalu PUT /admin/questions/{id}/image (multipart,
 #        field "image", JPG/PNG/WEBP, maks MAX_UPLOAD_MB). Unggah ulang mengganti gambar lama.
@@ -109,8 +109,7 @@ def get_question(question_id: int, request: Request, db: DBSession = Depends(get
     responses=error_responses("QUESTION_BANK_FULL", *ADMIN_ERRORS),
 )
 def create_question(payload: QuestionCreate, request: Request, db: DBSession = Depends(get_db)):
-    # ponytail: hitung-lalu-insert tanpa kunci; dua admin menambah bersamaan di soal ke-70
-    #           bisa tembus 71. Pakai SELECT ... FOR UPDATE kalau admin lebih dari satu.
+    # Hitung-lalu-insert tanpa kunci: penambahan bersamaan dapat melewati batas.
     if _summary(db).total_questions >= MAX_QUESTIONS:
         raise AppError("QUESTION_BANK_FULL")
 
