@@ -65,10 +65,10 @@ object ApiClient {
                 }
             }
             .connectTimeout(15, TimeUnit.SECONDS)
-            // OCR di service ML bisa makan waktu, backend menyarankan minimal 40 detik.
-            .readTimeout(45, TimeUnit.SECONDS)
-            .writeTimeout(45, TimeUnit.SECONDS)
-            .callTimeout(65, TimeUnit.SECONDS)
+            // Local CPU OCR/translation can take over a minute; allow time for inference.
+            .readTimeout(180, TimeUnit.SECONDS)
+            .writeTimeout(60, TimeUnit.SECONDS)
+            .callTimeout(210, TimeUnit.SECONDS)
             // Tulisan tidak diulang otomatis; submit kuis dapat diulang aman secara manual.
             .retryOnConnectionFailure(false)
             .build()
