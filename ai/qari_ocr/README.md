@@ -56,7 +56,7 @@ Key values in `.env` are model paths relative to this folder, API/model-server a
 
 ## Start persistent inference
 
-The baseline used for the Tesla T4 is preserved: `-ngl 99`, `--no-mmproj-offload`, `-t 4`, `-tb 4`, `--parallel 1`, host `127.0.0.1`, port `8081`.
+The baseline used for the Tesla T4 is preserved: `-ngl 99`, `-c 4096`, `--no-mmproj-offload`, `-t 4`, `-tb 4`, `--parallel 1`, host `127.0.0.1`, port `8081`. The context size is configurable with `QARI_CONTEXT_SIZE`. On machines with limited RAM/VRAM, reduce `QARI_GPU_LAYERS` (use `0` for CPU-only inference).
 
 Windows, terminal 1:
 
